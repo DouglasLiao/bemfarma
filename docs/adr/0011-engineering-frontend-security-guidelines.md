@@ -1,0 +1,29 @@
+# ADR 0011: Engineering, feature-based frontend, and security guidelines
+
+- Status: Accepted
+- Date: 2026-11-09
+- Origin: architecture review of the [handoff](../../handoff-backend.md).
+
+## Context
+
+The project needs persistent implementation instructions. The BaseTCG reference in `/home/doug/Work/.agents` contains useful practices but uses a different stack and data boundaries.
+
+## Decision
+
+Keep root `AGENTS.md` as the entry point and `.agents/` documents for engineering, frontend, security, and tooling. Organize the frontend by feature with thin routes, cohesive components, public contracts, and separation of presentation, integration, and pure rules. Avoid god components/hooks. Apply server authorization, data minimization, and upload/financial integration protections.
+
+Interpret the requested JS/TS style as no statement-ending semicolons or trailing commas, preserving required syntax and ASI safety. Supply an ESLint flat config template for scaffold integration without claiming lint is active.
+
+Use BaseTCG as a reference and record adaptations in `.agents/reference-review.md`, preserving Django/Next.js, BemFarma tokens, UUID FKs, and previous decisions. Keep all documentation, comments, docstrings, identifiers, and commit messages in English, retaining official Brazilian acronyms and proper names. Stage explicit reviewed paths and commit/push only when explicitly requested.
+
+## Alternatives considered
+
+Copying the entire BaseTCG directory would introduce conflicts in stack, FKs, tooling, commands, and infrastructure. One large instructions file would hinder focused reading. Rigid line limits do not guarantee cohesion and can merely move complexity into hooks. Mixed-language technical documents and comments complicate consistency.
+
+## Consequences
+
+Instructions are local and independent of Work. Automated checks will be integrated as the scaffold becomes available. Documentation does not implicitly select libraries, CI, cloud, or protocols. Guidelines do not replace tests or constitute a completed security audit. English filenames and updated links keep records consistently discoverable.
+
+## Implementation status
+
+Guidelines, comparison, and ESLint template exist. Documents/comments have been translated to English and ADR filenames updated. No package.json, Node dependencies, active ESLint configuration, or application CI exists. Frontend/backend are not implemented.

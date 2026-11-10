@@ -1,0 +1,121 @@
+/* ============================================================
+   BemFarma — Design Tokens
+   Source of truth: CSS custom properties.
+   Brand: magenta-vivid (USWDS). Green/blue/amber are semantic colors.
+   Dark mode: [data-theme="dark"] toggle and prefers-color-scheme.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Brand: magenta-vivid (USWDS) ---- */
+  --magenta-5:  #fff2f5;
+  --magenta-10: #ffddea;
+  --magenta-20: #ffb4cf;
+  --magenta-30: #ff87b2;
+  --magenta-40: #fd4496;
+  --magenta-50: #d72d79;
+  --magenta-60: #ab2165; /* base — CTA/action */
+  --magenta-70: #731f44; /* brand text/links, hover */
+  --magenta-80: #4f172e;
+  --magenta-90: #35101f; /* derived for dark backgrounds */
+
+  /* ---- Trust blue (information, account, pharmacist) ---- */
+  --blue-50:  #e9f1fd;
+  --blue-400: #4f8df0;
+  --blue-500: #2570de;
+  --blue-600: #1c5abf;
+
+  /* ---- Promotional amber (offers, savings) ---- */
+  --amber-300: #f8cd6b;
+  --amber-400: #f3b73c;
+  --amber-500: #e59b12;
+  --amber-600: #b97a08;
+
+  /* ---- Neutrals ---- */
+  --n-0:   #ffffff;
+  --n-50:  #f5f8f8;
+  --n-100: #ebf0f1;
+  --n-200: #dce4e6;
+  --n-300: #c4d0d2;
+  --n-400: #92a2a5;
+  --n-500: #6a7a7d;
+  --n-600: #4d5c5f;
+  --n-700: #364447;
+  --n-800: #212d2f;
+  --n-900: #0f1a1c;
+
+  /* ---- Semantic colors ---- */
+  --success: #0fa463;  --success-bg: #e6f6ee;
+  --warning: #c9800b;  --warning-bg: #fbf0da;
+  --danger:  #d14343;  --danger-bg:  #fbe7e7;
+  --info:    #2570de;  --info-bg:    #e9f1fd;
+
+  /* ---- Medication classification (functional tokens) ---- */
+  --tarja-livre:    #0c7e53; /* over-the-counter (OTC) */
+  --tarja-generico: #f2c200; /* ANVISA generic yellow band */
+  --tarja-vermelha: #c0392b; /* prescription required */
+  --tarja-preta:    #1c1c1c; /* specially controlled medication */
+  --livre-bg:       #dbf3e6;
+
+  /* ---- Surface roles (theme-aware) ---- */
+  --bg:         var(--n-50);
+  --surface:    var(--n-0);
+  --surface-2:  var(--n-100);
+  --text:       var(--n-900);
+  --text-muted: var(--n-500);
+  --border:     var(--n-200);
+  --brand-ink:  var(--magenta-70);
+  --on-brand:   #ffffff;
+
+  /* ---- Typography ---- */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Mulish", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-display: 2.5rem;   /* 40 */
+  --t-h1: 1.875rem;      /* 30 */
+  --t-h2: 1.5rem;        /* 24 */
+  --t-h3: 1.188rem;      /* 19 */
+  --t-body: 1rem;        /* 16 — accessible baseline */
+  --t-sm: 0.875rem;      /* 14 */
+  --t-xs: 0.75rem;       /* 12 */
+
+  /* ---- Spacing (4px base) ---- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  /* ---- Radius ---- */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-pill: 999px;
+
+  /* ---- Minimum touch target (accessibility) ---- */
+  --tap: 44px;
+
+  /* ---- Elevation ---- */
+  --shadow-card: 0 1px 2px rgba(15,26,28,.04), 0 6px 20px rgba(53,16,31,.07);
+  --shadow-pop:  0 10px 34px rgba(53,16,31,.16);
+}
+
+/* ===== Dark: explicit toggle ===== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0a0d; --surface: #1a1216; --surface-2: #241a1f;
+  --text: #f3eaee; --text-muted: #b49aa6; --border: #352830;
+  --brand-ink: var(--magenta-30); --on-brand: #ffffff;
+  --success-bg: #0f2c1f53; --warning-bg: #392b0e53;
+  --danger-bg: #381b1b53; --info-bg: #13264053;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
+  --shadow-pop:  0 10px 34px rgba(0,0,0,.5);
+}
+
+/* ===== Dark: system preference (unless explicitly toggled to light) ===== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f0a0d; --surface: #1a1216; --surface-2: #241a1f;
+    --text: #f3eaee; --text-muted: #b49aa6; --border: #352830;
+    --brand-ink: var(--magenta-30); --on-brand: #ffffff;
+    --success-bg: #0f2c1f53; --warning-bg: #392b0e53;
+    --danger-bg: #381b1b53; --info-bg: #13264053;
+    --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.35);
+    --shadow-pop:  0 10px 34px rgba(0,0,0,.5);
+  }
+}

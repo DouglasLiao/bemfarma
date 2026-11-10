@@ -1,0 +1,70 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+kubeconfig
+kubeconfig.*
+
+# Python environments and generated artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Node, Next.js, and generated frontend artifacts
+node_modules/
+.next/
+.turbo/
+.vercel/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-store/
+.npm/
+
+# Build, test, and local runtime artifacts
+build/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.pid
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.sql.gz
+/media/
+/staticfiles/
+/tmp/
+/scratch/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Keep source, migrations, lockfiles, ADRs, and .agents tracked.
