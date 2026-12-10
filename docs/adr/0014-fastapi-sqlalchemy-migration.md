@@ -1,0 +1,201 @@
+# ADR 0014: Migrate the backend from Django/DRF to FastAPI and SQLAlchemy
+
+- Status: Proposed
+- Date: 2026-12-10
+- Would amend: [ADR 0002](0002-modular-monolith-lightweight-cqrs.md) (stack), [ADR 0013](0013-module-owned-schemas-and-soft-links.md) (migrations and test flush), [ADR 0009](0009-python-go-feature-flags-kustomize.md) (settings validation)
+- Related: [ADR 0004](0004-transactions-outbox-idempotency.md), [ADR 0005](0005-inventory-fefo-concurrency.md), [ADR 0012](0012-modular-persistence-kafka-events.md)
+
+## Context
+
+The backend is a Django 6.1/DRF 3.18 modular monolith. The architecture it implements (bounded
+contexts with private models and PostgreSQL schemas, public `services.py`, lightweight CQRS with
+DTOs, coded response envelope, JSON logging, Money in cents, PyJWT with rotating refresh tokens,
+FEFO reservations with row locks, Celery, transactional outbox, Kafka relay and idempotent inbox)
+does not depend on Django. Django is used for:
+
+| Concern | Django/DRF piece | Where |
+| --- | --- | --- |
+| Persistence | ORM models, `transaction.atomic`, `select_for_update`, `F()` guarded updates | accounts, catalog, inventory, messaging |
+| Schema changes | Django migrations, one per context, creating the context schema | 4 apps |
+| HTTP | `APIView`, serializers, URL routing, exception handler | 8 endpoints (accounts 6, catalog 2) |
+| Auth | `BaseAuthentication`, `AbstractBaseUser`, password hashers and validators | platform/auth, accounts |
+| Rate limiting | `ScopedRateThrottle` on the Redis cache | accounts auth endpoints |
+| Configuration | `settings.py`, `apps.py`, `manage.py`, management commands | config, messaging |
+| Tooling | pytest-django, django-stubs/drf-stubs mypy plugins, ruff `DJ` rules | backend |
+
+The owner asked to move the backend to FastAPI. This ADR proposes how to do that while
+preserving architecture, behavior, and test coverage. It changes the stack decision in ADR 0002
+and must be accepted before code is rewritten.
+
+## Decision
+
+Replace Django/DRF with **FastAPI + Pydantic v2** for HTTP, **SQLAlchemy 2.1** for persistence,
+and **Alembic** for migrations. Keep everything else: module layout, import-linter contracts,
+PyJWT, Celery/beat, confluent-kafka, Redis, pandas imports, Money, logging, and the envelope.
+
+### 1. Persistence: SQLAlchemy 2.1, synchronous, psycopg 3
+
+- Use the **synchronous** ORM (`Session`, psycopg 3 driver) and plain `def` endpoints, which
+  FastAPI runs in its threadpool. Reasons: Celery tasks, the Kafka relay, and the concurrency
+  tests are synchronous; the lock protocol of ADR 0005 maps one to one; mypy strict works without
+  `AsyncAttrs`/greenlet caveats. Moving to `AsyncSession` later is a separate decision.
+- Each context keeps a private `models.py` with typed declarative models (`Mapped[...]`,
+  `mapped_column`) and `__table_args__ = {'schema': '<context>'}`. One shared `DeclarativeBase`
+  lives in `bemfarma/platform/persistence.py` with a `TimestampedMixin`
+  (`created_at` server default, `updated_at` set on update). No `relationship()` and no
+  `ForeignKey` across schemas (ADR 0013 unchanged).
+- Lock protocol (ADR 0005) translates directly:
+  `select(StockItem).where(...).order_by(StockItem.sku_id, StockItem.expires_at, StockItem.id).with_for_update()`;
+  guarded increments become `update(StockItem).where(..., StockItem.quantity_on_hand >= StockItem.quantity_reserved + n).values(...)`
+  and keep checking `rowcount == 1`. The relay keeps `FOR UPDATE SKIP LOCKED` via
+  `with_for_update(skip_locked=True)`.
+- **Unit of work.** Commands receive a `Session` and run inside `session.begin()` (or a nested
+  `begin_nested()` when the caller already opened one, which replaces nested `atomic()`).
+  `record_event` keeps its guard by checking `session.in_transaction()` and writes the outbox row
+  with the same session, so the event commits if and only if the state change commits.
+- **Session lifetime.** HTTP: one session per request from a FastAPI dependency
+  (`get_session`), closed in `finally`. Celery and Kafka consumers: `with session_factory() as session`.
+  Services get the session through the existing `dependencies.py` factories, so views stay thin.
+
+### 2. Migrations: Alembic with a baseline
+
+- One Alembic environment for the backend, with `version_locations` per context
+  (`bemfarma/modules/<ctx>/migrations/`, `bemfarma/platform/messaging/migrations/`) and one
+  branch label per context, so migrations stay locally owned as ADR 0013 requires.
+  `include_schemas=True` and `include_object` restricted to the context schemas.
+- The first revision is a **baseline** that reproduces the schema the Django migrations create
+  today (schemas, tables, indexes, constraints, check constraints). It is verified by migrating
+  one database with Django and another with Alembic and diffing `pg_dump --schema-only`.
+  Existing local databases are stamped (`alembic stamp`) instead of recreated.
+- Django migrations are deleted only in the final cleanup step.
+
+### 3. HTTP: FastAPI routers, Pydantic schemas, same envelope
+
+- Each context's `api/` package keeps its shape: `api/schemas.py` (Pydantic, replaces
+  `serializers.py`), `api/routes.py` (an `APIRouter`, replaces `views.py` + `urls.py`), `api/codes.py`.
+  `config/app.py` builds the app and mounts the routers under the same `API_PREFIX`; URLs keep their
+  trailing slashes so the frontend does not change.
+- Endpoint shape follows the owner's review convention: service injected through its Protocol
+  in `interfaces.py` via `Depends(get_<ctx>_service)`; `try` → `logger.info` +
+  `success_response(code, data, http_status=status.HTTP_...)`; `except DomainError` →
+  `logger.warning` + `raise HttpError(status.HTTP_..., error.code)`. `status` comes from
+  `fastapi.status` instead of `rest_framework.status`.
+- `bemfarma/platform/http` keeps `success_response`, `HttpError`, and `codes.py`, and registers
+  exception handlers for `HttpError`, `RequestValidationError` (field errors keep the current
+  `error.validation` format), Starlette `HTTPException` (404/405), rate limiting, and unhandled
+  exceptions (`error.internal`, logged). `tests/architecture/test_http_envelopes.py` is ported first
+  and must stay green.
+- The OpenAPI schema becomes available at `/api/docs` in non-production settings only.
+
+### 4. Authentication and accounts
+
+- `platform/auth/tokens.py` (PyJWT, rotating refresh tokens) stays as is. `JwtAuthentication`
+  becomes the dependency `authenticated_subject` (`HTTPBearer(auto_error=False)` + `decode_token`
+  + active-user lookup through the accounts public service), returning the same coded 401s.
+- `accounts.User` becomes a plain SQLAlchemy model in the accounts schema (it already avoids
+  Django's group/permission tables). Password hashing moves to **pwdlib with Argon2**. A small
+  verifier for Django's `pbkdf2_sha256$...` format lets existing users log in once; their hash is
+  rewritten to Argon2 on successful login. Password rules (minimum length 10, common, numeric)
+  are reimplemented in `accounts/policies.py` with the same error codes.
+- Django admin is removed. Until staff tooling is needed, superuser-only operations stay as CLI
+  commands. (sqladmin can be evaluated later; not part of this migration.)
+
+### 5. Rate limiting
+
+Replace `ScopedRateThrottle` with a small Redis fixed-window dependency in
+`bemfarma/platform/http/rate_limit.py` (`INCR` + `EXPIRE`, keyed by scope and client IP),
+configured from the same `ACCOUNTS_AUTH_THROTTLE_RATE` variable and answering 429 with
+`error.throttled`. No third-party limiter: slowapi is lightly maintained and would add a second
+configuration style.
+
+### 6. Configuration, CLI, workers
+
+- `config/settings.py` becomes a `pydantic-settings` `Settings` class (validated at startup,
+  including the `TRANSITIONS_BACKEND` rule of ADR 0009), exposed by a cached `get_settings()`.
+  `require_env` semantics are preserved: missing required variables fail at startup.
+- `apps.py` and `manage.py` are removed. Management commands (`ensure_kafka_topics`, CSV imports)
+  become plain `python -m bemfarma.cli <command>` entry points (no new dependency); Makefile targets keep their names (`make migrate` runs `alembic upgrade heads`).
+- Celery keeps its app in `config/celery.py`; tasks open their own session. Beat schedules are
+  unchanged.
+- Uvicorn replaces the Django server in the Dockerfile and Compose; the
+  ASGI entry point is `config.app:app`.
+
+### 7. Logging and observability
+
+`platform/logging.py` stays. A middleware adds `request_id` (from `X-Request-ID` or generated)
+and logs `http.request_completed` with method, route template, status, and duration in `extra`.
+Uvicorn's access log is disabled to avoid duplicate lines.
+
+### 8. Tests and quality gates
+
+- pytest-django goes away. A `conftest.py` creates the test database once, runs
+  `alembic upgrade heads`, and gives each test a session bound to a connection whose outer
+  transaction is rolled back (`join_transaction_mode='create_savepoint'`), so commands that call
+  `session.begin()` still work.
+- Tests marked `concurrency` and `kafka` use independent connections from the real engine and
+  truncate the context schemas afterwards, as `backend/conftest.py` does today.
+- API tests use `fastapi.testclient.TestClient` with `app.dependency_overrides` for the session.
+- Every existing test is ported with the same assertions (102 tests in 19 files today); the
+  migration is not done while any is missing or weakened.
+- mypy strict with `disallow_any_explicit` stays; the django/drf plugins and stubs are removed.
+  ruff drops the `DJ` rules. import-linter gains one contract: only `bemfarma.modules.*.api`,
+  `bemfarma.platform.http`, `bemfarma.platform.auth`, and `config` may import `fastapi`.
+
+### 9. Incremental delivery
+
+The outbox write must share the inventory command's transaction, and Django and SQLAlchemy cannot
+share one transaction, so messaging and inventory move together. Contexts cannot run on two
+frameworks against one connection without that kind of seam everywhere, so the work goes to an
+**integration branch** (`migration/fastapi`) through stacked, individually reviewed PRs, and
+reaches `master` in one final PR when the full CI is green:
+
+1. **Foundations.** Dependencies, `Settings`, engine/session, declarative base, Alembic env and
+   verified baseline, FastAPI app with envelope handlers, logging middleware, health route,
+   ported architecture tests.
+2. **Messaging + inventory.** Outbox, relay, inbox, Celery tasks, FEFO commands/queries, all
+   concurrency and Kafka tests.
+3. **Catalog.** Models, queries, routes, CSV import.
+4. **Accounts + auth + rate limit.** User model, password hashing compatibility, JWT dependency,
+   six routes and their tests.
+5. **Empty contexts.** The six scaffold contexts get `routes.py` placeholders instead of `urls.py`.
+6. **Cleanup and cutover.** Remove Django code, migrations, settings, stubs; update Dockerfile,
+   Compose, Makefile, README, AGENTS.md, `.agents/`, handoff, and ADRs 0002/0009/0013
+   (amended, with links here); regenerate the `/docs-diagram` graph.
+
+### 10. `/docs-diagram` generator
+
+The architecture graph generator reads Django URL resolvers and models. After this migration it
+must read `app.routes` (FastAPI) and `Base.metadata` (SQLAlchemy) instead. The graph's JSON format
+does not need to change. To keep that work small, the generator should isolate route and model
+discovery behind two functions so only they change in step 6.
+
+## Alternatives considered
+
+- **Keep Django, add django-ninja.** Gives Pydantic schemas and OpenAPI with no ORM migration,
+  but it is not the FastAPI stack the owner asked for.
+- **SQLModel.** Couples API schemas and tables, which conflicts with private models and
+  DTO-returning services. Its typing under mypy strict is weaker than plain SQLAlchemy 2.
+- **Async SQLAlchemy (asyncpg).** Better I/O concurrency, but Celery and the relay are
+  synchronous and would need two engines; locks and the test isolation pattern get more complex.
+  Revisit with measurements.
+- **Tortoise ORM / Piccolo.** Smaller ecosystems, weaker typing and migration tooling.
+- **Strangler with both frameworks on master.** Possible only per whole transaction unit and
+  doubles models during the transition; not worth it for 8 endpoints and 4 persistent modules.
+
+## Consequences
+
+- The business code (`policies.py`, DTOs, Money, codes) moves almost unchanged; the effort is in
+  models, commands/queries, views, auth, and tests (about 2,700 lines of application code).
+- Explicit sessions replace Django's implicit connection; every command signature that writes gains
+  a session parameter, or receives it through its service.
+- Alembic autogenerate needs review: it does not detect every change (for example, some check
+  constraints and server defaults), so migrations are reviewed by hand.
+- Losing Django admin and its password validators means reimplementing the small parts we use.
+- Existing developer databases survive through `alembic stamp`; production data does not exist yet.
+- Risks: behavioral drift in error envelopes (mitigated by porting envelope tests first), lock
+  semantic regressions (concurrency tests ported in step 2 before anything else depends on them),
+  and a long-lived branch diverging from master (keep other backend work paused or rebased on it).
+
+## Implementation status
+
+Proposed. Nothing implemented. Requires the owner's approval before step 1 starts.
