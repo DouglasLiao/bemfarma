@@ -22,4 +22,4 @@ Concurrent reservations may wait for locks. The complete lock/retry protocol wil
 
 ## Implementation status
 
-Ownership and strategy are approved; models, commands, and tests do not exist yet.
+The inventory context has `StockItem` (batch, expiry, `quantity_on_hand`, `quantity_reserved` with a `reserved <= on_hand` check), `Reservation`, and `ReservationAllocation`, plus the atomic FEFO `reserve(...)` command. It locks eligible batches with `select_for_update()` in `(sku_id, expires_at, id)` order and keeps the guarded conditional update. PostgreSQL concurrency tests cover the last unit, multiple batches, opposite line order, and multi-item rollback. Expiration, confirmation/consumption, release, and stock-entry commands are not implemented.

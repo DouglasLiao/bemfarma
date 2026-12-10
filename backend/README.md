@@ -32,6 +32,14 @@ backend/
 | `ports/`, `adapters/` | Only in contexts with external boundaries (payments, prescriptions, compliance, notifications) |
 | `migrations/`, `tests/` | Context-owned migrations and tests |
 
+## PostgreSQL schemas
+
+Each context keeps its tables in its own schema (ADR 0013). The context's first migration runs
+`CREATE SCHEMA IF NOT EXISTS <context>`, and models set `db_table` to `<context>"."<table>`, which
+Django quotes as `"<context>"."<table>"` (see `bemfarma/modules/inventory/models.py`). Django's test
+flush only sees tables on the search path, so `conftest.py` truncates context schemas after
+transactional tests. Keep index names within Django's 30-character limit.
+
 Contexts: accounts, catalog, inventory, pricing, ordering, prescriptions, payments, fulfillment,
 compliance, notifications. Add pure policy modules, ports, or adapters only when a concrete rule or
 boundary needs them.
