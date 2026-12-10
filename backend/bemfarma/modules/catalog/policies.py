@@ -47,12 +47,3 @@ def validate_pmc(
     if effective_to is not None and effective_to <= effective_from:
         raise InvalidPmcError('effective_to must be after effective_from.')
     return normalized_state
-
-
-def periods_overlap(
-    first_from: date, first_to: date | None, second_from: date, second_to: date | None
-) -> bool:
-    """Whether two half-open periods `[from, to)` overlap; `None` means open-ended."""
-    first_starts_before_second_ends = second_to is None or first_from < second_to
-    second_starts_before_first_ends = first_to is None or second_from < first_to
-    return first_starts_before_second_ends and second_starts_before_first_ends

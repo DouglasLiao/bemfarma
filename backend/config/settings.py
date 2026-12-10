@@ -170,6 +170,7 @@ STATIC_URL = 'static/'
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'EXCEPTION_HANDLER': 'bemfarma.platform.http.exception_handler.coded_exception_handler',
 }
 
 REDIS_URL = require_env('REDIS_URL')

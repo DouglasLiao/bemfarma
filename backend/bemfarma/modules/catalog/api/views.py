@@ -9,9 +9,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from bemfarma.modules.catalog.api import codes
 from bemfarma.modules.catalog.api.serializers import ProductListQuerySerializer, ProductSerializer
 from bemfarma.modules.catalog.errors import ProductNotFoundError
 from bemfarma.modules.catalog.queries import get_product, list_active_products
+from bemfarma.platform.http.responses import error_response, success_response
 
 
 class ProductListView(APIView):
@@ -25,13 +27,14 @@ class ProductListView(APIView):
         page = list_active_products(
             limit=query.validated_data['limit'], offset=query.validated_data['offset']
         )
-        return Response(
+        return success_response(
+            codes.PRODUCTS_LISTED,
             {
                 'count': page.total,
                 'limit': page.limit,
                 'offset': page.offset,
                 'results': [ProductSerializer(asdict(item)).data for item in page.items],
-            }
+            },
         )
 
 
@@ -42,5 +45,5 @@ class ProductDetailView(APIView):
         try:
             product = get_product(product_id=product_id)
         except ProductNotFoundError as error:
-            return Response({'code': error.code}, status=status.HTTP_404_NOT_FOUND)
-        return Response(ProductSerializer(asdict(product)).data)
+            return error_response(error.code, status.HTTP_404_NOT_FOUND)
+        return success_response(codes.PRODUCT_RETRIEVED, ProductSerializer(asdict(product)).data)

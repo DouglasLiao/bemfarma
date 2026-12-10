@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from http import HTTPStatus
 
 import pytest
 from django.test import Client
@@ -142,14 +143,66 @@ def test_public_api_lists_only_active_products(client: Client) -> None:
     detail = client.get(f'/api/v1/catalog/products/{active.id}/')
     hidden = client.get(f'/api/v1/catalog/products/{inactive.id}/')
 
-    assert listing.status_code == 200
+    assert listing.status_code == HTTPStatus.OK
     body = listing.json()
-    assert body['count'] == 1
-    assert [item['id'] for item in body['results']] == [str(active.id)]
-    assert detail.json()['ean'] == '0000000000017'
-    assert hidden.status_code == 404
-    assert hidden.json() == {'code': 'error.catalog_product_not_found'}
+    assert body['detail'] == 'success.catalog_products_listed'
+    assert body['data']['count'] == 1
+    assert [item['id'] for item in body['data']['results']] == [str(active.id)]
+    assert detail.json()['detail'] == 'success.catalog_product_retrieved'
+    assert detail.json()['data']['ean'] == '0000000000017'
+    assert hidden.status_code == HTTPStatus.NOT_FOUND
+    assert hidden.json() == {'detail': 'error.catalog_product_not_found'}
 
 
-def test_public_api_validates_pagination(client: Client) -> None:
-    assert client.get('/api/v1/catalog/products/', {'limit': 1000}).status_code == 400
+def test_public_api_reports_validation_codes_per_field(client: Client) -> None:
+    response = client.get('/api/v1/catalog/products/', {'limit': 1000, 'offset': -1})
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+    assert response.json() == {
+        'detail': 'error.validation_failed',
+        'fields': {'limit': ['error.validation_max_value'], 'offset': ['error.validation_min_value']},
+    }
+
+
+def test_public_api_reports_framework_errors_as_codes(client: Client) -> None:
+    response = client.post('/api/v1/catalog/products/')
+
+    assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+    assert response.json() == {'detail': 'error.method_not_allowed'}
+    assert 'GET' in response['Allow']
+
+
+def test_adjacent_pmc_periods_are_allowed_but_containing_ones_are_not() -> None:
+    product = create_product(product=product_input())
+    record_pmc(
+        product_id=product.id,
+        state='SP',
+        max_price_cents=1990,
+        source=PMC_SOURCE,
+        effective_from=PERIOD_SPLIT,
+    )
+    record_pmc(
+        product_id=product.id,
+        state='SP',
+        max_price_cents=1890,
+        source=PMC_SOURCE,
+        effective_from=PERIOD_START,
+        effective_to=PERIOD_SPLIT,
+    )
+
+    with pytest.raises(OverlappingPmcPeriodError):
+        record_pmc(
+            product_id=product.id,
+            state='SP',
+            max_price_cents=1790,
+            source=PMC_SOURCE,
+            effective_from=date(2026, 6, 1),
+            effective_to=date(2027, 2, 1),
+        )
+    record_pmc(
+        product_id=product.id,
+        state='RJ',
+        max_price_cents=1790,
+        source=PMC_SOURCE,
+        effective_from=PERIOD_START,
+    )
