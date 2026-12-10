@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-10
 - Would amend: [ADR 0002](0002-modular-monolith-lightweight-cqrs.md) (stack), [ADR 0013](0013-module-owned-schemas-and-soft-links.md) (migrations and test flush), [ADR 0009](0009-python-go-feature-flags-kustomize.md) (settings validation)
-- Related: [ADR 0004](0004-transactions-outbox-idempotency.md), [ADR 0005](0005-inventory-fefo-concurrency.md), [ADR 0012](0012-modular-persistence-kafka-events.md)
+- Related: [ADR 0014](0014-architecture-explorer.md), [ADR 0004](0004-transactions-outbox-idempotency.md), [ADR 0005](0005-inventory-fefo-concurrency.md), [ADR 0012](0012-modular-persistence-kafka-events.md)
 
 ## Context
 
@@ -59,13 +59,15 @@ PyJWT, Celery/beat, confluent-kafka, Redis, pandas imports, Money, logging, and 
 
 ### 2. Migrations: Alembic with a baseline
 
-- One Alembic environment for the backend, with `version_locations` per context
-  (`bemfarma/modules/<ctx>/migrations/`, `bemfarma/platform/messaging/migrations/`) and one
+- One Alembic environment for the backend (`alembic.ini`, `migrations/env.py`), with
+  `version_locations` per context (`bemfarma/modules/<ctx>/revisions/`,
+  `bemfarma/platform/messaging/revisions/`; Django keeps `migrations/` until cleanup) and one
   branch label per context, so migrations stay locally owned as ADR 0013 requires.
   `include_schemas=True` and `include_object` restricted to the context schemas.
 - The first revision is a **baseline** that reproduces the schema the Django migrations create
   today (schemas, tables, indexes, constraints, check constraints). It is verified by migrating
-  one database with Django and another with Alembic and diffing `pg_dump --schema-only`.
+  one database with Django and another with Alembic and comparing their columns, constraints,
+  and indexes from the PostgreSQL catalog in an automated test.
   Existing local databases are stamped (`alembic stamp`) instead of recreated.
 - Django migrations are deleted only in the final cleanup step.
 - Migration file names end with their creation timestamp in UTC:
@@ -122,7 +124,7 @@ configuration style.
 - Celery keeps its app in `config/celery.py`; tasks open their own session. Beat schedules are
   unchanged.
 - Uvicorn replaces the Django server in the Dockerfile and Compose; the
-  ASGI entry point is `config.app:app`.
+  application is built by the factory `config.app:create_app` (`uvicorn --factory`).
 
 ### 7. Logging and observability
 
@@ -139,7 +141,7 @@ Uvicorn's access log is disabled to avoid duplicate lines.
 - Tests marked `concurrency` and `kafka` use independent connections from the real engine and
   truncate the context schemas afterwards, as `backend/conftest.py` does today.
 - API tests use `fastapi.testclient.TestClient` with `app.dependency_overrides` for the session.
-- Every existing test is ported with the same assertions (102 tests in 19 files today); the
+- Every existing test is ported with the same assertions (150 collected tests today, Kafka included); the
   migration is not done while any is missing or weakened.
 - mypy strict with `disallow_any_explicit` stays; the django/drf plugins and stubs are removed.
   ruff drops the `DJ` rules. import-linter gains one contract: only `bemfarma.modules.*.api`,
