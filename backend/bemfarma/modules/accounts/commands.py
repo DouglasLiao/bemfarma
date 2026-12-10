@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from bemfarma.modules.accounts.dtos import AddressDTO, AddressInput, CustomerDTO
-from bemfarma.modules.accounts.errors import (
+from bemfarma.modules.accounts.exceptions import (
     CpfAlreadyRegisteredError,
     CustomerNotFoundError,
     EmailAlreadyRegisteredError,

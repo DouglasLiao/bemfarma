@@ -3,7 +3,7 @@
 import uuid
 
 from bemfarma.modules.accounts.dtos import AddressDTO, CustomerDTO
-from bemfarma.modules.accounts.errors import AddressNotFoundError, CustomerNotFoundError
+from bemfarma.modules.accounts.exceptions import AddressNotFoundError, CustomerNotFoundError
 from bemfarma.modules.accounts.mappers import to_address_dto, to_customer_dto
 from bemfarma.modules.accounts.models import Address, User
 

@@ -7,7 +7,7 @@ queries, and DTOs; it never returns models or lazy QuerySets.
 from bemfarma.modules.catalog.commands import create_product, record_pmc
 from bemfarma.modules.catalog.constants import LabelClassification, ProductType
 from bemfarma.modules.catalog.dtos import PmcDTO, ProductDTO, ProductInput, ProductPage
-from bemfarma.modules.catalog.errors import (
+from bemfarma.modules.catalog.exceptions import (
     CatalogError,
     DuplicateProductError,
     InvalidPmcError,

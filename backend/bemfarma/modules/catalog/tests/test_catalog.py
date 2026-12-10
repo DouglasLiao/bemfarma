@@ -1,3 +1,4 @@
+import logging
 import uuid
 from datetime import date
 from http import HTTPStatus
@@ -5,6 +6,8 @@ from http import HTTPStatus
 import pytest
 from django.test import Client
 
+from bemfarma.modules.catalog.api import views as catalog_views
+from bemfarma.modules.catalog.dtos import ProductDTO, ProductPage
 from bemfarma.modules.catalog.models import Product
 from bemfarma.modules.catalog.services import (
     DuplicateProductError,
@@ -206,3 +209,27 @@ def test_adjacent_pmc_periods_are_allowed_but_containing_ones_are_not() -> None:
         source=PMC_SOURCE,
         effective_from=PERIOD_START,
     )
+
+
+class MissingProductService:
+    """Stand-in for the injected catalog service, proving views depend on the interface only."""
+
+    def list_active_products(self, *, limit: int, offset: int) -> ProductPage:
+        return ProductPage(items=(), total=0, limit=limit, offset=offset)
+
+    def get_product(self, *, product_id: uuid.UUID) -> ProductDTO:
+        raise ProductNotFoundError(product_id)
+
+
+def test_detail_view_translates_domain_error_from_injected_service(
+    client: Client, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(catalog_views, 'get_catalog_query_service', MissingProductService)
+
+    with caplog.at_level(logging.WARNING, logger=catalog_views.__name__):
+        response = client.get(f'/api/v1/catalog/products/{uuid.uuid4()}/')
+
+    assert response.status_code == HTTPStatus.NOT_FOUND
+    assert response.json() == {'detail': 'error.catalog_product_not_found'}
+    view_events = [record.getMessage() for record in caplog.records if record.name == catalog_views.__name__]
+    assert view_events == ['catalog.product_retrieval_failed']

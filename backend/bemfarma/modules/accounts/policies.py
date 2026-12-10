@@ -2,7 +2,7 @@
 
 from bemfarma.modules.accounts.constants import REQUIRED_ADDRESS_FIELDS
 from bemfarma.modules.accounts.dtos import AddressInput
-from bemfarma.modules.accounts.errors import InvalidAddressError
+from bemfarma.modules.accounts.exceptions import InvalidAddressError
 from bemfarma.shared.brazil import BrazilianState, is_valid_cep, only_digits
 
 

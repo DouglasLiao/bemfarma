@@ -1,6 +1,8 @@
 import pytest
+from rest_framework import status
 
-from bemfarma.platform.http.exception_handler import field_codes
+from bemfarma.platform.http.exception_handler import coded_exception_handler, field_codes
+from bemfarma.platform.http.exceptions import HttpError
 from bemfarma.platform.http.responses import error_response, success_response
 
 
@@ -19,3 +21,16 @@ def test_envelopes_reject_codes_with_the_wrong_prefix() -> None:
         success_response('error.catalog_product_not_found', {})
     with pytest.raises(ValueError):
         error_response('success.catalog_products_listed', 400)
+
+
+def test_http_error_requires_an_error_code() -> None:
+    with pytest.raises(ValueError):
+        HttpError(status.HTTP_409_CONFLICT, 'success.catalog_products_listed')
+
+
+def test_http_error_is_rendered_as_a_coded_envelope() -> None:
+    response = coded_exception_handler(HttpError(status.HTTP_409_CONFLICT, 'error.catalog_sku_taken'), {})
+
+    assert response is not None
+    assert response.status_code == status.HTTP_409_CONFLICT
+    assert response.data == {'detail': 'error.catalog_sku_taken'}

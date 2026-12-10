@@ -26,7 +26,9 @@ backend/
 | `commands.py` | State-changing handlers; own transactions, outbox records, and conditional transitions |
 | `queries.py` | Side-effect-free reads returning DTOs, never models or lazy QuerySets |
 | `dtos.py` | Immutable data transfer objects of the public API |
-| `errors.py` | Explicit domain errors, translated to HTTP in `api/` |
+| `exceptions.py` | Domain exceptions with stable `error.<context>_<detail>` codes, translated to HTTP in `api/` |
+| `interfaces.py` | Protocols the HTTP adapter depends on (added when a context exposes HTTP) |
+| `dependencies.py` | Factories returning the concrete implementation of each interface |
 | `models.py` | Private models in the context's own PostgreSQL schema; UUID soft links across contexts |
 | `api/` | Thin DRF adapter: `serializers.py`, `views.py`, `urls.py` mounted at `/api/v1/<context>/` |
 | `ports/`, `adapters/` | Only in contexts with external boundaries (payments, prescriptions, compliance, notifications) |
@@ -61,9 +63,13 @@ never crosses the boundary (see `bemfarma/platform/http/`):
 | Framework error | `error.not_authenticated`, `error.forbidden`, `error.not_found`, `error.method_not_allowed`, `error.throttled`, ... |
 | Unexpected error | `500 {"detail": "error.internal"}`, logged with the stack trace |
 
-Views build bodies only through `success_response` and `error_response`, use `rest_framework.status`
-constants, and keep success codes in their context's `api/codes.py`. Domain errors carry their
-`error.*` code. Every new code needs a translation key in
+Views follow one shape: obtain the context service from `dependencies.py` (typed by the Protocol in
+`interfaces.py`, so tests can substitute it), call it inside `try`, log the event with `logger.info`
+and return `success_response(code, data, http_status=status.HTTP_...)`. On a domain exception they log
+`logger.warning` and `raise HttpError(status.HTTP_..., error.code)` from
+`bemfarma.platform.http.exceptions`; the exception handler renders it. Success codes live in the
+context's `api/codes.py`; domain exceptions in `exceptions.py` carry their `error.*` code.
+Every new code needs a translation key in
 `frontend/src/shared/i18n/messages/pt-BR.json` in the same change; `translateCode` resolves it.
 
 ## Logging

@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from django.db import connection
 
-from bemfarma.modules.inventory.errors import InventoryError
+from bemfarma.modules.inventory.exceptions import InventoryError
 from bemfarma.modules.inventory.tests.constants import BARRIER_TIMEOUT_SECONDS, RESULT_TIMEOUT_SECONDS
 
 

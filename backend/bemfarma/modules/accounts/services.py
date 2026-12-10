@@ -6,7 +6,7 @@ queries, and DTOs; it never returns models or lazy QuerySets.
 
 from bemfarma.modules.accounts.commands import add_address, register_customer
 from bemfarma.modules.accounts.dtos import AddressDTO, AddressInput, CustomerDTO
-from bemfarma.modules.accounts.errors import (
+from bemfarma.modules.accounts.exceptions import (
     AccountsError,
     AddressNotFoundError,
     CpfAlreadyRegisteredError,

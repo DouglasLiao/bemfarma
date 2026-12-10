@@ -3,7 +3,7 @@ import uuid
 import pytest
 
 from bemfarma.modules.inventory.dtos import ReservationRequestLine
-from bemfarma.modules.inventory.errors import InsufficientStockError, InvalidReservationRequestError
+from bemfarma.modules.inventory.exceptions import InsufficientStockError, InvalidReservationRequestError
 from bemfarma.modules.inventory.policies import (
     BatchAllocation,
     BatchAvailability,
