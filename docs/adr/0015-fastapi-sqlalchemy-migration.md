@@ -170,8 +170,11 @@ reaches `master` in one final PR when the full CI is green:
 
 The architecture graph generator reads Django URL resolvers and models. After this migration it
 must read `app.routes` (FastAPI) and `Base.metadata` (SQLAlchemy) instead. The graph's JSON format
-does not need to change. To keep that work small, the generator should isolate route and model
-discovery behind two functions so only they change in step 6.
+does not need to change. Route and model discovery are already isolated in
+`bemfarma/architecture/collectors/routes.py` and `collectors/contexts.py`, so only those change in
+step 6. The explorer endpoints currently accept Django session authentication because staff log in
+through Django admin; without admin, they use the JWT dependency plus a staff check
+(`require_staff`, backed by the accounts public service), and the frontend sends the bearer token.
 
 ## Alternatives considered
 
