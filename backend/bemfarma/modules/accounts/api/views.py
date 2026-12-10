@@ -35,8 +35,8 @@ from bemfarma.modules.accounts.exceptions import (
     WeakPasswordError,
 )
 from bemfarma.platform.auth.authentication import authenticated_subject
+from bemfarma.platform.http.drf.responses import success_response
 from bemfarma.platform.http.exceptions import HttpError
-from bemfarma.platform.http.responses import success_response
 
 logger = logging.getLogger(__name__)
 

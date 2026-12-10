@@ -182,7 +182,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['bemfarma.platform.auth.authentication.JwtAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
     'DEFAULT_THROTTLE_RATES': {'accounts_auth': os.environ.get('ACCOUNTS_AUTH_THROTTLE_RATE', '10/minute')},
-    'EXCEPTION_HANDLER': 'bemfarma.platform.http.exception_handler.coded_exception_handler',
+    'EXCEPTION_HANDLER': 'bemfarma.platform.http.drf.exception_handler.coded_exception_handler',
 }
 
 REDIS_URL = require_env('REDIS_URL')

@@ -12,7 +12,7 @@ from rest_framework.request import Request
 from bemfarma.platform.auth.constants import ACCESS_KIND, AUTH_INVALID_CODE, AUTH_SCHEME
 from bemfarma.platform.auth.exceptions import TokenError
 from bemfarma.platform.auth.tokens import TokenClaims, decode_token
-from bemfarma.platform.http.exceptions import CodedAuthenticationFailed
+from bemfarma.platform.http.drf.exceptions import CodedAuthenticationFailed
 
 logger = logging.getLogger(__name__)
 

@@ -13,8 +13,9 @@ from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
 from bemfarma.platform.http import codes
-from bemfarma.platform.http.exceptions import CodedAuthenticationFailed, HttpError
-from bemfarma.platform.http.responses import error_response
+from bemfarma.platform.http.drf.exceptions import CodedAuthenticationFailed
+from bemfarma.platform.http.drf.responses import error_response
+from bemfarma.platform.http.exceptions import HttpError
 
 logger = logging.getLogger(__name__)
 
@@ -51,14 +52,14 @@ def field_codes(raw_codes: object, prefix: str = '') -> dict[str, list[str]]:
 
 
 def coded_exception_handler(exc: Exception, context: dict[str, object]) -> Response:
+    if isinstance(exc, HttpError):
+        return error_response(exc.detail_code, exc.status_code)
     framework_response = exception_handler(exc, context)
     if framework_response is None:
         logger.exception('http.unhandled_exception', extra={'view': type(context.get('view')).__name__})
         return error_response(codes.INTERNAL, status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-    if isinstance(exc, HttpError):
-        coded = error_response(exc.detail_code, exc.status_code)
-    elif isinstance(exc, CodedAuthenticationFailed):
+    if isinstance(exc, CodedAuthenticationFailed):
         coded = error_response(exc.detail_code, framework_response.status_code)
     elif isinstance(exc, exceptions.ValidationError):
         coded = error_response(
