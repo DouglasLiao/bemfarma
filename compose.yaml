@@ -26,6 +26,10 @@ services:
     <<: *backend
     command: ["celery", "-A", "config", "worker", "--loglevel=INFO"]
 
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
+
   frontend:
     build:
       context: ./frontend

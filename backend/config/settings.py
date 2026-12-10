@@ -152,3 +152,15 @@ KAFKA_BOOTSTRAP_SERVERS = require_env('KAFKA_BOOTSTRAP_SERVERS')
 
 # Inventory reservation TTL. 15 minutes is the proposed study default (ADR 0010), not a Pix requirement.
 INVENTORY_RESERVATION_TTL = timedelta(seconds=env_positive_int('INVENTORY_RESERVATION_TTL_SECONDS', 900))
+
+# How often Celery beat runs the inventory expiration task.
+INVENTORY_EXPIRATION_INTERVAL = timedelta(
+    seconds=env_positive_int('INVENTORY_EXPIRATION_INTERVAL_SECONDS', 60)
+)
+
+CELERY_BEAT_SCHEDULE = {
+    'inventory-expire-reservations': {
+        'task': 'inventory.expire_reservations',
+        'schedule': INVENTORY_EXPIRATION_INTERVAL,
+    },
+}
