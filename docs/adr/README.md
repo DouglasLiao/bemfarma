@@ -20,6 +20,7 @@ Review date: 2026-12-10, America/Sao_Paulo.
 | [0012](0012-modular-persistence-kafka-events.md) | Modular persistence and Kafka event synchronization | Accepted |
 | [0013](0013-module-owned-schemas-and-soft-links.md) | Module-owned schemas and cross-context soft links | Accepted |
 | [0014](0014-architecture-explorer.md) | Generated architecture explorer at /docs-diagram | Accepted |
+| [0015](0015-fastapi-sqlalchemy-migration.md) | Migrate the backend from Django/DRF to FastAPI and SQLAlchemy | Accepted |
 
 ## Presentation
 
