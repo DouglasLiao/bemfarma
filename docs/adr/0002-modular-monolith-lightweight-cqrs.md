@@ -22,4 +22,4 @@ UI queries may evolve into eventually consistent projections; checkout validates
 
 ## Implementation status
 
-The decision is documented; the scaffold, handlers, and contracts remain to be implemented.
+The scaffold exists: each context is an empty Django app under `backend/bemfarma/modules/` with `services.py`, `commands.py`, `queries.py`, and a thin `api/` package, and import-linter enforces public-service boundaries. Handlers, models, and contracts remain to be implemented.

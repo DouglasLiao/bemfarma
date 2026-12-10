@@ -49,14 +49,34 @@ actionable. Do not use real personal data, prescriptions, or credentials in fixt
 
 ## Project status
 
-The repository currently contains architecture guidance, decision records, design tokens, and a
-Kustomize study configuration. The application backend and frontend, CSV pipeline, concurrency test
-suite, Docker development environment, and root Makefile have not been implemented yet. The
-architecture documents describe intended direction and do not imply that these capabilities are
-available.
+The repository contains architecture guidance, decision records, a Kustomize study configuration, and
+the application scaffold: a Django backend with empty bounded-context apps and import contracts, a
+Next.js frontend wired to the design tokens and localization layer, synthetic CSV samples, a Docker
+Compose development environment, and the root Makefile. Domain models, commands, the CSV import
+pipeline, the outbox/Kafka integration, and the concurrency test suite are not implemented yet.
 
-There are no application setup or run commands yet. Once the scaffold is added, Docker and documented
-Makefile targets will be the supported development workflow.
+## Repository layout
+
+```text
+backend/            Django modular monolith (see backend/README.md)
+frontend/           Next.js feature-based frontend and design tokens (see frontend/README.md)
+data/               synthetic CSV datasets for pandas workflows (see data/README.md)
+deploy/kustomize/   Kustomize study configuration
+docs/adr/           architecture decision records
+.agents/            development guidelines referenced by AGENTS.md
+compose.yaml        local services: backend, worker, frontend, PostgreSQL, Redis, Kafka
+Makefile            canonical command interface
+```
+
+## Development workflow
+
+Docker and the Makefile are the only supported workflow. Run `make help` to list targets.
+
+```sh
+make setup   # create .env from .env.example and build images
+make up      # start backend (:8000), frontend (:3000), worker, PostgreSQL, Redis, and Kafka
+make ci      # lint, type checks, import contracts, Django checks, and tests
+```
 
 ## Project documents
 

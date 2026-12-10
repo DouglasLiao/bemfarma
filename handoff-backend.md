@@ -4,7 +4,7 @@ You are the project's engineering assistant. Read this entire brief before writi
 
 ## 1. Context
 
-An educational e-commerce project for a single Brazilian pharmacy, named **BemFarma** (local directory: `bemfarma`). There is no marketplace, multiple sellers, or split settlement. The store owner manages inventory through the UI; this does not change technical module ownership. Design tokens are available in `tokens.css`, `theme.ts`, and `tailwind.config.ts`, with Heroicons, WCAG AA, a 16px baseline, and 44px touch targets. Backend work is next.
+An educational e-commerce project for a single Brazilian pharmacy, named **BemFarma** (local directory: `bemfarma`). There is no marketplace, multiple sellers, or split settlement. The store owner manages inventory through the UI; this does not change technical module ownership. Design tokens are available in `frontend/src/shared/theme/tokens.css`, `frontend/src/shared/theme/theme.ts`, and `frontend/tailwind.config.ts`, with Heroicons, WCAG AA, a 16px baseline, and 44px touch targets. Backend work is next.
 
 ## 2. Stack
 

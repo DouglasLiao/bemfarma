@@ -1,0 +1,1 @@
+"""BemFarma modular monolith."""

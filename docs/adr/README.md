@@ -26,7 +26,7 @@ ADR files remain portable Markdown. Standard Markdown does not apply the applica
 renderers must supply presentation. Where a renderer supports project tokens, use `--brand-ink` for
 titles and links, `--success` for accepted status, `--warning` for proposed status, and the theme's
 text, surface, and border roles for body content. Always retain the written status; color must not
-carry meaning by itself. The token source is [tokens.css](../../tokens.css).
+carry meaning by itself. The token source is [tokens.css](../../frontend/src/shared/theme/tokens.css).
 
 ## Handoff mapping
 
