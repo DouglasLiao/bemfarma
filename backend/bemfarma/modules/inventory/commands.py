@@ -21,6 +21,7 @@ from django.utils import timezone
 
 from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE
 from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
+from bemfarma.modules.inventory.events import reservation_event
 from bemfarma.modules.inventory.exceptions import (
     ConcurrentStockChangeError,
     InsufficientStockError,
@@ -40,6 +41,7 @@ from bemfarma.modules.inventory.policies import (
     allocate_fefo,
     consolidate_quantities,
 )
+from bemfarma.platform.messaging.outbox import record_event
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +108,18 @@ def reserve(
             )
             for allocation in allocations
         )
+        allocation_dtos = tuple(
+            AllocationDTO(allocation.stock_item_id, allocation.sku_id, allocation.quantity)
+            for allocation in allocations
+        )
+        record_event(
+            reservation_event(
+                reservation_id=reservation.id,
+                order_id=order_id,
+                status=ReservationStatus.ACTIVE,
+                allocations=allocation_dtos,
+            )
+        )
 
     logger.info(
         'inventory.reservation_created',
@@ -120,10 +134,7 @@ def reserve(
         order_id=reservation.order_id,
         status=reservation.status,
         expires_at=reservation.expires_at,
-        allocations=tuple(
-            AllocationDTO(allocation.stock_item_id, allocation.sku_id, allocation.quantity)
-            for allocation in allocations
-        ),
+        allocations=allocation_dtos,
     )
 
 
@@ -237,11 +248,24 @@ def _guard_failed(operation: str, stock_item_id: uuid.UUID) -> ConcurrentStockCh
 def _finish(
     reservation: Reservation, allocations: Sequence[ReservationAllocation], status: ReservationStatus
 ) -> ReservationDTO:
+    """Apply the terminal transition and record its event; runs inside the caller's transaction."""
     updated_rows = Reservation.objects.filter(id=reservation.id, status=ReservationStatus.ACTIVE).update(
         status=status, updated_at=timezone.now()
     )
     if updated_rows != 1:
         raise ReservationNotActiveError(reservation.id, reservation.status)
+    allocation_dtos = tuple(
+        AllocationDTO(allocation.stock_item_id, allocation.sku_id, allocation.quantity)
+        for allocation in allocations
+    )
+    record_event(
+        reservation_event(
+            reservation_id=reservation.id,
+            order_id=reservation.order_id,
+            status=status,
+            allocations=allocation_dtos,
+        )
+    )
     logger.info(
         'inventory.reservation_transitioned',
         extra={
@@ -255,8 +279,5 @@ def _finish(
         order_id=reservation.order_id,
         status=status,
         expires_at=reservation.expires_at,
-        allocations=tuple(
-            AllocationDTO(allocation.stock_item_id, allocation.sku_id, allocation.quantity)
-            for allocation in allocations
-        ),
+        allocations=allocation_dtos,
     )

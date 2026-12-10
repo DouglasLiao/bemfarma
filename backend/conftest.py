@@ -6,7 +6,9 @@ import pytest
 from django.conf import settings
 from django.db import connection
 
-MODULE_SCHEMAS = [context.rsplit('.', 1)[1] for context in settings.BEMFARMA_CONTEXTS]
+from bemfarma.platform.messaging.constants import SCHEMA as MESSAGING_SCHEMA
+
+MODULE_SCHEMAS = [context.rsplit('.', 1)[1] for context in settings.BEMFARMA_CONTEXTS] + [MESSAGING_SCHEMA]
 
 
 def uses_transactional_db(request: pytest.FixtureRequest) -> bool:

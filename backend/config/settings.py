@@ -6,6 +6,7 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from bemfarma.modules.inventory.constants import PUBLISHED_EVENTS as INVENTORY_PUBLISHED_EVENTS
 from bemfarma.shared.feature_flags import (
     TransitionsBackend,
     UnsupportedTransitionsBackendError,
@@ -105,6 +106,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'bemfarma.platform.messaging',
     *BEMFARMA_CONTEXTS,
 ]
 
@@ -189,7 +191,20 @@ INVENTORY_EXPIRATION_INTERVAL = timedelta(
     seconds=env_positive_int('INVENTORY_EXPIRATION_INTERVAL_SECONDS', 60)
 )
 
+# Outbox relay (ADR 0004, ADR 0012): publication delay after commit and attempts before an event is dead.
+MESSAGING_RELAY_INTERVAL = timedelta(seconds=env_positive_int('MESSAGING_RELAY_INTERVAL_SECONDS', 5))
+MESSAGING_MAX_PUBLISH_ATTEMPTS = env_positive_int('MESSAGING_MAX_PUBLISH_ATTEMPTS', 10)
+# Event contracts whose topics (and dead-letter topics) `ensure_kafka_topics` creates; the broker
+# does not auto-create topics.
+MESSAGING_EVENT_CONTRACTS = [*INVENTORY_PUBLISHED_EVENTS]
+KAFKA_TOPIC_PARTITIONS = env_positive_int('KAFKA_TOPIC_PARTITIONS', 3)
+KAFKA_REPLICATION_FACTOR = env_positive_int('KAFKA_REPLICATION_FACTOR', 1)
+
 CELERY_BEAT_SCHEDULE = {
+    'messaging-relay-outbox': {
+        'task': 'messaging.relay_outbox',
+        'schedule': MESSAGING_RELAY_INTERVAL,
+    },
     'inventory-expire-reservations': {
         'task': 'inventory.expire_reservations',
         'schedule': INVENTORY_EXPIRATION_INTERVAL,

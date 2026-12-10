@@ -10,7 +10,7 @@ backend/
   config/                  # Django project: settings (validated env), URLs, Celery app
   bemfarma/
     shared/                # shared kernel: domain-neutral contracts, no context imports
-    platform/messaging/    # transactional outbox, Kafka relay, inbox (not implemented)
+    platform/messaging/    # transactional outbox, Kafka relay, idempotent inbox (ADR 0004, 0012)
     data_imports/          # pandas CSV workflows that call public services only
     modules/<context>/     # one bounded context = one Django app
   tests/
@@ -71,6 +71,30 @@ and return `success_response(code, data, http_status=status.HTTP_...)`. On a dom
 context's `api/codes.py`; domain exceptions in `exceptions.py` carry their `error.*` code.
 Every new code needs a translation key in
 `frontend/src/shared/i18n/messages/pt-BR.json` in the same change; `translateCode` resolves it.
+
+## Events: outbox, Kafka relay, and inbox
+
+`bemfarma.platform.messaging` (schema `messaging`) implements ADR 0004 and ADR 0012:
+
+1. **Record.** A command calls `record_event(DomainEvent(...))` inside the same `transaction.atomic()`
+   as the state change; it refuses to run outside a transaction. Events are versioned contracts named
+   `<context>.<fact>` (for example `inventory.reservation_created` v1), built in the context's
+   `events.py` from constants in `constants.py`.
+2. **Relay.** The Celery beat task `messaging.relay_outbox` (every `MESSAGING_RELAY_INTERVAL_SECONDS`)
+   publishes pending rows in outbox order to `bemfarma.<event_type>.v<version>`, keyed by aggregate ID,
+   with an idempotent `acks=all` producer. A PostgreSQL advisory lock admits one relay at a time. Rows
+   are marked published only after the broker's ack, so delivery is at least once. After
+   `MESSAGING_MAX_PUBLISH_ATTEMPTS` failures a row is marked `dead`; `requeue_dead_events()` replays it.
+3. **Consume.** `run_consumer` commits each Kafka offset only after `consume_record` handled it.
+   `apply_once` inserts the unique `(consumer, event_id)` inbox row in the same transaction as the
+   handler's writes, so duplicates are skipped. Handler failures are retried with backoff and then copied
+   to `<topic>.dlq` with the reason, as are malformed envelopes.
+
+The broker does not auto-create topics: declare a context's `PUBLISHED_EVENTS` in
+`MESSAGING_EVENT_CONTRACTS` (`config/settings.py`) and run `make kafka-topics`. Consumers must tolerate
+duplicates and out-of-order events; Kafka-fed projections never authorize checkout, payment, or
+inventory decisions. Inventory publishes `reservation_created`, `_released`, `_consumed`, and
+`_expired`; no consumer exists yet.
 
 ## Logging
 
