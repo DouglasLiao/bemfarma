@@ -31,6 +31,8 @@ dev = [
     "import-linter>=2.17,<3",
     "celery-types>=0.26,<0.27",
     "httpx2>=2.18,<3",
+    "pyyaml>=6.0,<7",
+    "types-pyyaml>=6.0,<7",
 ]
 
 [tool.uv]
@@ -101,6 +103,12 @@ name = "Shared kernel and platform do not depend on contexts, imports, or config
 type = "forbidden"
 source_modules = ["bemfarma.shared", "bemfarma.platform"]
 forbidden_modules = ["bemfarma.modules", "bemfarma.data_imports", "config"]
+
+[[tool.importlinter.contracts]]
+name = "Application code does not depend on the architecture graph tooling"
+type = "forbidden"
+source_modules = ["bemfarma.modules", "bemfarma.shared", "bemfarma.platform"]
+forbidden_modules = ["bemfarma.architecture"]
 
 [[tool.importlinter.contracts]]
 name = "CSV imports use only the contexts' public services"
