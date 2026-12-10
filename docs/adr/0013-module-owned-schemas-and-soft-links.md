@@ -27,4 +27,4 @@ The owning service validates referenced IDs, and each context must define how it
 
 ## Implementation status
 
-The boundary is defined in the handoff and architecture template. The application models, validation contracts, and import/ORM traversal checks are not implemented.
+The boundary is defined in the handoff and architecture template. Inventory models live in the `inventory` schema: the context migration creates the schema and `db_table` uses the `schema"."table` form. Django's test flush ignores tables outside the search path, so `backend/conftest.py` truncates context schemas after transactional tests. import-linter enforces public-service imports; other contexts' models and reference validation are not implemented.

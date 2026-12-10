@@ -1,6 +1,7 @@
 """Django settings. Every value comes from the environment and is validated at startup."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -31,6 +32,21 @@ def env_flag(name: str, default: bool) -> bool:
     if normalized in {'0', 'false', 'no'}:
         return False
     raise ImproperlyConfigured(f'Environment variable {name} must be a boolean, got {raw_value!r}.')
+
+
+def env_positive_int(name: str, default: int) -> int:
+    raw_value = os.environ.get(name)
+    if raw_value is None or not raw_value.strip():
+        return default
+    try:
+        value = int(raw_value)
+    except ValueError as error:
+        raise ImproperlyConfigured(
+            f'Environment variable {name} must be an integer, got {raw_value!r}.'
+        ) from error
+    if value <= 0:
+        raise ImproperlyConfigured(f'Environment variable {name} must be positive, got {value}.')
+    return value
 
 
 def env_list(name: str) -> list[str]:
@@ -133,3 +149,6 @@ CELERY_TASK_ALWAYS_EAGER = False
 CELERY_TIMEZONE = TIME_ZONE
 
 KAFKA_BOOTSTRAP_SERVERS = require_env('KAFKA_BOOTSTRAP_SERVERS')
+
+# Inventory reservation TTL. 15 minutes is the proposed study default (ADR 0010), not a Pix requirement.
+INVENTORY_RESERVATION_TTL = timedelta(seconds=env_positive_int('INVENTORY_RESERVATION_TTL_SECONDS', 900))
