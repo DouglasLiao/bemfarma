@@ -79,7 +79,8 @@ make setup   # create .env from .env.example and build images
 make up      # start backend (:8000), frontend (:3000), worker, PostgreSQL, Redis, and Kafka
 make migrate # apply database migrations
 make kafka-topics  # create the Kafka topics of the declared event contracts (idempotent)
-make ci      # lint, type checks, import contracts, Django checks, and tests
+make docs-diagram  # regenerate the architecture graph (required in every pull request)
+make ci      # lint, type checks, import contracts, Django checks, graph freshness, and tests
 ```
 
 ## Project documents
@@ -88,5 +89,7 @@ make ci      # lint, type checks, import contracts, Django checks, and tests
   guidance.
 - [Architecture decision records](docs/adr/README.md) — accepted decisions and open proposals.
 - [Architecture template](ARCHITECTURE_TEMPLATE.md) — modular and feature-based architecture patterns.
+- [Architecture explorer](docs/architecture-diagram.md) — interactive, generated map of the code at
+  `/docs-diagram` (staff only, local development).
 - [Development instructions](AGENTS.md) — repository-wide rules and links to focused guidelines.
 - [Kustomize study configuration](deploy/kustomize/README.md) — current deployment configuration status.

@@ -3,6 +3,8 @@ COMPOSE ?= docker compose
 BACKEND_RUN = $(COMPOSE) run --rm backend
 BACKEND_RUN_ISOLATED = $(COMPOSE) run --rm --no-deps backend
 FRONTEND_RUN_ISOLATED = $(COMPOSE) run --rm --no-deps frontend
+# The architecture graph reads the whole repository (compose.yaml, frontend/), mounted read-only.
+DOCS_DIAGRAM_RUN = $(COMPOSE) run --rm --no-deps -v "$(CURDIR):/repo:ro" backend python manage.py build_architecture_graph --repo-root /repo
 
 .DEFAULT_GOAL := help
 
@@ -36,6 +38,10 @@ logs: ## Follow logs (optionally: make logs s=backend)
 .PHONY: migrate
 migrate: ## Apply database migrations
 	$(BACKEND_RUN) python manage.py migrate
+
+.PHONY: createsuperuser
+createsuperuser: ## Create a local staff superuser interactively (Django admin, /docs-diagram)
+	$(BACKEND_RUN) python manage.py createsuperuser
 
 .PHONY: kafka-topics
 kafka-topics: ## Create the Kafka topics of the declared event contracts (idempotent)
@@ -79,6 +85,14 @@ backend-test: ## Run backend tests against PostgreSQL
 test-concurrency: ## Run only the PostgreSQL concurrency tests
 	$(BACKEND_RUN) pytest -m concurrency
 
+.PHONY: docs-diagram
+docs-diagram: ## Regenerate the architecture graph served at /docs-diagram (run in every PR)
+	$(DOCS_DIAGRAM_RUN)
+
+.PHONY: docs-diagram-check
+docs-diagram-check: ## Fail if the committed architecture graph is out of date with the code
+	$(DOCS_DIAGRAM_RUN) --check
+
 .PHONY: frontend-lint
 frontend-lint: ## Lint the frontend (ESLint, zero warnings)
 	$(FRONTEND_RUN_ISOLATED) npm run lint
@@ -101,4 +115,4 @@ typecheck: backend-typecheck frontend-typecheck ## Type-check backend and fronte
 test: backend-test ## Run all tests
 
 .PHONY: ci
-ci: lint typecheck import-contracts backend-check test ## Run the checks expected in CI, sequentially
+ci: lint typecheck import-contracts backend-check docs-diagram-check test ## Run the checks expected in CI, sequentially
