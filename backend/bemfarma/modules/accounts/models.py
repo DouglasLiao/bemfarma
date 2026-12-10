@@ -8,8 +8,8 @@ import uuid
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
-from django.utils import timezone
 
+from bemfarma.platform.persistence import TimestampedModel
 from bemfarma.shared.brazil import BrazilianState
 
 
@@ -37,7 +37,7 @@ class UserManager(BaseUserManager['User']):
         return user
 
 
-class User(AbstractBaseUser):
+class User(AbstractBaseUser, TimestampedModel):
     """Authenticated person: customers and store staff. Login is by email.
 
     Django's group/permission tables are not linked: they live outside the accounts schema
@@ -53,8 +53,6 @@ class User(AbstractBaseUser):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
-    date_joined = models.DateTimeField(default=timezone.now)
-    updated_at = models.DateTimeField(auto_now=True)
 
     objects = UserManager()
 
@@ -78,7 +76,7 @@ class User(AbstractBaseUser):
         return self.is_active and self.is_superuser
 
 
-class Address(models.Model):
+class Address(TimestampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name='addresses')
     recipient_name = models.CharField(max_length=150)
@@ -90,8 +88,6 @@ class Address(models.Model):
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=2, choices=BrazilianState.choices)
     is_default = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = schema_table('address')
@@ -100,6 +96,27 @@ class Address(models.Model):
                 fields=['user'], condition=models.Q(is_default=True), name='accounts_address_one_default_uq'
             ),
         ]
+
+    def __str__(self) -> str:
+        return str(self.id)
+
+
+class RefreshToken(TimestampedModel):
+    """Server-side state of one issued refresh token (its `jti`).
+
+    Tokens rotate: each refresh revokes the presented token and issues a new one in the same
+    family. Presenting a revoked token again means it leaked, so the whole family is revoked.
+    """
+
+    id = models.UUIDField(primary_key=True, editable=False, help_text="The token's `jti` claim.")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='refresh_tokens')
+    family_id = models.UUIDField()
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = schema_table('refresh_token')
+        indexes = [models.Index(fields=['family_id'], name='accounts_refresh_family_idx')]
 
     def __str__(self) -> str:
         return str(self.id)
