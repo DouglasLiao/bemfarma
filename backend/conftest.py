@@ -4,6 +4,7 @@ from collections.abc import Iterator
 
 import pytest
 from django.conf import settings
+from django.core.cache import cache
 from django.db import connection
 
 from bemfarma.platform.messaging.constants import SCHEMA as MESSAGING_SCHEMA
@@ -15,6 +16,14 @@ def uses_transactional_db(request: pytest.FixtureRequest) -> bool:
     marker = request.node.get_closest_marker('django_db')
     marked_transactional = marker is not None and bool(marker.kwargs.get('transaction', False))
     return marked_transactional or 'transactional_db' in request.fixturenames
+
+
+@pytest.fixture(autouse=True)
+def clear_cache() -> Iterator[None]:
+    """Throttle counters live in the cache; start every test with a fresh budget."""
+    cache.clear()
+    yield
+    cache.clear()
 
 
 @pytest.fixture(autouse=True)

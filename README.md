@@ -52,10 +52,10 @@ actionable. Do not use real personal data, prescriptions, or credentials in fixt
 The repository contains architecture guidance, decision records, a Kustomize study configuration, and
 the application scaffold: a Django backend with bounded-context apps and import contracts, a Next.js
 frontend wired to the design tokens and localization layer, synthetic CSV samples, a Docker Compose
-development environment, and the root Makefile. Implemented so far: minimal accounts and catalog, the
-inventory FEFO reservation lifecycle with PostgreSQL concurrency tests, coded HTTP responses, and the
-transactional outbox with its Kafka relay and idempotent consumer inbox. The CSV import pipeline and
-the remaining contexts are not implemented yet.
+development environment, and the root Makefile. Implemented so far: accounts with JWT authentication,
+catalog, the inventory FEFO reservation lifecycle with PostgreSQL concurrency tests, coded HTTP
+responses, `Money` in integer cents, and the transactional outbox with its Kafka relay and idempotent
+consumer inbox. The CSV import pipeline and the remaining contexts are not implemented yet.
 
 ## Repository layout
 

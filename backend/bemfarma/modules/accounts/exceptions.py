@@ -51,3 +51,21 @@ class AddressNotFoundError(AccountsError):
     def __init__(self, address_id: uuid.UUID) -> None:
         self.address_id = address_id
         super().__init__(f'Address {address_id} was not found for this customer.')
+
+
+class InvalidCredentialsError(AccountsError):
+    """Unknown email, wrong password, or inactive account: deliberately indistinguishable."""
+
+    code = 'error.accounts_invalid_credentials'
+
+
+class RefreshTokenInvalidError(AccountsError):
+    """Malformed, expired, revoked by logout, or unknown refresh token."""
+
+    code = 'error.accounts_refresh_token_invalid'
+
+
+class RefreshTokenReusedError(AccountsError):
+    """A rotated refresh token was presented again; its whole session family is now revoked."""
+
+    code = 'error.accounts_refresh_token_reused'

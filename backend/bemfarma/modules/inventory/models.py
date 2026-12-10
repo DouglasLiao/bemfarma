@@ -8,18 +8,12 @@ import uuid
 
 from django.db import models
 
+from bemfarma.platform.persistence import TimestampedModel
+
 
 def schema_table(table: str) -> str:
     """Return a db_table value that PostgreSQL resolves inside the inventory schema."""
     return f'inventory"."{table}'
-
-
-class TimestampedModel(models.Model):
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        abstract = True
 
 
 class StockItem(TimestampedModel):
