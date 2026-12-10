@@ -22,6 +22,13 @@ services:
     ports:
       - "${BACKEND_PORT:-8000}:8000"
 
+  # FastAPI application (ADR 0015). Serves the ported routes while the migration is in progress.
+  api:
+    <<: *backend
+    command: ["uvicorn", "--factory", "config.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
+    ports:
+      - "${API_PORT:-8001}:8000"
+
   worker:
     <<: *backend
     command: ["celery", "-A", "config", "worker", "--loglevel=INFO"]

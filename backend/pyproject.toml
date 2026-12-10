@@ -77,6 +77,7 @@ markers = [
 
 [tool.importlinter]
 root_packages = ["bemfarma", "config"]
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Bounded contexts talk to each other only through their public services"
@@ -121,3 +122,22 @@ forbidden_modules = [
     "bemfarma.modules.*.api",
     "bemfarma.modules.*.adapters",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Only HTTP adapters depend on FastAPI (ADR 0015)"
+type = "forbidden"
+source_modules = [
+    "bemfarma.shared",
+    "bemfarma.data_imports",
+    "bemfarma.platform.messaging",
+    "bemfarma.platform.database",
+    "bemfarma.platform.persistence",
+    "bemfarma.platform.logging",
+    "bemfarma.modules.*.commands",
+    "bemfarma.modules.*.queries",
+    "bemfarma.modules.*.services",
+    "bemfarma.modules.*.policies",
+    "bemfarma.modules.*.models",
+    "bemfarma.modules.*.dtos",
+]
+forbidden_modules = ["fastapi", "starlette"]
