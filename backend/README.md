@@ -74,6 +74,30 @@ context's `api/codes.py`; domain exceptions in `exceptions.py` carry their `erro
 Every new code needs a translation key in
 `frontend/src/shared/i18n/messages/pt-BR.json` in the same change; `translateCode` resolves it.
 
+## Money and timestamps
+
+Monetary values are `bemfarma.shared.money.Money`: integer cents plus an ISO 4217 currency, never
+floats. Columns store cents (`*_cents` integer fields) and map to `Money` in DTOs; on the wire,
+`bemfarma.platform.http.fields.MoneyField` uses `{"cents": 1290, "currency": "BRL"}`.
+`Money.from_decimal('12.34')` is exact and rejects fractions of a cent; `apply_rate(Decimal)` rounds
+half up; `allocate(weights)` splits an amount (shipping, discounts) without losing a cent.
+
+Every model with mutable state inherits `bemfarma.platform.persistence.TimestampedModel`
+(`created_at`, `updated_at`). `QuerySet.update()` skips `auto_now`, so guarded updates set
+`updated_at` explicitly.
+
+## Authentication
+
+`bemfarma.platform.auth` signs and verifies HS256 JWTs with `JWT_SIGNING_KEY` (at least 32
+characters) and provides `JwtAuthentication` (`Authorization: Bearer <access token>`), the default DRF
+authentication class. Access tokens are stateless and short-lived (`JWT_ACCESS_TOKEN_TTL_SECONDS`,
+default 5 minutes). Refresh tokens are stored by `jti` in `accounts.refresh_token` and rotate on every
+use; presenting a rotated token again revokes its whole session family. Endpoints under
+`/api/v1/accounts/`: `register/`, `auth/login/`, `auth/refresh/`, `auth/logout/` (rate limited by the
+`accounts_auth` throttle scope, counters in Redis), `me/`, and `me/addresses/`. Failed logins answer
+`error.accounts_invalid_credentials` whether the email exists or not; token failures answer
+`error.auth_token_invalid` or `error.auth_token_expired`.
+
 ## Events: outbox, Kafka relay, and inbox
 
 `bemfarma.platform.messaging` (schema `messaging`) implements ADR 0004 and ADR 0012:

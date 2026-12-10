@@ -6,16 +6,22 @@ from pathlib import Path
 
 from django.conf import settings
 from rest_framework import status
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bemfarma.architecture.api import codes
 from bemfarma.architecture.api.permissions import DocsDiagramAccessPermission
+from bemfarma.platform.auth.authentication import JwtAuthentication
 from bemfarma.platform.http.exceptions import HttpError
 from bemfarma.platform.http.responses import success_response
 
 logger = logging.getLogger(__name__)
+
+# Staff sign in through the Django admin, whose session cookie the Next.js rewrite forwards; the
+# project default is JWT only, so the session is accepted here explicitly (GET only, no CSRF risk).
+DOCS_DIAGRAM_AUTHENTICATION = (SessionAuthentication, JwtAuthentication)
 
 METADATA_KEYS = (
     'schemaVersion',
@@ -50,6 +56,7 @@ def load_graph(path: Path) -> dict[str, object]:
 class ArchitectureGraphView(APIView):
     """Normalized architecture graph rendered by the /docs-diagram page (staff only)."""
 
+    authentication_classes = DOCS_DIAGRAM_AUTHENTICATION
     permission_classes = [DocsDiagramAccessPermission]
 
     def get(self, request: Request) -> Response:
@@ -61,6 +68,7 @@ class ArchitectureGraphView(APIView):
 class ArchitectureMetadataView(APIView):
     """Schema version, stack, groups, statistics, and known limitations, without nodes and edges."""
 
+    authentication_classes = DOCS_DIAGRAM_AUTHENTICATION
     permission_classes = [DocsDiagramAccessPermission]
 
     def get(self, request: Request) -> Response:

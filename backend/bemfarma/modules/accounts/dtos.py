@@ -2,6 +2,7 @@
 
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,3 +38,11 @@ class AddressDTO:
     city: str
     state: str
     is_default: bool
+
+
+@dataclass(frozen=True, slots=True)
+class TokenPairDTO:
+    access_token: str
+    refresh_token: str
+    access_expires_at: datetime
+    refresh_expires_at: datetime

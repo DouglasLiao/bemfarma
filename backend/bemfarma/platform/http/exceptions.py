@@ -1,6 +1,6 @@
 """HTTP exception raised by views to answer with a coded error envelope."""
 
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, AuthenticationFailed
 
 
 class HttpError(APIException):
@@ -14,4 +14,14 @@ class HttpError(APIException):
             raise ValueError(f'Error codes must start with "error.", got {detail_code!r}.')
         super().__init__(detail=detail_code, code=detail_code)
         self.status_code = status_code
+        self.detail_code = detail_code
+
+
+class CodedAuthenticationFailed(AuthenticationFailed):
+    """401 with a specific `error.*` code; DRF still adds the `WWW-Authenticate` header."""
+
+    def __init__(self, detail_code: str) -> None:
+        if not detail_code.startswith('error.'):
+            raise ValueError(f'Error codes must start with "error.", got {detail_code!r}.')
+        super().__init__(detail=detail_code, code=detail_code)
         self.detail_code = detail_code

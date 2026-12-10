@@ -26,4 +26,4 @@ Instructions are local and independent of Work. Automated checks will be integra
 
 ## Implementation status
 
-Guidelines, comparison, and ESLint template exist. Documents/comments have been translated to English and ADR filenames updated. The frontend scaffold has a package.json with a lockfile and an active ESLint configuration adapted from the template; the backend scaffold uses ruff, strict mypy, and import-linter. Remote CI is not configured, and features are not implemented.
+Guidelines, comparison, and ESLint template exist. Documents/comments have been translated to English and ADR filenames updated. The frontend scaffold has a package.json with a lockfile and an active ESLint configuration adapted from the template; the backend scaffold uses ruff, strict mypy, and import-linter. Remote CI is not configured, and features are not implemented. Backend authentication is implemented: JWT access tokens, rotating revocable refresh tokens with reuse detection, rate-limited credential endpoints, and coded authentication errors (`backend/README.md`, Authentication). Roles and staff permissions are not implemented yet.

@@ -2,7 +2,7 @@ import pytest
 from rest_framework import status
 
 from bemfarma.platform.http.exception_handler import coded_exception_handler, field_codes
-from bemfarma.platform.http.exceptions import HttpError
+from bemfarma.platform.http.exceptions import CodedAuthenticationFailed, HttpError
 from bemfarma.platform.http.responses import error_response, success_response
 
 
@@ -34,3 +34,10 @@ def test_http_error_is_rendered_as_a_coded_envelope() -> None:
     assert response is not None
     assert response.status_code == status.HTTP_409_CONFLICT
     assert response.data == {'detail': 'error.catalog_sku_taken'}
+
+
+def test_coded_authentication_failures_keep_their_code_and_challenge() -> None:
+    response = coded_exception_handler(CodedAuthenticationFailed('error.auth_token_expired'), {})
+
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.data == {'detail': 'error.auth_token_expired'}

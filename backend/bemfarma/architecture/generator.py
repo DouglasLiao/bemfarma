@@ -20,6 +20,7 @@ from bemfarma.architecture.constants import (
     PLATFORM_APPS_PREFIX,
     PLATFORM_GROUP,
     PYTHON_FRAMEWORKS,
+    SECRET_CACHE_KEYS,
     SECRET_DATABASE_KEYS,
     SECRET_SETTING_NAMES,
 )
@@ -37,6 +38,8 @@ def configured_secret_values() -> list[str]:
     values = [str(getattr(settings, name, '') or '') for name in SECRET_SETTING_NAMES]
     for database in settings.DATABASES.values():
         values.extend(str(database.get(key, '') or '') for key in SECRET_DATABASE_KEYS)
+    for cache in settings.CACHES.values():
+        values.extend(str(cache.get(key, '') or '') for key in SECRET_CACHE_KEYS)
     return [value for value in values if value]
 
 
