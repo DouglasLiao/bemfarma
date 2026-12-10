@@ -19,6 +19,7 @@ Review date: 2026-12-10, America/Sao_Paulo.
 | [0011](0011-engineering-frontend-security-guidelines.md) | Engineering, feature-based frontend, and security guidelines | Accepted |
 | [0012](0012-modular-persistence-kafka-events.md) | Modular persistence and Kafka event synchronization | Accepted |
 | [0013](0013-module-owned-schemas-and-soft-links.md) | Module-owned schemas and cross-context soft links | Accepted |
+| [0014](0014-architecture-explorer.md) | Generated architecture explorer at /docs-diagram | Accepted |
 | [0015](0015-fastapi-sqlalchemy-migration.md) | Migrate the backend from Django/DRF to FastAPI and SQLAlchemy | Accepted |
 
 ## Presentation
@@ -42,7 +43,7 @@ carry meaning by itself. The token source is [tokens.css](../../frontend/src/sha
 | 8 to 10 — Conventions and construction | 0002 to 0005, 0012, 0013 |
 | 11 — Decisions and proposals | All; proposals in 0010 |
 | 12 — Flags and Go | 0009 |
-| 13 — ADRs and development guidelines | 0011 |
+| 13 — ADRs and development guidelines | 0011, 0014 |
 
 ## Maintenance
 

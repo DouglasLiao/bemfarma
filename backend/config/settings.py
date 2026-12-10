@@ -6,6 +6,11 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from bemfarma.architecture.access_modes import (
+    DocsDiagramAccess,
+    UnsupportedDocsDiagramAccessError,
+    parse_docs_diagram_access,
+)
 from bemfarma.modules.inventory.constants import PUBLISHED_EVENTS as INVENTORY_PUBLISHED_EVENTS
 from bemfarma.platform.auth.constants import MIN_SIGNING_KEY_LENGTH
 from bemfarma.shared.feature_flags import (
@@ -109,6 +114,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'bemfarma.platform.messaging',
     *BEMFARMA_CONTEXTS,
+    'bemfarma.architecture',
 ]
 
 MIDDLEWARE = [
@@ -217,6 +223,15 @@ MESSAGING_MAX_PUBLISH_ATTEMPTS = env_positive_int('MESSAGING_MAX_PUBLISH_ATTEMPT
 MESSAGING_EVENT_CONTRACTS = [*INVENTORY_PUBLISHED_EVENTS]
 KAFKA_TOPIC_PARTITIONS = env_positive_int('KAFKA_TOPIC_PARTITIONS', 3)
 KAFKA_REPLICATION_FACTOR = env_positive_int('KAFKA_REPLICATION_FACTOR', 1)
+
+# Architecture explorer (/docs-diagram, ADR 0014): staff-only in DEBUG, disabled otherwise unless set.
+try:
+    DOCS_DIAGRAM_ACCESS: DocsDiagramAccess = parse_docs_diagram_access(
+        os.environ.get('DOCS_DIAGRAM_ACCESS'), debug=DEBUG
+    )
+except UnsupportedDocsDiagramAccessError as error:
+    raise ImproperlyConfigured(str(error)) from error
+DOCS_DIAGRAM_DATA_PATH = BASE_DIR / 'generated' / 'architecture.json'
 
 CELERY_BEAT_SCHEDULE = {
     'messaging-relay-outbox': {
