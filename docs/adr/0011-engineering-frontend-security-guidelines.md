@@ -14,7 +14,7 @@ Keep root `AGENTS.md` as the entry point and `.agents/` documents for engineerin
 
 Interpret the requested JS/TS style as no statement-ending semicolons or trailing commas, preserving required syntax and ASI safety. Supply an ESLint flat config template for scaffold integration without claiming lint is active.
 
-Use BaseTCG as a reference and record adaptations in `.agents/reference-review.md`, preserving Django/Next.js, BemFarma tokens, UUID FKs, and previous decisions. Keep all documentation, comments, docstrings, identifiers, and commit messages in English, retaining official Brazilian acronyms and proper names. Stage explicit reviewed paths and commit/push only when explicitly requested.
+Use BaseTCG as a reference and record adaptations in `.agents/reference-review.md`, preserving Django/Next.js, BemFarma tokens, UUID identifiers, and current module-boundary decisions. Keep documentation, comments, docstrings, identifiers, and commit messages in English, retaining official Brazilian acronyms and proper names. Stage explicit reviewed paths and commit/push only when explicitly requested.
 
 ## Alternatives considered
 

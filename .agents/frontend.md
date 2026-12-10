@@ -25,6 +25,7 @@ src/
 - Routes compose features; features depend on shared; shared must not import features or app. Avoid dependency cycles and imports into another feature's internals.
 - Integrate features through small public contracts or composition at the route layer. Do not create barrels mixing server-only and client exports.
 - Colocate tests and styles. Keep abstractions local until real reuse justifies moving them into shared.
+- Use feature-based architecture consistently: routes compose feature APIs, feature internals remain private, and shared code has no dependency on features or app routes.
 
 ## No god components or god hooks
 
@@ -37,6 +38,8 @@ src/
 ## State and effects
 
 - Call hooks at the top level of components/hooks and enforce official hooks and dependency rules. Do not disable exhaustive-deps to hide modeling problems.
+- Use functional React components and hooks only. Class components are prohibited.
+- Use modern ES modules and ES2015+ JavaScript/TypeScript: prefer `const`, use `let` only for reassignment, never use `var`, and keep promises/errors explicit. Use language features where they improve clarity; avoid cleverness and unnecessary abstraction.
 - Calculate derived data during rendering. Do not duplicate props or totals in state unnecessarily. Prefer local state; lift it only to the ancestor that needs it.
 - Reserve effects for synchronizing external systems, with cleanup, cancellation, and race handling. User events should trigger handlers rather than indirect effects.
 - Do not mutate props/state. Use stable domain keys and do not define components inside renders. Avoid index keys in reorderable lists.
@@ -53,7 +56,10 @@ src/
 
 ## Typing, UX, and tests
 
-- Enable TypeScript strict mode. Treat external data as `unknown` and validate at boundaries. Avoid any, non-null assertions, and casts that conceal invalid data.
+- Enable TypeScript strict mode. Treat external data as `unknown` and validate at boundaries. Never use `any`, non-null assertions, or casts that conceal invalid data.
+- Keep source code, identifiers, comments, and technical copy in English. Put all user-facing text in the localization layer; do not hardcode user-facing strings in components or feature logic.
+- Use the shared internationalization layer for translations and locale selection. Use `Intl` APIs such as `Intl.NumberFormat`, `Intl.DateTimeFormat`, and `Intl.PluralRules` for locale-aware number, currency, date, time, and plural formatting. Do not hand-format these values or hardcode locale-specific separators/currency placement.
+- Keep locale configuration centralized and make the user's locale explicit at formatting boundaries. Test locale-sensitive behavior with representative locales and time zones.
 - Use semantic HTML, labels, keyboard support, and visible focus. Preserve WCAG AA, existing tokens, and 44px touch targets. Never communicate errors through color alone.
 - Implement loading, empty, error, and success states and prevent duplicate submission. Preserve recoverable user input and announce errors accessibly.
 - Test user behavior through roles/labels and critical workflows. Avoid large snapshots and assertions on internal state. Cover repeat submission, access denial, and recoverable errors where relevant.

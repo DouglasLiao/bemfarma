@@ -13,10 +13,13 @@ This file is the entry point for project instructions. Documents under `.agents/
 
 ## Core rules
 
-- Keep all documentation, comments, docstrings, identifiers, and commit messages in English. Preserve official Brazilian acronyms and proper names where applicable. User-facing localization is a separate product decision.
+- Keep source code, identifiers, comments, docstrings, technical documentation, and commit messages in English. Preserve official Brazilian acronyms and proper names. Put user-facing copy in the product's localization resources.
 - Preserve the modular monolith, lightweight CQRS, and bounded contexts. Do not import another module's models or bypass its services by navigating foreign keys.
-- Organize the frontend by feature, keep routes thin, and give components cohesive responsibilities. Do not create god components, god hooks, or services that absorb the entire domain.
-- In JS/TS, omit statement-ending semicolons and trailing commas. Preserve required syntax and safeguards against automatic semicolon insertion (ASI) ambiguity.
+- Organize the frontend by feature, keep routes thin, and use functional React components. Do not use class components or create god components, god hooks, or services that absorb the entire domain.
+- Use modern JavaScript/TypeScript practices. Omit statement-ending semicolons and trailing commas; preserve required syntax and safeguards against automatic semicolon insertion (ASI) ambiguity.
+- Require ESLint and TypeScript checking for frontend work. Use the shared localization layer and `Intl` APIs for locale-aware formatting.
+- Develop and run application workflows only through Docker and documented Makefile targets. Keep backend, frontend, shared tooling, and deployment concerns in clear, purpose-based directories. Do not invent or document commands that the repository does not provide.
+- Prohibit `Any`/`any` and inline imports. Python imports belong at module scope; resolve cycles through explicit contracts and dependency direction.
 - Validate authorization and invariants on the server. Never trust the frontend for prices, inventory, state eligibility, identity, prescriptions, or payment confirmation.
 - Never commit secrets, real personal data, real prescriptions, or credentials. Use synthetic fixtures.
 - Python is the initial backend. The Go flag is preparation; do not activate missing implementations or share Django transactions through RPC.
@@ -28,6 +31,10 @@ This file is the entry point for project instructions. Documents under `.agents/
 3. Validate behavior with checks appropriate to the risk; concurrency tests use a real test PostgreSQL database, not SQLite.
 4. Update documentation and ADRs when contracts or architecture change.
 5. Report changes, validation, and concrete limitations. Never claim linting or tests passed unless they were run.
+
+Development commands must be reproducible through Docker and the repository Makefile. When the
+scaffold is introduced, provide targets for setup, linting, type checking, tests, and common services;
+do not treat direct host execution as the supported application workflow.
 
 Do not implement hypothetical features, launch a full security audit, or apply cluster resources as a side effect of documentation work. Preserve existing work and avoid unrelated formatting.
 

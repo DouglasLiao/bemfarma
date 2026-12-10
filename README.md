@@ -1,0 +1,68 @@
+# BemFarma
+
+BemFarma is an educational project for studying the design and implementation of an e-commerce
+platform for a single Brazilian pharmacy. Its focus is software architecture, data workflows, and
+correct behavior under concurrent operations. It is a study project, not a production pharmacy,
+payment, prescription, or regulatory system.
+
+## Learning goals
+
+- Build a modular monolith with bounded contexts and lightweight CQRS.
+- Apply hexagonal architecture within modules: keep domain rules behind clear contracts and isolate
+  persistence, messaging, payment providers, and data import/export in adapters.
+- Model pharmacy inventory by batch and expiration date, and enforce reservation rules in
+  PostgreSQL transactions.
+- Write concurrency tests that exercise competing operations against PostgreSQL using independent
+  connections. A key scenario is two checkouts competing for the last available unit: exactly one
+  reservation should succeed.
+- Use pandas to inspect, clean, validate, and transform CSV datasets for loading synthetic catalog
+  and warehouse/inventory data. CSV imports should call the owning module's public commands rather
+  than write directly to its tables.
+- Study reliable asynchronous synchronization with Kafka, a transactional outbox, and idempotent
+  consumers.
+
+## Planned architecture
+
+The intended stack is:
+
+- **Backend:** Python, Django, Django REST Framework, and PostgreSQL.
+- **Frontend:** Next.js, React, TypeScript, and Tailwind CSS.
+- **Background work and messaging:** Celery with Redis, plus Kafka for committed domain events.
+- **Data preparation:** pandas for CSV-based study datasets and import workflows.
+
+The backend is planned as a modular monolith. Bounded contexts own their models and migrations,
+communicate through public contracts, and keep domain rules independent from transport and
+infrastructure. Each module may use ports and adapters where it has an external or infrastructure
+boundary. PostgreSQL remains the transactional source of truth; Kafka is for asynchronous events
+and derived data, not checkout or inventory decisions.
+
+The initial domain includes accounts, catalog, inventory, pricing, ordering, prescriptions, payments,
+fulfillment, compliance, and notifications. Inventory owns batch stock and reservations. Checkout
+coordinates through module contracts and must preserve atomicity and idempotency.
+
+## CSV and warehouse study workflows
+
+CSV workflows are intended for synthetic learning data, such as product catalogs and inventory
+batches. pandas can help profile and transform files, report invalid rows, and prepare validated
+records for module commands. Imports must respect module ownership and should make validation errors
+actionable. Do not use real personal data, prescriptions, or credentials in fixtures.
+
+## Project status
+
+The repository currently contains architecture guidance, decision records, design tokens, and a
+Kustomize study configuration. The application backend and frontend, CSV pipeline, concurrency test
+suite, Docker development environment, and root Makefile have not been implemented yet. The
+architecture documents describe intended direction and do not imply that these capabilities are
+available.
+
+There are no application setup or run commands yet. Once the scaffold is added, Docker and documented
+Makefile targets will be the supported development workflow.
+
+## Project documents
+
+- [Backend handoff](handoff-backend.md) — domain scope, architecture, concurrency, and implementation
+  guidance.
+- [Architecture decision records](docs/adr/README.md) — accepted decisions and open proposals.
+- [Architecture template](ARCHITECTURE_TEMPLATE.md) — modular and feature-based architecture patterns.
+- [Development instructions](AGENTS.md) — repository-wide rules and links to focused guidelines.
+- [Kustomize study configuration](deploy/kustomize/README.md) — current deployment configuration status.

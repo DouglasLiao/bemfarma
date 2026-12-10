@@ -13,13 +13,13 @@ The reference was read only; no BaseTCG files were changed. Another project's sp
 | mobile-first | Progressive layouts, 320px, 44px targets, and separate presentations where needed with shared logic |
 | backend-architecture | Isolated contexts, public APIs, configuration, and logs; retain Django/DRF, Celery/Redis, and outbox |
 | backend-code-standards | Typing, contracts, and domain errors; do not impose six SQLAlchemy layers on Django ORM |
-| backend-database | UUIDs, timestamps, and N+1 prevention; retain FKs under ADR 0003 rather than copying the cross-context FK ban |
+| backend-database | UUIDs, timestamps, and N+1 prevention; use module-owned schemas and cross-context soft links under ADR 0013 |
 | integration-and-testing | Synchronize HTTP contracts and isolate tests through a shared harness; do not assume Orval/Jest or arbitrary coverage targets |
 | development-workflow-and-commands | Document real commands and check working directories; do not copy targets, ports, example credentials, or BaseTCG services |
 | act-pipeline | Validate CI when it exists; do not require missing Act/Docker/workflows for documentation tasks |
 | devops-and-cloud-infrastructure | Environment configuration, separate secrets, and Kustomize rendering; do not assume AWS, Skaffold, or three approved environments |
 | security-and-anti-bot | Object authorization, secrets, and rate limits; do not treat robots.txt, navigator.webdriver, or honeypots as authorization/payment controls |
 
-Do not mandate global i18n, 500-line limits, a blanket ban on table-cell JSX, global stores, a frontend event bus, CAPTCHA, or a specific cloud without a need and a BemFarma decision. BaseTCG credentials, paths, and commands are not project defaults.
+Use the shared localization layer and `Intl` APIs for user-facing text and locale-sensitive formatting. Do not impose arbitrary line limits, a blanket ban on table-cell JSX, global stores, a frontend event bus, CAPTCHA, or a specific cloud without a need and a BemFarma decision. BaseTCG credentials, paths, and commands are not project defaults.
 
 The effective instructions are in the [local index](README.md) and [AGENTS.md](../AGENTS.md). Future BemFarma development does not depend on reading the Work directory.

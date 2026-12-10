@@ -5,14 +5,15 @@
 - Apply the single responsibility principle, high cohesion, explicit dependencies, and composition. Use SOLID to address concrete needs; avoid unused interfaces and layers.
 - Prefer simplicity, small functions with intention-revealing names, and explicit return values. Do not deduplicate similar code when it represents rules that evolve independently.
 - Separate pure policies, persistence, and integrations. Do not hide writes inside queries, serializers, properties, or Django signals.
-- Each context keeps its models private. `services.py` exposes commands, queries, and DTOs; do not return lazy QuerySets or models to another context.
-- Use string foreign-key references and UUIDs according to ADR 0003. Schema dependencies are explicit; do not bypass module contracts through cross-module joins.
+- Each context owns its models, migrations, and logical database schema. `services.py` exposes commands, queries, and DTOs; do not return lazy QuerySets or models to another context.
+- Use UUID soft links for cross-context references. Do not create physical foreign keys, joins, or ORM relationships across schemas; validate references through the owning context's public contract, as defined in ADR 0013.
 - Avoid generic `utils` or `helpers` files that accumulate unrelated rules. Name code after its domain; share it only after identifying a stable contract.
 
 ## Typing and dependencies
 
-- Annotate Python contract parameters and return types. Prefer dataclasses, TypedDict, and Protocols to unstructured dictionaries or Any. Configure Django-compatible linting and typing before requiring automated checks.
-- Resolve cycles by moving contracts and inverting dependencies, rather than hiding local imports. Prefer top-level imports; exceptions required by Django initialization must be localized and justified.
+- Annotate Python parameters and return types, especially at public contracts. Never use `typing.Any` or untyped escape hatches; prefer domain types, dataclasses, TypedDict, Protocols, generics, and validated `object` values where appropriate.
+- Keep every import at module scope. Inline imports inside functions, methods, classes, or conditional blocks are prohibited. Resolve cycles by moving contracts and inverting dependencies; do not hide architectural cycles with local imports.
+- Keep Python modules cohesive, with explicit dependency direction and no cross-context model imports. Separate domain rules, persistence, transport, and integrations; add abstractions only for real contracts.
 - Validate configuration at startup and document canonical commands once they exist. Do not copy ports, Make targets, test wrappers, or paths from other projects.
 - Changes to endpoints, payloads, and error codes require reviewing consumers, OpenAPI documentation, and relevant contract tests.
 
@@ -39,5 +40,6 @@
 - Authorization tests include denied access, another user's object, and filtered lists. Financial tests cover duplicates, out-of-order events, and partial cancellations.
 - Test concurrency with PostgreSQL, independent connections, barriers, and timeouts. Do not use sleeps as the only synchronization. Cover the last unit, multiple batches, multi-item rollback, and confirmation/expiration races.
 - Keep lockfiles and compatible versions. Do not add a dependency for a trivial function or run installations, migrations, or deployments unrelated to the request.
+- Run application and tooling commands through Docker and documented Makefile targets. Do not introduce host-only development workflows; keep targets discoverable and document required variables and effects.
 - CI should run configured checks for affected areas, including import contracts. Do not write tests solely for documentation changes.
 - Review correctness, readability, accessibility, security, compatibility, and operational effects. Complete available checks and report those that could not run.

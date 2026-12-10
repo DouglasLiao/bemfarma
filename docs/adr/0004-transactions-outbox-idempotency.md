@@ -10,7 +10,7 @@ Checkout, events, and integrations must tolerate concurrency, retries, failures 
 
 ## Decision
 
-Create the order, reserve all items, and record idempotency/outbox entries in one PostgreSQL transaction through synchronous public API calls. Call gateways after commit. Implement outbox from the foundation; deliver events at least once, using an inbox unique by consumer/event and atomic local effects. Order keys are scoped by customer/operation with a payload hash and stored response. Webhooks use provider/event identity, financial identity, and conditional transitions; authenticate and reconcile according to the provider contract.
+Create the order, reserve all items, and record idempotency/outbox entries in one PostgreSQL transaction through synchronous public API calls. Call gateways and publish events only after commit. The outbox relay publishes versioned events to Kafka; delivery is at least once. Consumers use an inbox unique by consumer/event and commit deduplication with local effects. Order keys are scoped by customer/operation with a payload hash and stored response. Webhooks use provider/event identity, financial identity, and conditional transitions; authenticate and reconcile according to the provider contract. See ADR 0012 for event synchronization details.
 
 ## Alternatives considered
 

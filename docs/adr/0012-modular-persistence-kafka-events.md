@@ -1,0 +1,29 @@
+# ADR 0012: Modular persistence and Kafka event synchronization
+
+- Status: Accepted
+- Date: 2026-12-10
+- Origin: requested architecture update to the [handoff](../../handoff-backend.md).
+
+## Context
+
+Bounded contexts need clear persistence ownership and a safe way to synchronize derived data. Direct cross-context table access creates coupling, while direct broker publishing can lose events when a database commit succeeds but publishing fails.
+
+## Decision
+
+Keep one PostgreSQL database initially, with each bounded context owning its models, migrations, and schema. Modules use public services for synchronous reads required by critical invariants. They do not query or mutate another context's tables.
+
+Use a transactional outbox to publish versioned domain events to Kafka after commit. Consumers use an inbox keyed by consumer and event ID and commit deduplication with their local effects. Assume at-least-once delivery, tolerate duplicates and out-of-order events, and provide bounded retries, dead-letter handling, observability, and replay. Kafka-fed projections are eventually consistent and never replace transactional reads for checkout, payment, or inventory decisions. Kafka does not imply event sourcing or a separate database per module.
+
+## Alternatives considered
+
+- Direct Kafka publishing inside a database transaction has no atomic commit across PostgreSQL and Kafka and can lose or duplicate events.
+- A shared schema with unrestricted cross-module queries weakens ownership and makes later extraction harder.
+- A separate physical database per context increases operational and transactional complexity before independent deployment is needed.
+
+## Consequences
+
+The foundation needs an outbox relay, Kafka contracts/serialization, inbox persistence, and operational handling for lag, retries, dead letters, and replay. Event schemas require compatibility/versioning discipline. The initial shared PostgreSQL deployment preserves local transaction boundaries while schemas and APIs enforce logical ownership.
+
+## Implementation status
+
+Architecture is defined in the handoff and template. Kafka, outbox, and inbox implementation/configuration are not established by this documentation change.

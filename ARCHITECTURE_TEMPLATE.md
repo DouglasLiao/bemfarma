@@ -43,10 +43,10 @@ app/
 ├── main.py                     # Composition root: monta o app e registra os routers de cada módulo
 ├── core/                       # Infraestrutura compartilhada — PURA, sem HTTP, sem domínio
 │   ├── config.py               # Settings tipadas (Pydantic BaseSettings), validadas no boot
-│   ├── database.py             # Engine async, Base declarativa, mixins, get_db()
+│   ├── database.py             # Engine async e sessão por banco; sem modelos de domínio
+│   ├── messaging/              # Outbox, Kafka producer/consumer, contratos de eventos
 │   ├── repository.py           # BaseRepository[ModelT] genérico
 │   ├── facade.py               # BaseFacade abstrato
-│   ├── event_bus.py            # DomainEvent + EventBus (in-process + Pub/Sub distribuído)
 │   ├── exceptions.py           # BaseDomainException + taxonomia raiz
 │   ├── security.py             # Protocolo CurrentUser, JWT, hashing
 │   ├── pagination.py           # Envelope de paginação padrão
@@ -107,9 +107,7 @@ Cruzando a fronteira:
 
 ```
 outro módulo ──► <Module>Facade ──► IService ──► IRepository      (leitura síncrona)
-services.py  ──► event_bus.publish("<module>.<entity>.<fato>")    (mutação assíncrona)
-                      │
-                      └─► tasks.py de outro módulo (handler registrado no boot)
+command ──► outbox na mesma transação ──► relay Kafka ──► consumer/inbox de outro módulo
 ```
 
 ## 4. Esqueletos de código
@@ -155,6 +153,14 @@ class I<Module>Facade(abc.ABC):
 
     @abc.abstractmethod
     async def get_<entity>_summary(self, entity_id: UUID) -> dict[str, str] | None:
+        pass
+
+
+class IEventOutbox(abc.ABC):
+    """Persistence contract sharing the domain write transaction."""
+
+    @abc.abstractmethod
+    async def append(self, event_type: str, payload: dict[str, str]) -> None:
         pass
 ```
 
@@ -232,9 +238,9 @@ class Postgres<Module>Repository(BaseRepository[<Entity>], I<Module>Repository):
 ```python
 from uuid import UUID
 
-from app.core.event_bus import event_bus
+# Exemplo simplificado: outbox é um port ligado à mesma unidade de trabalho do repositório.
 from app.modules.<module>.exceptions import <Entity>NotFoundError, <Entity>QuotaExceededError
-from app.modules.<module>.interfaces import I<Module>Repository, I<Module>Service
+from app.modules.<module>.interfaces import I<Module>Repository, I<Module>Service, IEventOutbox
 from app.modules.<module>.models import <Entity>
 from app.modules.<module>.schemas import <Entity>Create
 
@@ -244,8 +250,9 @@ MAX_<ENTITIES>_PER_OWNER = 50
 class <Module>Service(I<Module>Service):
     """Pure domain service. Knows nothing about HTTP, SQL or transports."""
 
-    def __init__(self, repo: I<Module>Repository) -> None:
-        self.repo = repo                      # <<< contrato abstrato, injetado
+    def __init__(self, repo: I<Module>Repository, outbox: IEventOutbox) -> None:
+        self.repo = repo                      # <<< contratos abstratos, injetados
+        self.outbox = outbox
 
     async def create_<entity>(self, owner_id: UUID, data: <Entity>Create) -> <Entity>:
         existing = await self.repo.list_for_owner(owner_id)
@@ -256,8 +263,8 @@ class <Module>Service(I<Module>Service):
             <Entity>(owner_id=owner_id, name=data.name.strip())
         )
 
-        # Mutação relevante para outros módulos → evento, nunca import cruzado
-        await event_bus.publish(
+        # Evento é persistido na mesma transação da mutação; relay publica após o commit.
+        await self.outbox.append(
             "<module>.<entity>.created",
             {"entity_id": str(entity.id), "owner_id": str(owner_id)},
         )
@@ -437,7 +444,7 @@ class <Module>Facade(BaseFacade, I<Module>Facade):
 
 ```python
 from app.core.database import AsyncSessionLocal
-from app.core.event_bus import event_bus
+# O runtime Kafka entrega o envelope versionado ao handler depois de validar o contrato.
 from app.modules.<module>.facade import <Module>Facade
 
 
@@ -449,17 +456,17 @@ async def handle_<other>_<fact>(payload: dict[str, str]) -> None:
         await db.commit()
 
 
-def register_<module>_event_handlers() -> None:
-    """Called once from main.py lifespan."""
-    event_bus.subscribe("<other_module>.<entity>.<fact>", handle_<other>_<fact>)
+def register_<module>_event_handlers(consumer_registry: "ConsumerRegistry") -> None:
+    """Register a Kafka handler; inbox and local effect commit atomically."""
+    consumer_registry.subscribe("<other_module>.<entity>.<fact>", handle_<other>_<fact>)
 ```
 
-## 5. Comunicação entre módulos — as duas únicas rotas permitidas
+## 5. Comunicação entre módulos — leitura síncrona e eventos Kafka
 
 | Necessidade | Mecanismo | Como |
 |---|---|---|
 | **Ler** dado de outro domínio, agora | **Facade** | `facade = <Other>Facade.from_db(db)` → método público, retorno serializado |
-| **Avisar** que algo mudou | **Event Bus** | `await event_bus.publish("<module>.<entity>.<fato>", payload)` |
+| **Avisar** que algo mudou | **Outbox + Kafka** | Gravar evento na transação local; publicar depois do commit |
 
 Proibido, sem exceção:
 
@@ -476,12 +483,32 @@ from app.modules.catalog.facade import CatalogFacade
 ```
 
 Nomes de evento: `<module>.<entity>.<fato_no_passado>` — `accounts.kyc.status_changed`,
-`<module>.<entity>.created`. O evento é publicado também em Pub/Sub (`<app>.events.*`), o que deixa
-workers externos consumirem sem acoplar.
+`<module>.<entity>.created`. O contrato versionado inclui `event_id`, `event_type`, `schema_version`,
+`occurred_at`, `aggregate_id` e payload mínimo. O producer lê a outbox e publica em tópicos Kafka
+(`<app>.<module>.<event>`). Kafka distribui fatos para consumidores independentes e projeções; não é
+fonte de verdade nem substitui chamadas síncronas necessárias para validar invariantes.
 
-## 6. Banco de dados: um banco, schemas lógicos
+Cada consumidor mantém inbox/idempotência e atualiza apenas seu próprio estado local. Assuma entrega
+at-least-once, duplicatas e eventos fora de ordem: deduplique por `event_id`, use versão/sequence do
+agregado quando a ordem importar, e torne handlers repetíveis. Configure retries limitados, fila de
+dead letter, observabilidade e procedimento de replay. Nunca publique diretamente antes do commit:
+grave outbox e mutação na mesma transação local.
 
-- **Um** banco físico; **um schema lógico por módulo** (`<module>.*`).
+## 6. Banco de dados: ownership modular e sincronização por Kafka
+
+- Cada módulo é dono de seus modelos, migrations, tabelas e schema lógico (`<module>.*`).
+- Para o monólito inicial, use um PostgreSQL físico com schema isolado por módulo. A separação lógica
+  estabelece ownership; não implica um servidor/banco independente por domínio.
+- Não permita leitura/escrita direta de tabelas de outro módulo. Use a Facade para leitura imediata
+  que exige consistência transacional; publique eventos Kafka para replicar fatos em projeções ou
+  estados derivados mantidos pelo módulo consumidor.
+- Consumidores persistem inbox e atualização local atomicamente. Projeções são eventualmente
+  consistentes e não podem autorizar checkout, cobrança, reserva ou outra invariável crítica; essas
+  decisões consultam o contexto dono da verdade transacional.
+- Toda alteração publicada grava a outbox na mesma transação da alteração do domínio. Um relay
+  independente publica a outbox no Kafka e marca entrega após confirmação; retries podem duplicar.
+- Planeje migrations e contratos de eventos compatíveis com versões em rollout. Mudanças incompatíveis
+  exigem novo `event_type`/versão e migração coordenada dos consumidores.
 - **Proibida** Foreign Key física entre schemas diferentes. Referência cruzada é **soft link**:
   coluna UUID sem constraint, validada no service via Facade do módulo dono.
   *Por quê*: é a FK física que, na prática, impede extrair um módulo depois. O soft link mantém a
@@ -498,10 +525,10 @@ Infraestrutura reutilizável e **pura**: `app/core/*` **não importa HTTP** (`fa
 | Arquivo | O que oferece |
 |---|---|
 | `config.py` | `Settings(BaseSettings)` — env vars tipadas, validadas no boot, flags por ambiente |
-| `database.py` | engine async, `Base`, `UUIDMixin`, `SoftDeleteMixin`, `get_db()` |
+| `database.py` | engine async, `Base`, `UUIDMixin`, `SoftDeleteMixin`, `get_db()`; sem ownership de tabelas de domínio |
 | `repository.py` | `BaseRepository[ModelT]`: `get_by_id`, `list_all`, `count`, `add`, `update`, `delete` (soft delete automático quando há o mixin) |
 | `facade.py` | `BaseFacade` abstrato |
-| `event_bus.py` | `DomainEvent` (Pydantic frozen) + `EventBus` com `subscribe`/`on`/`publish`, isolamento de erro por handler e broadcast em Pub/Sub |
+| `messaging/` | contratos versionados de eventos, outbox relay Kafka e consumidores com inbox/idempotência; transporte isolado do domínio |
 | `exceptions.py` | `BaseDomainException` + `EntityNotFoundError`, `EntityConflictError`, `DomainValidationError`, `UnauthorizedDomainError`, `ForbiddenDomainError`, `BusinessRuleViolationError`, `IntegrationProviderError` |
 | `security.py` | protocolo `CurrentUser`, emissão/validação de JWT, hashing |
 | `pagination.py` | envelope de paginação padrão |
@@ -534,7 +561,7 @@ equivalentes pedem um `registry.py` + `strategy.py` (padrão Strategy) para sele
 8. `dependencies.py` com a cadeia `repository → service → facade`.
 9. `api.py` com o `router = APIRouter(prefix="/<module>", tags=["<Module>"])`.
 10. `facade.py` se outro módulo precisar ler deste (com `from_db`).
-11. `tasks.py` + `register_<module>_event_handlers()` se consumir eventos.
+11. `tasks.py` + consumidor Kafka e inbox se consumir eventos; producer publica apenas via outbox.
 12. Registrar em `main.py`: `app.include_router(<module>_router, prefix=settings.API_V1_STR)`.
 13. Migration (`make makemigrations m="..."` → `make migrate`).
 14. Testes unitários do `services.py` com repositório mockado (a interface existe para isso).
@@ -875,7 +902,7 @@ store de cliente *stateless*. Nenhum token em `localStorage`, nenhuma exceção.
 ### 4. Evento → notificação → UI
 
 ```
-service do backend: event_bus.publish("<module>.<entity>.<fato>")
+service do backend: grava evento na outbox; relay publica no Kafka após commit
     └─► tasks.py do módulo de notificações (handler registrado no boot)
             └─► persiste a notificação
                     └─► frontend: polling leve de unread-count (TanStack Query) + store Zustand
@@ -903,7 +930,7 @@ service do backend: event_bus.publish("<module>.<entity>.<fato>")
 Esta ordem importa: a fundação é o que faz as regras valerem depois, quando o prazo aperta.
 
 1. **Fundação do backend** — `core/` primeiro: `config`, `database` (+`Base`/mixins),
-   `repository`, `exceptions`, `facade`, `event_bus`, `security`.
+   `repository`, `exceptions`, `facade`, `messaging` (outbox/Kafka/inbox), `security`.
 2. **Fundação do frontend** — `api/axios` (+`translateError`), `core/query`, `core/events`,
    `i18n`, tokens em `global.css`, primitivos de `components/common`, `test/test-utils`.
 3. **Primeiro módulo vertical ponta a ponta** (normalmente `accounts`): as 6 camadas, o facade, a

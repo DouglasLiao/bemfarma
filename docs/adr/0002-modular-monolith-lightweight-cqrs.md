@@ -10,7 +10,7 @@ The study needs separated responsibilities without independent databases or serv
 
 ## Decision
 
-Use Django/DRF with one PostgreSQL database, Celery, and Redis. Each context is a Django app with private models and a public API in `services.py`. Separate commands in `commands.py` from side-effect-free queries in `queries.py`, returning DTOs. Initially use the same tables for reads and writes, without event sourcing. DRF translates HTTP; domain/services hold rules. Use UUIDs, integer cents with Money, and creation/update timestamps.
+Use Django/DRF with one PostgreSQL database, Celery, Redis, and Kafka. Each context is a Django app with private models, migrations, and a logical PostgreSQL schema, plus a public API in `services.py`. Separate commands in `commands.py` from side-effect-free queries in `queries.py`, returning DTOs. Initially use the same context-owned tables for reads and writes, without event sourcing or a separate physical database per context. DRF translates HTTP; domain/services hold rules. Use UUIDs, integer cents with Money, and creation/update timestamps. Use public APIs for synchronous cross-context reads and the transactional outbox/Kafka path for asynchronous event synchronization.
 
 ## Alternatives considered
 
@@ -18,7 +18,7 @@ CRUD without explicit command/query separation provides less learning value. Mic
 
 ## Consequences
 
-UI queries may evolve into projections; checkout validates invariants against transactional truth. Redis provides caching, brokering, and rate limiting, never inventory truth. CQRS does not imply asynchronous command processing.
+UI queries may evolve into eventually consistent projections; checkout validates invariants against transactional truth. Redis provides caching, Celery brokering, and rate limiting; Kafka distributes committed domain events. Neither is inventory truth. CQRS does not imply asynchronous command processing.
 
 ## Implementation status
 

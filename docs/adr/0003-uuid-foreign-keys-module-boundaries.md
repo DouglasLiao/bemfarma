@@ -1,6 +1,6 @@
 # ADR 0003: UUID foreign keys and public module contracts
 
-- Status: Accepted
+- Status: Superseded by [ADR 0013](0013-module-owned-schemas-and-soft-links.md)
 - Date: 2026-11-09
 - Origin: architecture review of the [handoff](../../handoff-backend.md).
 
