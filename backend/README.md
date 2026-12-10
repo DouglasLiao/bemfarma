@@ -3,6 +3,25 @@
 Django modular monolith. Run everything through the root [Makefile](../Makefile); see the
 [handoff](../handoff-backend.md) and [ADRs](../docs/adr/README.md) for the architecture.
 
+## Migration to FastAPI (in progress)
+
+[ADR 0015](../docs/adr/0015-fastapi-sqlalchemy-migration.md) replaces Django/DRF with FastAPI,
+SQLAlchemy 2.1, and Alembic, in stacked PRs on the `migration/fastapi` branch. Until each context is
+ported, Django keeps serving its endpoints and owning the schema; the FastAPI pieces live beside it:
+
+| Piece | Location |
+| --- | --- |
+| Settings (`pydantic-settings`, same environment variables) | `config/environment.py` |
+| Application factory, served by the Compose `api` service on `API_PORT` | `config/app.py` |
+| Engine, session factory, declarative base | `bemfarma/platform/database.py`, `bemfarma/platform/persistence.py` |
+| Envelopes, exception handlers, request logging, session dependency | `bemfarma/platform/http/` (DRF versions in `http/drf/` until cleanup) |
+| Alembic environment and per-context revisions | `alembic.ini`, `migrations/`, `bemfarma/**/revisions/` |
+
+Alembic revisions live in each context's `revisions/` directory as an independent branch; apply them
+with `alembic upgrade heads`. File names end with the UTC creation timestamp
+(`<revision>_<slug>_<YYYYMMDDHHMMSS>.py`). The baselines reproduce the Django schema exactly, which
+`tests/database/test_alembic_baseline.py` verifies on every run.
+
 ## Layout
 
 ```text

@@ -468,6 +468,36 @@
       }
     },
     {
+      "id": "container:api",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "api",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 26,
+        "symbol": "api"
+      },
+      "metadata": {
+        "image": null,
+        "buildContext": "./backend",
+        "celeryRole": null,
+        "dependsOn": [
+          "kafka",
+          "postgres",
+          "redis"
+        ]
+      },
+      "layout": {
+        "column": 8,
+        "row": 0
+      }
+    },
+    {
       "id": "container:backend",
       "type": "container",
       "layer": "infrastructure",
@@ -494,7 +524,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 0
+        "row": 1
       }
     },
     {
@@ -509,7 +539,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 29,
+        "line": 36,
         "symbol": "beat"
       },
       "metadata": {
@@ -524,7 +554,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 1
+        "row": 2
       }
     },
     {
@@ -539,7 +569,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 33,
+        "line": 40,
         "symbol": "frontend"
       },
       "metadata": {
@@ -552,7 +582,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 2
+        "row": 3
       }
     },
     {
@@ -567,7 +597,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 70,
+        "line": 77,
         "symbol": "kafka"
       },
       "metadata": {
@@ -580,7 +610,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 3
+        "row": 4
       }
     },
     {
@@ -595,7 +625,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 46,
+        "line": 53,
         "symbol": "postgres"
       },
       "metadata": {
@@ -606,7 +636,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 4
+        "row": 5
       }
     },
     {
@@ -621,7 +651,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 62,
+        "line": 69,
         "symbol": "redis"
       },
       "metadata": {
@@ -632,7 +662,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 5
+        "row": 6
       }
     },
     {
@@ -647,7 +677,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 25,
+        "line": 32,
         "symbol": "worker"
       },
       "metadata": {
@@ -662,7 +692,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 6
+        "row": 7
       }
     },
     {
@@ -2889,7 +2919,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 8
+        "row": 10
       }
     },
     {
@@ -2935,7 +2965,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 9
+        "row": 11
       }
     },
     {
@@ -2963,7 +2993,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 16
+        "row": 18
       }
     },
     {
@@ -3138,7 +3168,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 15
+        "row": 17
       }
     },
     {
@@ -3182,7 +3212,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 10
+        "row": 12
       }
     },
     {
@@ -3210,7 +3240,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 17
+        "row": 19
       }
     },
     {
@@ -3238,7 +3268,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 12
+        "row": 14
       }
     },
     {
@@ -3266,7 +3296,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 14
+        "row": 16
       }
     },
     {
@@ -3293,6 +3323,52 @@
       }
     },
     {
+      "id": "module:platform.database",
+      "type": "module",
+      "layer": "infrastructure",
+      "label": "platform.database",
+      "group": "platform",
+      "description": "SQLAlchemy engine and session factory (ADR 0015).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/database.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.platform.database"
+      },
+      "layout": {
+        "column": 9,
+        "row": 4
+      }
+    },
+    {
+      "id": "module:platform.health",
+      "type": "module",
+      "layer": "infrastructure",
+      "label": "platform.health",
+      "group": "platform",
+      "description": "Liveness and readiness of the API process.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/health/__init__.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.platform.health"
+      },
+      "layout": {
+        "column": 9,
+        "row": 5
+      }
+    },
+    {
       "id": "module:platform.http",
       "type": "module",
       "layer": "infrastructure",
@@ -3312,7 +3388,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 4
+        "row": 6
       }
     },
     {
@@ -3335,7 +3411,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 5
+        "row": 7
       }
     },
     {
@@ -3358,7 +3434,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 6
+        "row": 8
       }
     },
     {
@@ -3381,7 +3457,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 7
+        "row": 9
       }
     },
     {
@@ -3409,7 +3485,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 13
+        "row": 15
       }
     },
     {
@@ -3437,7 +3513,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 11
+        "row": 13
       }
     },
     {
@@ -4793,6 +4869,45 @@
       }
     },
     {
+      "id": "depends_on:container:api->container:kafka",
+      "source": "container:api",
+      "target": "container:kafka",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:api->container:postgres",
+      "source": "container:api",
+      "target": "container:postgres",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:api->container:redis",
+      "source": "container:api",
+      "target": "container:redis",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
       "id": "depends_on:container:backend->container:kafka",
       "source": "container:backend",
       "target": "container:kafka",
@@ -6094,17 +6209,17 @@
     }
   ],
   "stats": {
-    "nodes": 112,
-    "edges": 147,
-    "verifiedNodes": 112,
+    "nodes": 115,
+    "edges": 150,
+    "verifiedNodes": 115,
     "inferredNodes": 0,
     "unknownNodes": 0,
-    "verifiedEdges": 104,
+    "verifiedEdges": 107,
     "inferredEdges": 43,
     "endpoints": 12,
     "nodesByType": {
       "page": 2,
-      "module": 25,
+      "module": 27,
       "endpoint": 12,
       "handler": 10,
       "service": 13,
@@ -6115,7 +6230,7 @@
       "scheduled_job": 2,
       "database": 1,
       "queue": 1,
-      "container": 7,
+      "container": 8,
       "event": 4
     }
   },

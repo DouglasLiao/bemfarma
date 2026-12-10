@@ -14,8 +14,8 @@ from rest_framework.views import APIView
 from bemfarma.architecture.api import codes
 from bemfarma.architecture.api.permissions import DocsDiagramAccessPermission
 from bemfarma.platform.auth.authentication import JwtAuthentication
+from bemfarma.platform.http.drf.responses import success_response
 from bemfarma.platform.http.exceptions import HttpError
-from bemfarma.platform.http.responses import success_response
 
 logger = logging.getLogger(__name__)
 

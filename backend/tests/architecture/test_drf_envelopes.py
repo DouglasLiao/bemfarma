@@ -1,9 +1,10 @@
 import pytest
 from rest_framework import status
 
-from bemfarma.platform.http.exception_handler import coded_exception_handler, field_codes
-from bemfarma.platform.http.exceptions import CodedAuthenticationFailed, HttpError
-from bemfarma.platform.http.responses import error_response, success_response
+from bemfarma.platform.http.drf.exception_handler import coded_exception_handler, field_codes
+from bemfarma.platform.http.drf.exceptions import CodedAuthenticationFailed
+from bemfarma.platform.http.drf.responses import error_response, success_response
+from bemfarma.platform.http.exceptions import HttpError
 
 
 def test_field_codes_flatten_nested_validation_codes() -> None:

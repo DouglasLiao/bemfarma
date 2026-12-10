@@ -14,8 +14,8 @@ from bemfarma.modules.catalog.api import codes
 from bemfarma.modules.catalog.api.serializers import ProductListQuerySerializer, ProductSerializer
 from bemfarma.modules.catalog.dependencies import get_catalog_query_service
 from bemfarma.modules.catalog.exceptions import ProductNotFoundError
+from bemfarma.platform.http.drf.responses import success_response
 from bemfarma.platform.http.exceptions import HttpError
-from bemfarma.platform.http.responses import success_response
 
 logger = logging.getLogger(__name__)
 

@@ -1,4 +1,6 @@
-"""Generic error codes not owned by any context."""
+"""Generic codes not owned by any context."""
+
+PLATFORM_HEALTHY = 'success.platform_healthy'
 
 VALIDATION_FAILED = 'error.validation_failed'
 VALIDATION_FIELD_PREFIX = 'error.validation_'
@@ -11,3 +13,4 @@ UNSUPPORTED_MEDIA_TYPE = 'error.unsupported_media_type'
 THROTTLED = 'error.throttled'
 REQUEST_FAILED = 'error.request_failed'
 INTERNAL = 'error.internal'
+SERVICE_UNAVAILABLE = 'error.service_unavailable'
