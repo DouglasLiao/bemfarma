@@ -1,0 +1,4868 @@
+{
+  "schemaVersion": "1.0",
+  "project": {
+    "name": "BemFarma",
+    "languages": [
+      "Python >=3.13,<3.14",
+      "TypeScript 6.0.3"
+    ],
+    "frameworks": [
+      "Django >=6.1,<6.2",
+      "Django REST framework >=3.18,<3.19",
+      "Celery >=5.7,<5.8",
+      "confluent-kafka >=2.16,<3",
+      "Next.js 16.5.1",
+      "React 19.3.1",
+      "React Flow 13.1.0"
+    ]
+  },
+  "layers": [
+    "frontend",
+    "api",
+    "application",
+    "domain",
+    "data",
+    "infrastructure",
+    "external"
+  ],
+  "nodeTypes": [
+    "page",
+    "module",
+    "endpoint",
+    "handler",
+    "service",
+    "use_case",
+    "policy",
+    "model",
+    "task",
+    "scheduled_job",
+    "database",
+    "queue",
+    "container",
+    "event"
+  ],
+  "edgeTypes": [
+    "imports",
+    "calls",
+    "exposes",
+    "routes_to",
+    "reads",
+    "writes",
+    "relates_to",
+    "references",
+    "stored_in",
+    "triggers",
+    "executes",
+    "publishes",
+    "consumes",
+    "depends_on",
+    "connects_to",
+    "uses"
+  ],
+  "groups": [
+    {
+      "id": "shared",
+      "label": "bemfarma.shared",
+      "kind": "shared_kernel",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "platform",
+      "label": "bemfarma.platform",
+      "kind": "platform",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "accounts",
+      "label": "Accounts",
+      "kind": "bounded_context",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "catalog",
+      "label": "Catalog",
+      "kind": "bounded_context",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "inventory",
+      "label": "Inventory",
+      "kind": "bounded_context",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "pricing",
+      "label": "Pricing",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "ordering",
+      "label": "Ordering",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "prescriptions",
+      "label": "Prescriptions",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "payments",
+      "label": "Payments",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "fulfillment",
+      "label": "Fulfillment",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "compliance",
+      "label": "Compliance",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "notifications",
+      "label": "Notifications",
+      "kind": "bounded_context",
+      "status": "scaffold",
+      "description": null
+    },
+    {
+      "id": "project",
+      "label": "config",
+      "kind": "project",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "infrastructure",
+      "label": "Infrastructure",
+      "kind": "infrastructure",
+      "status": "implemented",
+      "description": null
+    },
+    {
+      "id": "frontend",
+      "label": "frontend",
+      "kind": "frontend",
+      "status": "implemented",
+      "description": null
+    }
+  ],
+  "nodes": [
+    {
+      "id": "command:accounts.add_address",
+      "type": "use_case",
+      "layer": "application",
+      "label": "add_address",
+      "group": "accounts",
+      "description": "Add a delivery address. The first address, or one marked `make_default`, becomes the default.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 58,
+        "symbol": "add_address"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "customer_id",
+          "address",
+          "make_default"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 0
+      }
+    },
+    {
+      "id": "command:accounts.register_customer",
+      "type": "use_case",
+      "layer": "application",
+      "label": "register_customer",
+      "group": "accounts",
+      "description": "Create an active customer account identified by email, with a validated CPF.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 27,
+        "symbol": "register_customer"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "email",
+          "password",
+          "full_name",
+          "cpf"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 4
+      }
+    },
+    {
+      "id": "command:catalog.create_product",
+      "type": "use_case",
+      "layer": "application",
+      "label": "create_product",
+      "group": "catalog",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 23,
+        "symbol": "create_product"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "product"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 5
+      }
+    },
+    {
+      "id": "command:catalog.record_pmc",
+      "type": "use_case",
+      "layer": "application",
+      "label": "record_pmc",
+      "group": "catalog",
+      "description": "Record a PMC for one product and state; periods for the same pair must not overlap.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 46,
+        "symbol": "record_pmc"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "product_id",
+          "state",
+          "max_price_cents",
+          "source",
+          "effective_from",
+          "effective_to"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 9
+      }
+    },
+    {
+      "id": "command:inventory.consume_reservation",
+      "type": "use_case",
+      "layer": "application",
+      "label": "consume_reservation",
+      "group": "inventory",
+      "description": "Turn the reservation into a sale after provider-confirmed payment.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 150,
+        "symbol": "consume_reservation"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "reservation_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 10
+      }
+    },
+    {
+      "id": "command:inventory.expire_reservations",
+      "type": "use_case",
+      "layer": "application",
+      "label": "expire_reservations",
+      "group": "inventory",
+      "description": "Expire up to `batch_size` active reservations whose TTL elapsed; return how many.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 182,
+        "symbol": "expire_reservations"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "now",
+          "batch_size"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 11
+      }
+    },
+    {
+      "id": "command:inventory.release_reservation",
+      "type": "use_case",
+      "layer": "application",
+      "label": "release_reservation",
+      "group": "inventory",
+      "description": "Return the reserved quantities to their batches (for example, order cancellation).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 141,
+        "symbol": "release_reservation"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "reservation_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 13
+      }
+    },
+    {
+      "id": "command:inventory.reserve",
+      "type": "use_case",
+      "layer": "application",
+      "label": "reserve",
+      "group": "inventory",
+      "description": "Reserve every requested line from eligible batches using FEFO, or nothing at all.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "order_id",
+          "lines",
+          "minimum_expiry_date"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 14
+      }
+    },
+    {
+      "id": "container:backend",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "backend",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 20,
+        "symbol": "backend"
+      },
+      "metadata": {
+        "image": null,
+        "buildContext": "./backend",
+        "celeryRole": null,
+        "dependsOn": [
+          "kafka",
+          "postgres",
+          "redis"
+        ]
+      },
+      "layout": {
+        "column": 8,
+        "row": 0
+      }
+    },
+    {
+      "id": "container:beat",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "beat",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 29,
+        "symbol": "beat"
+      },
+      "metadata": {
+        "image": null,
+        "buildContext": "./backend",
+        "celeryRole": "beat",
+        "dependsOn": [
+          "kafka",
+          "postgres",
+          "redis"
+        ]
+      },
+      "layout": {
+        "column": 8,
+        "row": 1
+      }
+    },
+    {
+      "id": "container:frontend",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "frontend",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 33,
+        "symbol": "frontend"
+      },
+      "metadata": {
+        "image": null,
+        "buildContext": "./frontend",
+        "celeryRole": null,
+        "dependsOn": [
+          "backend"
+        ]
+      },
+      "layout": {
+        "column": 8,
+        "row": 2
+      }
+    },
+    {
+      "id": "container:kafka",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "kafka",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 70,
+        "symbol": "kafka"
+      },
+      "metadata": {
+        "image": "apache/kafka:4.1.1",
+        "buildContext": null,
+        "celeryRole": null,
+        "dependsOn": [],
+        "status": "in_use",
+        "setting": "KAFKA_BOOTSTRAP_SERVERS"
+      },
+      "layout": {
+        "column": 8,
+        "row": 3
+      }
+    },
+    {
+      "id": "container:postgres",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "postgres",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 46,
+        "symbol": "postgres"
+      },
+      "metadata": {
+        "image": "postgres:18-bookworm",
+        "buildContext": null,
+        "celeryRole": null,
+        "dependsOn": []
+      },
+      "layout": {
+        "column": 8,
+        "row": 4
+      }
+    },
+    {
+      "id": "container:redis",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "redis",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 62,
+        "symbol": "redis"
+      },
+      "metadata": {
+        "image": "redis:8-bookworm",
+        "buildContext": null,
+        "celeryRole": null,
+        "dependsOn": []
+      },
+      "layout": {
+        "column": 8,
+        "row": 5
+      }
+    },
+    {
+      "id": "container:worker",
+      "type": "container",
+      "layer": "infrastructure",
+      "label": "worker",
+      "group": "infrastructure",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "compose.yaml",
+        "line": 25,
+        "symbol": "worker"
+      },
+      "metadata": {
+        "image": null,
+        "buildContext": "./backend",
+        "celeryRole": "worker",
+        "dependsOn": [
+          "kafka",
+          "postgres",
+          "redis"
+        ]
+      },
+      "layout": {
+        "column": 8,
+        "row": 6
+      }
+    },
+    {
+      "id": "database:default",
+      "type": "database",
+      "layer": "data",
+      "label": "PostgreSQL (default)",
+      "group": "infrastructure",
+      "description": "Django database connection.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 149,
+        "symbol": "DATABASES"
+      },
+      "metadata": {
+        "alias": "default",
+        "engine": "django.db.backends.postgresql",
+        "schemas": [
+          "accounts",
+          "catalog",
+          "inventory",
+          "messaging"
+        ]
+      },
+      "layout": {
+        "column": 7,
+        "row": 1
+      }
+    },
+    {
+      "id": "endpoint:ANY /admin/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "ANY /admin/",
+      "group": "project",
+      "description": "Django admin site (session login, staff only).",
+      "method": "ANY",
+      "path": "/admin/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/urls.py",
+        "line": 9,
+        "symbol": null
+      },
+      "metadata": {
+        "framework": "django.contrib.admin",
+        "authentication": [
+          "staff session"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 4
+      }
+    },
+    {
+      "id": "endpoint:GET /api/v1/catalog/products/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /api/v1/catalog/products/",
+      "group": "catalog",
+      "description": "Public, paginated listing of active products. Prices belong to the pricing context.",
+      "method": "GET",
+      "path": "/api/v1/catalog/products/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/api/urls.py",
+        "line": 8,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "catalog:product-list",
+        "handler": "ProductListView.get",
+        "permissionClasses": [
+          "AllowAny"
+        ],
+        "public": true,
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "limit",
+            "type": "IntegerField"
+          },
+          {
+            "name": "offset",
+            "type": "IntegerField"
+          }
+        ],
+        "responseSerializers": [
+          {
+            "name": "ProductSerializer",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUIDField"
+              },
+              {
+                "name": "sku_code",
+                "type": "CharField"
+              },
+              {
+                "name": "name",
+                "type": "CharField"
+              },
+              {
+                "name": "active_ingredient",
+                "type": "CharField"
+              },
+              {
+                "name": "concentration",
+                "type": "CharField"
+              },
+              {
+                "name": "presentation",
+                "type": "CharField"
+              },
+              {
+                "name": "manufacturer",
+                "type": "CharField"
+              },
+              {
+                "name": "anvisa_registration",
+                "type": "CharField"
+              },
+              {
+                "name": "ean",
+                "type": "CharField"
+              },
+              {
+                "name": "label_classification",
+                "type": "CharField"
+              },
+              {
+                "name": "product_type",
+                "type": "CharField"
+              },
+              {
+                "name": "continuous_use",
+                "type": "BooleanField"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.catalog_products_listed"
+        ],
+        "errorCodes": [
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 1
+      }
+    },
+    {
+      "id": "endpoint:GET /api/v1/catalog/products/<uuid:product_id>/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /api/v1/catalog/products/<uuid:product_id>/",
+      "group": "catalog",
+      "description": "Public detail of one active product.",
+      "method": "GET",
+      "path": "/api/v1/catalog/products/<uuid:product_id>/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/api/urls.py",
+        "line": 9,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "catalog:product-detail",
+        "handler": "ProductDetailView.get",
+        "permissionClasses": [
+          "AllowAny"
+        ],
+        "public": true,
+        "pathParameters": [
+          {
+            "name": "product_id",
+            "converter": "uuid"
+          }
+        ],
+        "queryParameters": [],
+        "responseSerializers": [
+          {
+            "name": "ProductSerializer",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUIDField"
+              },
+              {
+                "name": "sku_code",
+                "type": "CharField"
+              },
+              {
+                "name": "name",
+                "type": "CharField"
+              },
+              {
+                "name": "active_ingredient",
+                "type": "CharField"
+              },
+              {
+                "name": "concentration",
+                "type": "CharField"
+              },
+              {
+                "name": "presentation",
+                "type": "CharField"
+              },
+              {
+                "name": "manufacturer",
+                "type": "CharField"
+              },
+              {
+                "name": "anvisa_registration",
+                "type": "CharField"
+              },
+              {
+                "name": "ean",
+                "type": "CharField"
+              },
+              {
+                "name": "label_classification",
+                "type": "CharField"
+              },
+              {
+                "name": "product_type",
+                "type": "CharField"
+              },
+              {
+                "name": "continuous_use",
+                "type": "BooleanField"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.catalog_product_retrieved"
+        ],
+        "errorCodes": [
+          "error.catalog_product_not_found"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 2
+      }
+    },
+    {
+      "id": "endpoint:GET /docs-diagram/data.json",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /docs-diagram/data.json",
+      "group": "project",
+      "description": "Normalized architecture graph rendered by the /docs-diagram page (staff only).",
+      "method": "GET",
+      "path": "/docs-diagram/data.json",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/architecture/api/urls.py",
+        "line": 8,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "docs_diagram:data",
+        "handler": "ArchitectureGraphView.get",
+        "permissionClasses": [
+          "DocsDiagramAccessPermission"
+        ],
+        "public": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "responseSerializers": [],
+        "successCodes": [
+          "success.docs_diagram_retrieved"
+        ],
+        "errorCodes": [
+          "error.forbidden",
+          "error.not_authenticated"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 5
+      }
+    },
+    {
+      "id": "endpoint:GET /docs-diagram/metadata",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /docs-diagram/metadata",
+      "group": "project",
+      "description": "Schema version, stack, groups, statistics, and known limitations, without nodes and edges.",
+      "method": "GET",
+      "path": "/docs-diagram/metadata",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/architecture/api/urls.py",
+        "line": 9,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "docs_diagram:metadata",
+        "handler": "ArchitectureMetadataView.get",
+        "permissionClasses": [
+          "DocsDiagramAccessPermission"
+        ],
+        "public": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "responseSerializers": [],
+        "successCodes": [
+          "success.docs_diagram_metadata_retrieved"
+        ],
+        "errorCodes": [
+          "error.forbidden",
+          "error.not_authenticated"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 6
+      }
+    },
+    {
+      "id": "event:inventory.reservation_consumed.v1",
+      "type": "event",
+      "layer": "domain",
+      "label": "inventory.reservation_consumed v1",
+      "group": "inventory",
+      "description": "Versioned domain event published through the transactional outbox.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      },
+      "metadata": {
+        "eventType": "inventory.reservation_consumed",
+        "version": 1,
+        "topic": "bemfarma.inventory.reservation_consumed.v1",
+        "deadLetterTopic": "bemfarma.inventory.reservation_consumed.v1.dlq",
+        "declaredIn": "bemfarma.modules.inventory.constants.PUBLISHED_EVENTS"
+      },
+      "layout": {
+        "column": 6,
+        "row": 9
+      }
+    },
+    {
+      "id": "event:inventory.reservation_created.v1",
+      "type": "event",
+      "layer": "domain",
+      "label": "inventory.reservation_created v1",
+      "group": "inventory",
+      "description": "Versioned domain event published through the transactional outbox.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      },
+      "metadata": {
+        "eventType": "inventory.reservation_created",
+        "version": 1,
+        "topic": "bemfarma.inventory.reservation_created.v1",
+        "deadLetterTopic": "bemfarma.inventory.reservation_created.v1.dlq",
+        "declaredIn": "bemfarma.modules.inventory.constants.PUBLISHED_EVENTS"
+      },
+      "layout": {
+        "column": 6,
+        "row": 10
+      }
+    },
+    {
+      "id": "event:inventory.reservation_expired.v1",
+      "type": "event",
+      "layer": "domain",
+      "label": "inventory.reservation_expired v1",
+      "group": "inventory",
+      "description": "Versioned domain event published through the transactional outbox.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      },
+      "metadata": {
+        "eventType": "inventory.reservation_expired",
+        "version": 1,
+        "topic": "bemfarma.inventory.reservation_expired.v1",
+        "deadLetterTopic": "bemfarma.inventory.reservation_expired.v1.dlq",
+        "declaredIn": "bemfarma.modules.inventory.constants.PUBLISHED_EVENTS"
+      },
+      "layout": {
+        "column": 6,
+        "row": 11
+      }
+    },
+    {
+      "id": "event:inventory.reservation_released.v1",
+      "type": "event",
+      "layer": "domain",
+      "label": "inventory.reservation_released v1",
+      "group": "inventory",
+      "description": "Versioned domain event published through the transactional outbox.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      },
+      "metadata": {
+        "eventType": "inventory.reservation_released",
+        "version": 1,
+        "topic": "bemfarma.inventory.reservation_released.v1",
+        "deadLetterTopic": "bemfarma.inventory.reservation_released.v1.dlq",
+        "declaredIn": "bemfarma.modules.inventory.constants.PUBLISHED_EVENTS"
+      },
+      "layout": {
+        "column": 6,
+        "row": 12
+      }
+    },
+    {
+      "id": "handler:catalog.ProductDetailView",
+      "type": "handler",
+      "layer": "api",
+      "label": "ProductDetailView",
+      "group": "catalog",
+      "description": "Public detail of one active product.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/api/views.py",
+        "line": 51,
+        "symbol": "ProductDetailView"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "permissionClasses": [
+          "AllowAny"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 1
+      }
+    },
+    {
+      "id": "handler:catalog.ProductListView",
+      "type": "handler",
+      "layer": "api",
+      "label": "ProductListView",
+      "group": "catalog",
+      "description": "Public, paginated listing of active products. Prices belong to the pricing context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/api/views.py",
+        "line": 23,
+        "symbol": "ProductListView"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "permissionClasses": [
+          "AllowAny"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 2
+      }
+    },
+    {
+      "id": "handler:project.ArchitectureGraphView",
+      "type": "handler",
+      "layer": "api",
+      "label": "ArchitectureGraphView",
+      "group": "project",
+      "description": "Normalized architecture graph rendered by the /docs-diagram page (staff only).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/architecture/api/views.py",
+        "line": 50,
+        "symbol": "ArchitectureGraphView"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "permissionClasses": [
+          "DocsDiagramAccessPermission"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 4
+      }
+    },
+    {
+      "id": "handler:project.ArchitectureMetadataView",
+      "type": "handler",
+      "layer": "api",
+      "label": "ArchitectureMetadataView",
+      "group": "project",
+      "description": "Schema version, stack, groups, statistics, and known limitations, without nodes and edges.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/architecture/api/views.py",
+        "line": 61,
+        "symbol": "ArchitectureMetadataView"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "permissionClasses": [
+          "DocsDiagramAccessPermission"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 5
+      }
+    },
+    {
+      "id": "model:accounts.Address",
+      "type": "model",
+      "layer": "data",
+      "label": "Address",
+      "group": "accounts",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/models.py",
+        "line": 81,
+        "symbol": "Address"
+      },
+      "metadata": {
+        "schema": "accounts",
+        "table": "address",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "user",
+            "type": "ForeignKey",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": "many-to-one",
+            "target": "accounts.User"
+          },
+          {
+            "name": "recipient_name",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "postal_code",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "street",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "number",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "complement",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "district",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "city",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "state",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "is_default",
+            "type": "BooleanField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 2
+      }
+    },
+    {
+      "id": "model:accounts.User",
+      "type": "model",
+      "layer": "data",
+      "label": "User",
+      "group": "accounts",
+      "description": "Authenticated person: customers and store staff. Login is by email.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/models.py",
+        "line": 40,
+        "symbol": "User"
+      },
+      "metadata": {
+        "schema": "accounts",
+        "table": "user",
+        "fields": [
+          {
+            "name": "password",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "last_login",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "email",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "full_name",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "cpf",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "is_active",
+            "type": "BooleanField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "is_staff",
+            "type": "BooleanField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "is_superuser",
+            "type": "BooleanField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "date_joined",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 3
+      }
+    },
+    {
+      "id": "model:catalog.PmcEntry",
+      "type": "model",
+      "layer": "data",
+      "label": "PmcEntry",
+      "group": "catalog",
+      "description": "Maximum consumer price (PMC) for one product in one state over an effective period.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/models.py",
+        "line": 45,
+        "symbol": "PmcEntry"
+      },
+      "metadata": {
+        "schema": "catalog",
+        "table": "pmc_entry",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "product",
+            "type": "ForeignKey",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": "many-to-one",
+            "target": "catalog.Product"
+          },
+          {
+            "name": "state",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "max_price_cents",
+            "type": "PositiveIntegerField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "source",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_from",
+            "type": "DateField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_to",
+            "type": "DateField",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 4
+      }
+    },
+    {
+      "id": "model:catalog.Product",
+      "type": "model",
+      "layer": "data",
+      "label": "Product",
+      "group": "catalog",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/models.py",
+        "line": 20,
+        "symbol": "Product"
+      },
+      "metadata": {
+        "schema": "catalog",
+        "table": "product",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "sku_code",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "name",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "active_ingredient",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "concentration",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "presentation",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "manufacturer",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "anvisa_registration",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "ean",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "label_classification",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "product_type",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "continuous_use",
+            "type": "BooleanField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "is_active",
+            "type": "BooleanField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 5
+      }
+    },
+    {
+      "id": "model:inventory.Reservation",
+      "type": "model",
+      "layer": "data",
+      "label": "Reservation",
+      "group": "inventory",
+      "description": "Stock held for one order until it is consumed, released, or expires.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/models.py",
+        "line": 61,
+        "symbol": "Reservation"
+      },
+      "metadata": {
+        "schema": "inventory",
+        "table": "reservation",
+        "fields": [
+          {
+            "name": "created_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "order_id",
+            "type": "UUIDField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "status",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "expires_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": [
+          {
+            "field": "order_id",
+            "note": "Soft link to the ordering context (no physical foreign key)."
+          }
+        ]
+      },
+      "layout": {
+        "column": 6,
+        "row": 6
+      }
+    },
+    {
+      "id": "model:inventory.ReservationAllocation",
+      "type": "model",
+      "layer": "data",
+      "label": "ReservationAllocation",
+      "group": "inventory",
+      "description": "Quantity of one batch held by a reservation.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/models.py",
+        "line": 82,
+        "symbol": "ReservationAllocation"
+      },
+      "metadata": {
+        "schema": "inventory",
+        "table": "reservation_allocation",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "reservation",
+            "type": "ForeignKey",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": "many-to-one",
+            "target": "inventory.Reservation"
+          },
+          {
+            "name": "stock_item",
+            "type": "ForeignKey",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": "many-to-one",
+            "target": "inventory.StockItem"
+          },
+          {
+            "name": "sku_id",
+            "type": "UUIDField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "quantity",
+            "type": "PositiveIntegerField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 7
+      }
+    },
+    {
+      "id": "model:inventory.StockItem",
+      "type": "model",
+      "layer": "data",
+      "label": "StockItem",
+      "group": "inventory",
+      "description": "Physical stock of one SKU batch with its own expiry date.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/models.py",
+        "line": 25,
+        "symbol": "StockItem"
+      },
+      "metadata": {
+        "schema": "inventory",
+        "table": "stock_item",
+        "fields": [
+          {
+            "name": "created_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "id",
+            "type": "UUIDField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "sku_id",
+            "type": "UUIDField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "batch_code",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "expires_at",
+            "type": "DateField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "quantity_on_hand",
+            "type": "PositiveIntegerField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "quantity_reserved",
+            "type": "PositiveIntegerField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": [
+          {
+            "field": "sku_id",
+            "note": "Soft link to the catalog product (no physical foreign key)."
+          }
+        ]
+      },
+      "layout": {
+        "column": 6,
+        "row": 8
+      }
+    },
+    {
+      "id": "model:messaging.InboxEntry",
+      "type": "model",
+      "layer": "data",
+      "label": "InboxEntry",
+      "group": "platform",
+      "description": "Proof that `consumer` applied `event_id`; written with the consumer's local effects.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/models.py",
+        "line": 47,
+        "symbol": "InboxEntry"
+      },
+      "metadata": {
+        "schema": "messaging",
+        "table": "inbox_entry",
+        "fields": [
+          {
+            "name": "id",
+            "type": "BigAutoField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "consumer",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "event_id",
+            "type": "UUIDField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "event_type",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "processed_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 0
+      }
+    },
+    {
+      "id": "model:messaging.OutboxEvent",
+      "type": "model",
+      "layer": "data",
+      "label": "OutboxEvent",
+      "group": "platform",
+      "description": "An event written in the same transaction as the state change it describes.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/models.py",
+        "line": 14,
+        "symbol": "OutboxEvent"
+      },
+      "metadata": {
+        "schema": "messaging",
+        "table": "outbox_event",
+        "fields": [
+          {
+            "name": "id",
+            "type": "BigAutoField",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "event_id",
+            "type": "UUIDField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "event_type",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "version",
+            "type": "PositiveSmallIntegerField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "aggregate_id",
+            "type": "UUIDField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "payload",
+            "type": "JSONField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "occurred_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "status",
+            "type": "CharField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "attempts",
+            "type": "PositiveIntegerField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "last_error",
+            "type": "TextField",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "published_at",
+            "type": "DateTimeField",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 1
+      }
+    },
+    {
+      "id": "module:accounts",
+      "type": "module",
+      "layer": "domain",
+      "label": "accounts",
+      "group": "accounts",
+      "description": "Public API of the accounts context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.accounts",
+        "status": "implemented",
+        "useCases": 5,
+        "policies": 1,
+        "models": 2,
+        "publicSymbols": [
+          "AccountsError",
+          "AddressDTO",
+          "AddressInput",
+          "AddressNotFoundError",
+          "CpfAlreadyRegisteredError",
+          "CustomerDTO",
+          "CustomerNotFoundError",
+          "EmailAlreadyRegisteredError",
+          "InvalidAddressError",
+          "InvalidCpfError",
+          "InvalidRegistrationError",
+          "WeakPasswordError",
+          "add_address",
+          "get_address",
+          "get_customer",
+          "list_addresses",
+          "register_customer"
+        ]
+      },
+      "layout": {
+        "column": 9,
+        "row": 6
+      }
+    },
+    {
+      "id": "module:catalog",
+      "type": "module",
+      "layer": "domain",
+      "label": "catalog",
+      "group": "catalog",
+      "description": "Public API of the catalog context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.catalog",
+        "status": "implemented",
+        "useCases": 5,
+        "policies": 2,
+        "models": 2,
+        "publicSymbols": [
+          "CatalogError",
+          "DuplicateProductError",
+          "InvalidPmcError",
+          "InvalidProductError",
+          "LabelClassification",
+          "OverlappingPmcPeriodError",
+          "PmcDTO",
+          "ProductDTO",
+          "ProductInput",
+          "ProductNotFoundError",
+          "ProductPage",
+          "ProductType",
+          "create_product",
+          "get_applicable_pmc",
+          "get_product",
+          "list_active_products",
+          "record_pmc"
+        ]
+      },
+      "layout": {
+        "column": 9,
+        "row": 7
+      }
+    },
+    {
+      "id": "module:compliance",
+      "type": "module",
+      "layer": "domain",
+      "label": "compliance",
+      "group": "compliance",
+      "description": "Public API of the compliance context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/compliance/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.compliance",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 14
+      }
+    },
+    {
+      "id": "module:frontend.account",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/account",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/account",
+        "status": "scaffold",
+        "files": 0
+      },
+      "layout": {
+        "column": 0,
+        "row": 2
+      }
+    },
+    {
+      "id": "module:frontend.architecture",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/architecture",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/architecture",
+        "status": "implemented",
+        "files": 22
+      },
+      "layout": {
+        "column": 0,
+        "row": 3
+      }
+    },
+    {
+      "id": "module:frontend.cart",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/cart",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/cart",
+        "status": "scaffold",
+        "files": 0
+      },
+      "layout": {
+        "column": 0,
+        "row": 4
+      }
+    },
+    {
+      "id": "module:frontend.catalog",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/catalog",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/catalog",
+        "status": "scaffold",
+        "files": 0
+      },
+      "layout": {
+        "column": 0,
+        "row": 5
+      }
+    },
+    {
+      "id": "module:frontend.checkout",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/checkout",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/checkout",
+        "status": "scaffold",
+        "files": 0
+      },
+      "layout": {
+        "column": 0,
+        "row": 6
+      }
+    },
+    {
+      "id": "module:frontend.orders",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/orders",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/orders",
+        "status": "scaffold",
+        "files": 0
+      },
+      "layout": {
+        "column": 0,
+        "row": 7
+      }
+    },
+    {
+      "id": "module:frontend.prescriptions",
+      "type": "module",
+      "layer": "frontend",
+      "label": "features/prescriptions",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": null,
+      "metadata": {
+        "directory": "frontend/src/features/prescriptions",
+        "status": "scaffold",
+        "files": 0
+      },
+      "layout": {
+        "column": 0,
+        "row": 8
+      }
+    },
+    {
+      "id": "module:fulfillment",
+      "type": "module",
+      "layer": "domain",
+      "label": "fulfillment",
+      "group": "fulfillment",
+      "description": "Public API of the fulfillment context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/fulfillment/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.fulfillment",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 13
+      }
+    },
+    {
+      "id": "module:inventory",
+      "type": "module",
+      "layer": "domain",
+      "label": "inventory",
+      "group": "inventory",
+      "description": "Public API of the inventory context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.inventory",
+        "status": "implemented",
+        "useCases": 5,
+        "policies": 2,
+        "models": 3,
+        "publicSymbols": [
+          "AllocationDTO",
+          "ConcurrentStockChangeError",
+          "InsufficientStockError",
+          "InvalidReservationRequestError",
+          "InventoryError",
+          "ReservationDTO",
+          "ReservationExpiredError",
+          "ReservationNotActiveError",
+          "ReservationNotFoundError",
+          "ReservationRequestLine",
+          "consume_reservation",
+          "expire_reservations",
+          "get_available_quantity",
+          "release_reservation",
+          "reserve"
+        ]
+      },
+      "layout": {
+        "column": 9,
+        "row": 8
+      }
+    },
+    {
+      "id": "module:notifications",
+      "type": "module",
+      "layer": "domain",
+      "label": "notifications",
+      "group": "notifications",
+      "description": "Public API of the notifications context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/notifications/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.notifications",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 15
+      }
+    },
+    {
+      "id": "module:ordering",
+      "type": "module",
+      "layer": "domain",
+      "label": "ordering",
+      "group": "ordering",
+      "description": "Public API of the ordering context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/ordering/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.ordering",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 10
+      }
+    },
+    {
+      "id": "module:payments",
+      "type": "module",
+      "layer": "domain",
+      "label": "payments",
+      "group": "payments",
+      "description": "Public API of the payments context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/payments/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.payments",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 12
+      }
+    },
+    {
+      "id": "module:platform.http",
+      "type": "module",
+      "layer": "infrastructure",
+      "label": "platform.http",
+      "group": "platform",
+      "description": "HTTP conventions shared by every context's API: response envelopes and error codes.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/http/__init__.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.platform.http"
+      },
+      "layout": {
+        "column": 9,
+        "row": 3
+      }
+    },
+    {
+      "id": "module:platform.logging",
+      "type": "module",
+      "layer": "infrastructure",
+      "label": "platform.logging",
+      "group": "platform",
+      "description": "Structured JSON log formatting shared by every process (web, worker, beat).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/logging.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.platform.logging"
+      },
+      "layout": {
+        "column": 9,
+        "row": 4
+      }
+    },
+    {
+      "id": "module:platform.messaging",
+      "type": "module",
+      "layer": "infrastructure",
+      "label": "platform.messaging",
+      "group": "platform",
+      "description": "Transactional outbox, Kafka relay, and idempotent consumer inbox (ADR 0004, ADR 0012).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/__init__.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.platform.messaging"
+      },
+      "layout": {
+        "column": 9,
+        "row": 5
+      }
+    },
+    {
+      "id": "module:prescriptions",
+      "type": "module",
+      "layer": "domain",
+      "label": "prescriptions",
+      "group": "prescriptions",
+      "description": "Public API of the prescriptions context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/prescriptions/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.prescriptions",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 11
+      }
+    },
+    {
+      "id": "module:pricing",
+      "type": "module",
+      "layer": "domain",
+      "label": "pricing",
+      "group": "pricing",
+      "description": "Public API of the pricing context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/apps.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.modules.pricing",
+        "status": "scaffold",
+        "useCases": 0,
+        "policies": 0,
+        "models": 0,
+        "publicSymbols": []
+      },
+      "layout": {
+        "column": 9,
+        "row": 9
+      }
+    },
+    {
+      "id": "module:shared.brazil",
+      "type": "module",
+      "layer": "domain",
+      "label": "shared.brazil",
+      "group": "shared",
+      "description": "Brazilian identifiers and states shared by several contexts.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/shared/brazil.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.shared.brazil"
+      },
+      "layout": {
+        "column": 9,
+        "row": 0
+      }
+    },
+    {
+      "id": "module:shared.feature_flags",
+      "type": "module",
+      "layer": "domain",
+      "label": "shared.feature_flags",
+      "group": "shared",
+      "description": "Deployment-level feature flags validated at startup (ADR 0009).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/shared/feature_flags.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.shared.feature_flags"
+      },
+      "layout": {
+        "column": 9,
+        "row": 1
+      }
+    },
+    {
+      "id": "module:shared.money",
+      "type": "module",
+      "layer": "domain",
+      "label": "shared.money",
+      "group": "shared",
+      "description": "Money as integer cents. Never use floats for monetary values.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/shared/money.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "package": "bemfarma.shared.money"
+      },
+      "layout": {
+        "column": 9,
+        "row": 2
+      }
+    },
+    {
+      "id": "page:/",
+      "type": "page",
+      "layer": "frontend",
+      "label": "/",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": "/",
+      "confidence": "verified",
+      "source": {
+        "file": "frontend/src/app/page.tsx",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "router": "next-app-router",
+        "features": []
+      },
+      "layout": {
+        "column": 0,
+        "row": 0
+      }
+    },
+    {
+      "id": "page:/docs-diagram",
+      "type": "page",
+      "layer": "frontend",
+      "label": "/docs-diagram",
+      "group": "frontend",
+      "description": null,
+      "method": null,
+      "path": "/docs-diagram",
+      "confidence": "verified",
+      "source": {
+        "file": "frontend/src/app/docs-diagram/page.tsx",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "router": "next-app-router",
+        "features": [
+          "architecture"
+        ]
+      },
+      "layout": {
+        "column": 0,
+        "row": 1
+      }
+    },
+    {
+      "id": "policy:accounts.normalize_address",
+      "type": "policy",
+      "layer": "domain",
+      "label": "normalize_address",
+      "group": "accounts",
+      "description": "Return trimmed address fields ready to persist, or raise InvalidAddressError.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/policies.py",
+        "line": 9,
+        "symbol": "normalize_address"
+      },
+      "metadata": {
+        "parameters": [
+          "address"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 0
+      }
+    },
+    {
+      "id": "policy:catalog.normalize_product",
+      "type": "policy",
+      "layer": "domain",
+      "label": "normalize_product",
+      "group": "catalog",
+      "description": "Return trimmed, validated product fields ready to persist, or raise InvalidProductError.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/policies.py",
+        "line": 16,
+        "symbol": "normalize_product"
+      },
+      "metadata": {
+        "parameters": [
+          "product"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 1
+      }
+    },
+    {
+      "id": "policy:catalog.validate_pmc",
+      "type": "policy",
+      "layer": "domain",
+      "label": "validate_pmc",
+      "group": "catalog",
+      "description": "Validate a PMC entry and return the normalized state (UF).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/policies.py",
+        "line": 36,
+        "symbol": "validate_pmc"
+      },
+      "metadata": {
+        "parameters": [
+          "state",
+          "max_price_cents",
+          "source",
+          "effective_from",
+          "effective_to"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 2
+      }
+    },
+    {
+      "id": "policy:inventory.allocate_fefo",
+      "type": "policy",
+      "layer": "domain",
+      "label": "allocate_fefo",
+      "group": "inventory",
+      "description": "Allocate from batches already ordered by expiry (first expired, first out).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/policies.py",
+        "line": 37,
+        "symbol": "allocate_fefo"
+      },
+      "metadata": {
+        "parameters": [
+          "sku_id",
+          "requested",
+          "batches"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 3
+      }
+    },
+    {
+      "id": "policy:inventory.consolidate_quantities",
+      "type": "policy",
+      "layer": "domain",
+      "label": "consolidate_quantities",
+      "group": "inventory",
+      "description": "Sum quantities per SKU and return them in deterministic lock order (ascending SKU).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/policies.py",
+        "line": 25,
+        "symbol": "consolidate_quantities"
+      },
+      "metadata": {
+        "parameters": [
+          "lines"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 4
+      }
+    },
+    {
+      "id": "query:accounts.get_address",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_address",
+      "group": "accounts",
+      "description": "Return the customer's own address; another customer's address is reported as not found.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 25,
+        "symbol": "get_address"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "customer_id",
+          "address_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 1
+      }
+    },
+    {
+      "id": "query:accounts.get_customer",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_customer",
+      "group": "accounts",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 11,
+        "symbol": "get_customer"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "customer_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 2
+      }
+    },
+    {
+      "id": "query:accounts.list_addresses",
+      "type": "use_case",
+      "layer": "application",
+      "label": "list_addresses",
+      "group": "accounts",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 18,
+        "symbol": "list_addresses"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "customer_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 3
+      }
+    },
+    {
+      "id": "query:catalog.get_applicable_pmc",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_applicable_pmc",
+      "group": "catalog",
+      "description": "Return the PMC in force for the product and state on `on_date`, or None if none applies.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/queries.py",
+        "line": 35,
+        "symbol": "get_applicable_pmc"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "product_id",
+          "state",
+          "on_date"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 6
+      }
+    },
+    {
+      "id": "query:catalog.get_product",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_product",
+      "group": "catalog",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/queries.py",
+        "line": 15,
+        "symbol": "get_product"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "product_id",
+          "active_only"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 7
+      }
+    },
+    {
+      "id": "query:catalog.list_active_products",
+      "type": "use_case",
+      "layer": "application",
+      "label": "list_active_products",
+      "group": "catalog",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/queries.py",
+        "line": 25,
+        "symbol": "list_active_products"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "limit",
+          "offset"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 8
+      }
+    },
+    {
+      "id": "query:inventory.get_available_quantity",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_available_quantity",
+      "group": "inventory",
+      "description": "Return on-hand minus reserved units over batches expiring after `minimum_expiry_date`.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/queries.py",
+        "line": 11,
+        "symbol": "get_available_quantity"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "sku_id",
+          "minimum_expiry_date"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 12
+      }
+    },
+    {
+      "id": "queue:celery-broker",
+      "type": "queue",
+      "layer": "infrastructure",
+      "label": "Celery broker (redis)",
+      "group": "infrastructure",
+      "description": "Message broker of the Celery worker and beat.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 185,
+        "symbol": "CELERY_BROKER_URL"
+      },
+      "metadata": {
+        "scheme": "redis",
+        "setting": "CELERY_BROKER_URL"
+      },
+      "layout": {
+        "column": 7,
+        "row": 0
+      }
+    },
+    {
+      "id": "schedule:inventory-expire-reservations",
+      "type": "scheduled_job",
+      "layer": "application",
+      "label": "inventory-expire-reservations",
+      "group": "inventory",
+      "description": "Celery beat entry.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 223,
+        "symbol": "CELERY_BEAT_SCHEDULE"
+      },
+      "metadata": {
+        "task": "inventory.expire_reservations",
+        "schedule": "INVENTORY_EXPIRATION_INTERVAL",
+        "taskFound": true
+      },
+      "layout": {
+        "column": 1,
+        "row": 3
+      }
+    },
+    {
+      "id": "schedule:messaging-relay-outbox",
+      "type": "scheduled_job",
+      "layer": "application",
+      "label": "messaging-relay-outbox",
+      "group": "platform",
+      "description": "Celery beat entry.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/settings.py",
+        "line": 219,
+        "symbol": "CELERY_BEAT_SCHEDULE"
+      },
+      "metadata": {
+        "task": "messaging.relay_outbox",
+        "schedule": "MESSAGING_RELAY_INTERVAL",
+        "taskFound": true
+      },
+      "layout": {
+        "column": 1,
+        "row": 0
+      }
+    },
+    {
+      "id": "service:accounts",
+      "type": "service",
+      "layer": "application",
+      "label": "accounts.services",
+      "group": "accounts",
+      "description": "Public API of the accounts context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/services.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "exports": [
+          "AccountsError",
+          "AddressDTO",
+          "AddressInput",
+          "AddressNotFoundError",
+          "CpfAlreadyRegisteredError",
+          "CustomerDTO",
+          "CustomerNotFoundError",
+          "EmailAlreadyRegisteredError",
+          "InvalidAddressError",
+          "InvalidCpfError",
+          "InvalidRegistrationError",
+          "WeakPasswordError",
+          "add_address",
+          "get_address",
+          "get_customer",
+          "list_addresses",
+          "register_customer"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 10
+      }
+    },
+    {
+      "id": "service:catalog",
+      "type": "service",
+      "layer": "application",
+      "label": "catalog.services",
+      "group": "catalog",
+      "description": "Public API of the catalog context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/services.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "exports": [
+          "CatalogError",
+          "DuplicateProductError",
+          "InvalidPmcError",
+          "InvalidProductError",
+          "LabelClassification",
+          "OverlappingPmcPeriodError",
+          "PmcDTO",
+          "ProductDTO",
+          "ProductInput",
+          "ProductNotFoundError",
+          "ProductPage",
+          "ProductType",
+          "create_product",
+          "get_applicable_pmc",
+          "get_product",
+          "list_active_products",
+          "record_pmc"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 11
+      }
+    },
+    {
+      "id": "service:inventory",
+      "type": "service",
+      "layer": "application",
+      "label": "inventory.services",
+      "group": "inventory",
+      "description": "Public API of the inventory context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/services.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "exports": [
+          "AllocationDTO",
+          "ConcurrentStockChangeError",
+          "InsufficientStockError",
+          "InvalidReservationRequestError",
+          "InventoryError",
+          "ReservationDTO",
+          "ReservationExpiredError",
+          "ReservationNotActiveError",
+          "ReservationNotFoundError",
+          "ReservationRequestLine",
+          "consume_reservation",
+          "expire_reservations",
+          "get_available_quantity",
+          "release_reservation",
+          "reserve"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 12
+      }
+    },
+    {
+      "id": "service:messaging.consumer.consume_record",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "consumer.consume_record",
+      "group": "platform",
+      "description": "Process one record; the caller commits the Kafka offset only after this returns.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/consumer.py",
+        "line": 20,
+        "symbol": "consume_record"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.consumer",
+        "parameters": [
+          "consumer",
+          "topic",
+          "key",
+          "value",
+          "handler",
+          "dead_letters",
+          "max_attempts",
+          "backoff_seconds"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 0
+      }
+    },
+    {
+      "id": "service:messaging.contracts.topic_for",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "contracts.topic_for",
+      "group": "platform",
+      "description": "Kafka topic of an event contract: `bemfarma.<context>.<fact>.v<version>`.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/contracts.py",
+        "line": 87,
+        "symbol": "topic_for"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.contracts",
+        "parameters": [
+          "event_type",
+          "version"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 1
+      }
+    },
+    {
+      "id": "service:messaging.dependencies.get_event_publisher",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "dependencies.get_event_publisher",
+      "group": "platform",
+      "description": "One producer per process; confluent-kafka producers are thread-safe and meant to be reused.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/dependencies.py",
+        "line": 11,
+        "symbol": "get_event_publisher"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.dependencies",
+        "parameters": []
+      },
+      "layout": {
+        "column": 3,
+        "row": 2
+      }
+    },
+    {
+      "id": "service:messaging.inbox.apply_once",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "inbox.apply_once",
+      "group": "platform",
+      "description": "Run `handler` unless `consumer` already applied this event; return whether it ran.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/inbox.py",
+        "line": 14,
+        "symbol": "apply_once"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.inbox",
+        "parameters": [
+          "consumer",
+          "envelope",
+          "handler"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 3
+      }
+    },
+    {
+      "id": "service:messaging.kafka.KafkaEventPublisher",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "kafka.KafkaEventPublisher",
+      "group": "platform",
+      "description": "Idempotent producer (`acks=all`); every publish waits for the broker's acknowledgements.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/kafka.py",
+        "line": 29,
+        "symbol": "KafkaEventPublisher"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.kafka",
+        "methods": [
+          "dead_letter",
+          "publish"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 4
+      }
+    },
+    {
+      "id": "service:messaging.kafka.ensure_topics",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "kafka.ensure_topics",
+      "group": "platform",
+      "description": "Create the missing `topics`; return the ones created. Existing topics are left unchanged.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/kafka.py",
+        "line": 143,
+        "symbol": "ensure_topics"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.kafka",
+        "parameters": [
+          "bootstrap_servers",
+          "topics",
+          "partitions",
+          "replication_factor"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 5
+      }
+    },
+    {
+      "id": "service:messaging.kafka.run_consumer",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "kafka.run_consumer",
+      "group": "platform",
+      "description": "Consume `topics` as group `consumer_name`, committing each offset after it is handled.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/kafka.py",
+        "line": 85,
+        "symbol": "run_consumer"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.kafka",
+        "parameters": [
+          "consumer_name",
+          "topics",
+          "handler",
+          "bootstrap_servers",
+          "dead_letters",
+          "should_stop",
+          "max_attempts",
+          "poll_seconds"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 6
+      }
+    },
+    {
+      "id": "service:messaging.outbox.record_event",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "outbox.record_event",
+      "group": "platform",
+      "description": "Store `event` for publication after commit and return its event ID.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/outbox.py",
+        "line": 16,
+        "symbol": "record_event"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.outbox",
+        "parameters": [
+          "event"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 7
+      }
+    },
+    {
+      "id": "service:messaging.relay.relay_outbox",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "relay.relay_outbox",
+      "group": "platform",
+      "description": "Publish up to `batch_size` pending events, oldest first.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/relay.py",
+        "line": 31,
+        "symbol": "relay_outbox"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.relay",
+        "parameters": [
+          "publisher",
+          "batch_size",
+          "max_attempts"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 8
+      }
+    },
+    {
+      "id": "service:messaging.relay.requeue_dead_events",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "relay.requeue_dead_events",
+      "group": "platform",
+      "description": "Replay: put dead events back in the queue with a fresh attempt budget; return how many.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/relay.py",
+        "line": 101,
+        "symbol": "requeue_dead_events"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.relay",
+        "parameters": []
+      },
+      "layout": {
+        "column": 3,
+        "row": 9
+      }
+    },
+    {
+      "id": "task:inventory.expire_reservations",
+      "type": "task",
+      "layer": "application",
+      "label": "inventory.expire_reservations",
+      "group": "inventory",
+      "description": "Release stock held by reservations whose TTL elapsed (scheduled by Celery beat).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/tasks.py",
+        "line": 9,
+        "symbol": "expire_reservations_task"
+      },
+      "metadata": {
+        "function": "expire_reservations_task",
+        "framework": "celery"
+      },
+      "layout": {
+        "column": 2,
+        "row": 3
+      }
+    },
+    {
+      "id": "task:messaging.relay_outbox",
+      "type": "task",
+      "layer": "application",
+      "label": "messaging.relay_outbox",
+      "group": "platform",
+      "description": "Publish pending outbox events to Kafka (scheduled by Celery beat); return how many.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/tasks.py",
+        "line": 11,
+        "symbol": "relay_outbox_task"
+      },
+      "metadata": {
+        "function": "relay_outbox_task",
+        "framework": "celery"
+      },
+      "layout": {
+        "column": 2,
+        "row": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "calls:command:accounts.add_address->policy:accounts.normalize_address",
+      "source": "command:accounts.add_address",
+      "target": "policy:accounts.normalize_address",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 58,
+        "symbol": "add_address"
+      }
+    },
+    {
+      "id": "calls:command:catalog.create_product->policy:catalog.normalize_product",
+      "source": "command:catalog.create_product",
+      "target": "policy:catalog.normalize_product",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 23,
+        "symbol": "create_product"
+      }
+    },
+    {
+      "id": "calls:command:catalog.record_pmc->policy:catalog.validate_pmc",
+      "source": "command:catalog.record_pmc",
+      "target": "policy:catalog.validate_pmc",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 46,
+        "symbol": "record_pmc"
+      }
+    },
+    {
+      "id": "calls:command:inventory.consume_reservation->service:messaging.outbox.record_event",
+      "source": "command:inventory.consume_reservation",
+      "target": "service:messaging.outbox.record_event",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 150,
+        "symbol": "consume_reservation"
+      }
+    },
+    {
+      "id": "calls:command:inventory.expire_reservations->service:messaging.outbox.record_event",
+      "source": "command:inventory.expire_reservations",
+      "target": "service:messaging.outbox.record_event",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 182,
+        "symbol": "expire_reservations"
+      }
+    },
+    {
+      "id": "calls:command:inventory.release_reservation->service:messaging.outbox.record_event",
+      "source": "command:inventory.release_reservation",
+      "target": "service:messaging.outbox.record_event",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 141,
+        "symbol": "release_reservation"
+      }
+    },
+    {
+      "id": "calls:command:inventory.reserve->policy:inventory.allocate_fefo",
+      "source": "command:inventory.reserve",
+      "target": "policy:inventory.allocate_fefo",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      }
+    },
+    {
+      "id": "calls:command:inventory.reserve->policy:inventory.consolidate_quantities",
+      "source": "command:inventory.reserve",
+      "target": "policy:inventory.consolidate_quantities",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      }
+    },
+    {
+      "id": "calls:command:inventory.reserve->service:messaging.outbox.record_event",
+      "source": "command:inventory.reserve",
+      "target": "service:messaging.outbox.record_event",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      }
+    },
+    {
+      "id": "calls:handler:catalog.ProductDetailView->query:catalog.get_product",
+      "source": "handler:catalog.ProductDetailView",
+      "target": "query:catalog.get_product",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/api/views.py",
+        "line": 56,
+        "symbol": "get"
+      }
+    },
+    {
+      "id": "calls:handler:catalog.ProductListView->query:catalog.list_active_products",
+      "source": "handler:catalog.ProductListView",
+      "target": "query:catalog.list_active_products",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/api/views.py",
+        "line": 28,
+        "symbol": "get"
+      }
+    },
+    {
+      "id": "calls:module:frontend.architecture->endpoint:GET /docs-diagram/data.json",
+      "source": "module:frontend.architecture",
+      "target": "endpoint:GET /docs-diagram/data.json",
+      "type": "calls",
+      "label": "fetch",
+      "confidence": "verified",
+      "evidence": {
+        "file": "frontend/src/features/architecture/api/fetchArchitectureGraph.ts",
+        "line": 5,
+        "symbol": null
+      }
+    },
+    {
+      "id": "calls:service:messaging.consumer.consume_record->service:messaging.inbox.apply_once",
+      "source": "service:messaging.consumer.consume_record",
+      "target": "service:messaging.inbox.apply_once",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/consumer.py",
+        "line": 20,
+        "symbol": "consume_record"
+      }
+    },
+    {
+      "id": "calls:service:messaging.dependencies.get_event_publisher->service:messaging.kafka.KafkaEventPublisher",
+      "source": "service:messaging.dependencies.get_event_publisher",
+      "target": "service:messaging.kafka.KafkaEventPublisher",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/dependencies.py",
+        "line": 11,
+        "symbol": "get_event_publisher"
+      }
+    },
+    {
+      "id": "calls:service:messaging.kafka.run_consumer->service:messaging.consumer.consume_record",
+      "source": "service:messaging.kafka.run_consumer",
+      "target": "service:messaging.consumer.consume_record",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/kafka.py",
+        "line": 85,
+        "symbol": "run_consumer"
+      }
+    },
+    {
+      "id": "calls:task:inventory.expire_reservations->command:inventory.expire_reservations",
+      "source": "task:inventory.expire_reservations",
+      "target": "command:inventory.expire_reservations",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/tasks.py",
+        "line": 9,
+        "symbol": "expire_reservations_task"
+      }
+    },
+    {
+      "id": "calls:task:messaging.relay_outbox->service:messaging.dependencies.get_event_publisher",
+      "source": "task:messaging.relay_outbox",
+      "target": "service:messaging.dependencies.get_event_publisher",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/tasks.py",
+        "line": 11,
+        "symbol": "relay_outbox_task"
+      }
+    },
+    {
+      "id": "calls:task:messaging.relay_outbox->service:messaging.relay.relay_outbox",
+      "source": "task:messaging.relay_outbox",
+      "target": "service:messaging.relay.relay_outbox",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/tasks.py",
+        "line": 11,
+        "symbol": "relay_outbox_task"
+      }
+    },
+    {
+      "id": "connects_to:database:default->container:postgres",
+      "source": "database:default",
+      "target": "container:postgres",
+      "type": "connects_to",
+      "label": "engine matches image",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "connects_to:queue:celery-broker->container:redis",
+      "source": "queue:celery-broker",
+      "target": "container:redis",
+      "type": "connects_to",
+      "label": "URL scheme matches image",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "connects_to:service:messaging.kafka.KafkaEventPublisher->container:kafka",
+      "source": "service:messaging.kafka.KafkaEventPublisher",
+      "target": "container:kafka",
+      "type": "connects_to",
+      "label": "Kafka client import",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "connects_to:service:messaging.kafka.ensure_topics->container:kafka",
+      "source": "service:messaging.kafka.ensure_topics",
+      "target": "container:kafka",
+      "type": "connects_to",
+      "label": "Kafka client import",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "connects_to:service:messaging.kafka.run_consumer->container:kafka",
+      "source": "service:messaging.kafka.run_consumer",
+      "target": "container:kafka",
+      "type": "connects_to",
+      "label": "Kafka client import",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "consumes:container:worker->queue:celery-broker",
+      "source": "container:worker",
+      "target": "queue:celery-broker",
+      "type": "consumes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:backend->container:kafka",
+      "source": "container:backend",
+      "target": "container:kafka",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:backend->container:postgres",
+      "source": "container:backend",
+      "target": "container:postgres",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:backend->container:redis",
+      "source": "container:backend",
+      "target": "container:redis",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:beat->container:kafka",
+      "source": "container:beat",
+      "target": "container:kafka",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:beat->container:postgres",
+      "source": "container:beat",
+      "target": "container:postgres",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:beat->container:redis",
+      "source": "container:beat",
+      "target": "container:redis",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:frontend->container:backend",
+      "source": "container:frontend",
+      "target": "container:backend",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:worker->container:kafka",
+      "source": "container:worker",
+      "target": "container:kafka",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:worker->container:postgres",
+      "source": "container:worker",
+      "target": "container:postgres",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:container:worker->container:redis",
+      "source": "container:worker",
+      "target": "container:redis",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "executes:container:beat->schedule:inventory-expire-reservations",
+      "source": "container:beat",
+      "target": "schedule:inventory-expire-reservations",
+      "type": "executes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "executes:container:beat->schedule:messaging-relay-outbox",
+      "source": "container:beat",
+      "target": "schedule:messaging-relay-outbox",
+      "type": "executes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "executes:container:worker->task:inventory.expire_reservations",
+      "source": "container:worker",
+      "target": "task:inventory.expire_reservations",
+      "type": "executes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/celery.py",
+        "line": 11,
+        "symbol": "autodiscover_tasks"
+      }
+    },
+    {
+      "id": "executes:container:worker->task:messaging.relay_outbox",
+      "source": "container:worker",
+      "target": "task:messaging.relay_outbox",
+      "type": "executes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/celery.py",
+        "line": 11,
+        "symbol": "autodiscover_tasks"
+      }
+    },
+    {
+      "id": "exposes:service:accounts->command:accounts.add_address",
+      "source": "service:accounts",
+      "target": "command:accounts.add_address",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->command:accounts.register_customer",
+      "source": "service:accounts",
+      "target": "command:accounts.register_customer",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->query:accounts.get_address",
+      "source": "service:accounts",
+      "target": "query:accounts.get_address",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->query:accounts.get_customer",
+      "source": "service:accounts",
+      "target": "query:accounts.get_customer",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->query:accounts.list_addresses",
+      "source": "service:accounts",
+      "target": "query:accounts.list_addresses",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:catalog->command:catalog.create_product",
+      "source": "service:catalog",
+      "target": "command:catalog.create_product",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:catalog->command:catalog.record_pmc",
+      "source": "service:catalog",
+      "target": "command:catalog.record_pmc",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:catalog->query:catalog.get_applicable_pmc",
+      "source": "service:catalog",
+      "target": "query:catalog.get_applicable_pmc",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:catalog->query:catalog.get_product",
+      "source": "service:catalog",
+      "target": "query:catalog.get_product",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:catalog->query:catalog.list_active_products",
+      "source": "service:catalog",
+      "target": "query:catalog.list_active_products",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->command:inventory.consume_reservation",
+      "source": "service:inventory",
+      "target": "command:inventory.consume_reservation",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->command:inventory.expire_reservations",
+      "source": "service:inventory",
+      "target": "command:inventory.expire_reservations",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->command:inventory.release_reservation",
+      "source": "service:inventory",
+      "target": "command:inventory.release_reservation",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->command:inventory.reserve",
+      "source": "service:inventory",
+      "target": "command:inventory.reserve",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->query:inventory.get_available_quantity",
+      "source": "service:inventory",
+      "target": "query:inventory.get_available_quantity",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "imports:module:accounts->module:shared.brazil",
+      "source": "module:accounts",
+      "target": "module:shared.brazil",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:catalog->module:platform.http",
+      "source": "module:catalog",
+      "target": "module:platform.http",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/api/views.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:catalog->module:shared.brazil",
+      "source": "module:catalog",
+      "target": "module:shared.brazil",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/models.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:catalog->module:shared.money",
+      "source": "module:catalog",
+      "target": "module:shared.money",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/dtos.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:inventory->module:platform.messaging",
+      "source": "module:inventory",
+      "target": "module:platform.messaging",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:page:/docs-diagram->module:frontend.architecture",
+      "source": "page:/docs-diagram",
+      "target": "module:frontend.architecture",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "frontend/src/app/docs-diagram/page.tsx",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "publishes:container:beat->queue:celery-broker",
+      "source": "container:beat",
+      "target": "queue:celery-broker",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "compose.yaml",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "publishes:module:inventory->event:inventory.reservation_consumed.v1",
+      "source": "module:inventory",
+      "target": "event:inventory.reservation_consumed.v1",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      }
+    },
+    {
+      "id": "publishes:module:inventory->event:inventory.reservation_created.v1",
+      "source": "module:inventory",
+      "target": "event:inventory.reservation_created.v1",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      }
+    },
+    {
+      "id": "publishes:module:inventory->event:inventory.reservation_expired.v1",
+      "source": "module:inventory",
+      "target": "event:inventory.reservation_expired.v1",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      }
+    },
+    {
+      "id": "publishes:module:inventory->event:inventory.reservation_released.v1",
+      "source": "module:inventory",
+      "target": "event:inventory.reservation_released.v1",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/settings.py",
+        "line": 205,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      }
+    },
+    {
+      "id": "reads:query:accounts.get_address->model:accounts.Address",
+      "source": "query:accounts.get_address",
+      "target": "model:accounts.Address",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 25,
+        "symbol": "get_address"
+      }
+    },
+    {
+      "id": "reads:query:accounts.get_customer->model:accounts.User",
+      "source": "query:accounts.get_customer",
+      "target": "model:accounts.User",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 11,
+        "symbol": "get_customer"
+      }
+    },
+    {
+      "id": "reads:query:accounts.list_addresses->model:accounts.Address",
+      "source": "query:accounts.list_addresses",
+      "target": "model:accounts.Address",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 18,
+        "symbol": "list_addresses"
+      }
+    },
+    {
+      "id": "reads:query:catalog.get_applicable_pmc->model:catalog.PmcEntry",
+      "source": "query:catalog.get_applicable_pmc",
+      "target": "model:catalog.PmcEntry",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/queries.py",
+        "line": 35,
+        "symbol": "get_applicable_pmc"
+      }
+    },
+    {
+      "id": "reads:query:catalog.get_product->model:catalog.Product",
+      "source": "query:catalog.get_product",
+      "target": "model:catalog.Product",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/queries.py",
+        "line": 15,
+        "symbol": "get_product"
+      }
+    },
+    {
+      "id": "reads:query:catalog.list_active_products->model:catalog.Product",
+      "source": "query:catalog.list_active_products",
+      "target": "model:catalog.Product",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/queries.py",
+        "line": 25,
+        "symbol": "list_active_products"
+      }
+    },
+    {
+      "id": "reads:query:inventory.get_available_quantity->model:inventory.StockItem",
+      "source": "query:inventory.get_available_quantity",
+      "target": "model:inventory.StockItem",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/queries.py",
+        "line": 11,
+        "symbol": "get_available_quantity"
+      }
+    },
+    {
+      "id": "references:model:inventory.Reservation->module:ordering",
+      "source": "model:inventory.Reservation",
+      "target": "module:ordering",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "references:model:inventory.StockItem->module:catalog",
+      "source": "model:inventory.StockItem",
+      "target": "module:catalog",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "relates_to:model:accounts.Address->model:accounts.User",
+      "source": "model:accounts.Address",
+      "target": "model:accounts.User",
+      "type": "relates_to",
+      "label": "user (many-to-one)",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "relates_to:model:catalog.PmcEntry->model:catalog.Product",
+      "source": "model:catalog.PmcEntry",
+      "target": "model:catalog.Product",
+      "type": "relates_to",
+      "label": "product (many-to-one)",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "relates_to:model:inventory.ReservationAllocation->model:inventory.Reservation",
+      "source": "model:inventory.ReservationAllocation",
+      "target": "model:inventory.Reservation",
+      "type": "relates_to",
+      "label": "reservation (many-to-one)",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "relates_to:model:inventory.ReservationAllocation->model:inventory.StockItem",
+      "source": "model:inventory.ReservationAllocation",
+      "target": "model:inventory.StockItem",
+      "type": "relates_to",
+      "label": "stock_item (many-to-one)",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /api/v1/catalog/products/->handler:catalog.ProductListView",
+      "source": "endpoint:GET /api/v1/catalog/products/",
+      "target": "handler:catalog.ProductListView",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /api/v1/catalog/products/<uuid:product_id>/->handler:catalog.ProductDetailView",
+      "source": "endpoint:GET /api/v1/catalog/products/<uuid:product_id>/",
+      "target": "handler:catalog.ProductDetailView",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /docs-diagram/data.json->handler:project.ArchitectureGraphView",
+      "source": "endpoint:GET /docs-diagram/data.json",
+      "target": "handler:project.ArchitectureGraphView",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /docs-diagram/metadata->handler:project.ArchitectureMetadataView",
+      "source": "endpoint:GET /docs-diagram/metadata",
+      "target": "handler:project.ArchitectureMetadataView",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:event:inventory.reservation_consumed.v1->container:kafka",
+      "source": "event:inventory.reservation_consumed.v1",
+      "target": "container:kafka",
+      "type": "routes_to",
+      "label": "bemfarma.inventory.reservation_consumed.v1",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:event:inventory.reservation_created.v1->container:kafka",
+      "source": "event:inventory.reservation_created.v1",
+      "target": "container:kafka",
+      "type": "routes_to",
+      "label": "bemfarma.inventory.reservation_created.v1",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:event:inventory.reservation_expired.v1->container:kafka",
+      "source": "event:inventory.reservation_expired.v1",
+      "target": "container:kafka",
+      "type": "routes_to",
+      "label": "bemfarma.inventory.reservation_expired.v1",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:event:inventory.reservation_released.v1->container:kafka",
+      "source": "event:inventory.reservation_released.v1",
+      "target": "container:kafka",
+      "type": "routes_to",
+      "label": "bemfarma.inventory.reservation_released.v1",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:accounts.Address->database:default",
+      "source": "model:accounts.Address",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "accounts",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:accounts.User->database:default",
+      "source": "model:accounts.User",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "accounts",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:catalog.PmcEntry->database:default",
+      "source": "model:catalog.PmcEntry",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "catalog",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:catalog.Product->database:default",
+      "source": "model:catalog.Product",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "catalog",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:inventory.Reservation->database:default",
+      "source": "model:inventory.Reservation",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "inventory",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:inventory.ReservationAllocation->database:default",
+      "source": "model:inventory.ReservationAllocation",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "inventory",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:inventory.StockItem->database:default",
+      "source": "model:inventory.StockItem",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "inventory",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:messaging.InboxEntry->database:default",
+      "source": "model:messaging.InboxEntry",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "messaging",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:messaging.OutboxEvent->database:default",
+      "source": "model:messaging.OutboxEvent",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "messaging",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "triggers:schedule:inventory-expire-reservations->task:inventory.expire_reservations",
+      "source": "schedule:inventory-expire-reservations",
+      "target": "task:inventory.expire_reservations",
+      "type": "triggers",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "triggers:schedule:messaging-relay-outbox->task:messaging.relay_outbox",
+      "source": "schedule:messaging-relay-outbox",
+      "target": "task:messaging.relay_outbox",
+      "type": "triggers",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "uses:service:messaging.inbox.apply_once->model:messaging.InboxEntry",
+      "source": "service:messaging.inbox.apply_once",
+      "target": "model:messaging.InboxEntry",
+      "type": "uses",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/inbox.py",
+        "line": 14,
+        "symbol": "apply_once"
+      }
+    },
+    {
+      "id": "uses:service:messaging.outbox.record_event->model:messaging.OutboxEvent",
+      "source": "service:messaging.outbox.record_event",
+      "target": "model:messaging.OutboxEvent",
+      "type": "uses",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/outbox.py",
+        "line": 16,
+        "symbol": "record_event"
+      }
+    },
+    {
+      "id": "uses:service:messaging.relay.relay_outbox->model:messaging.OutboxEvent",
+      "source": "service:messaging.relay.relay_outbox",
+      "target": "model:messaging.OutboxEvent",
+      "type": "uses",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/relay.py",
+        "line": 31,
+        "symbol": "relay_outbox"
+      }
+    },
+    {
+      "id": "uses:service:messaging.relay.requeue_dead_events->model:messaging.OutboxEvent",
+      "source": "service:messaging.relay.requeue_dead_events",
+      "target": "model:messaging.OutboxEvent",
+      "type": "uses",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/relay.py",
+        "line": 101,
+        "symbol": "requeue_dead_events"
+      }
+    },
+    {
+      "id": "writes:command:accounts.add_address->model:accounts.Address",
+      "source": "command:accounts.add_address",
+      "target": "model:accounts.Address",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 58,
+        "symbol": "add_address"
+      }
+    },
+    {
+      "id": "writes:command:accounts.add_address->model:accounts.User",
+      "source": "command:accounts.add_address",
+      "target": "model:accounts.User",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 58,
+        "symbol": "add_address"
+      }
+    },
+    {
+      "id": "writes:command:accounts.register_customer->model:accounts.User",
+      "source": "command:accounts.register_customer",
+      "target": "model:accounts.User",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 27,
+        "symbol": "register_customer"
+      }
+    },
+    {
+      "id": "writes:command:catalog.create_product->model:catalog.Product",
+      "source": "command:catalog.create_product",
+      "target": "model:catalog.Product",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 23,
+        "symbol": "create_product"
+      }
+    },
+    {
+      "id": "writes:command:catalog.record_pmc->model:catalog.PmcEntry",
+      "source": "command:catalog.record_pmc",
+      "target": "model:catalog.PmcEntry",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 46,
+        "symbol": "record_pmc"
+      }
+    },
+    {
+      "id": "writes:command:catalog.record_pmc->model:catalog.Product",
+      "source": "command:catalog.record_pmc",
+      "target": "model:catalog.Product",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/commands.py",
+        "line": 46,
+        "symbol": "record_pmc"
+      }
+    },
+    {
+      "id": "writes:command:inventory.consume_reservation->model:inventory.Reservation",
+      "source": "command:inventory.consume_reservation",
+      "target": "model:inventory.Reservation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 150,
+        "symbol": "consume_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.consume_reservation->model:inventory.ReservationAllocation",
+      "source": "command:inventory.consume_reservation",
+      "target": "model:inventory.ReservationAllocation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 150,
+        "symbol": "consume_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.consume_reservation->model:inventory.StockItem",
+      "source": "command:inventory.consume_reservation",
+      "target": "model:inventory.StockItem",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 150,
+        "symbol": "consume_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.expire_reservations->model:inventory.Reservation",
+      "source": "command:inventory.expire_reservations",
+      "target": "model:inventory.Reservation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 182,
+        "symbol": "expire_reservations"
+      }
+    },
+    {
+      "id": "writes:command:inventory.expire_reservations->model:inventory.ReservationAllocation",
+      "source": "command:inventory.expire_reservations",
+      "target": "model:inventory.ReservationAllocation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 182,
+        "symbol": "expire_reservations"
+      }
+    },
+    {
+      "id": "writes:command:inventory.expire_reservations->model:inventory.StockItem",
+      "source": "command:inventory.expire_reservations",
+      "target": "model:inventory.StockItem",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 182,
+        "symbol": "expire_reservations"
+      }
+    },
+    {
+      "id": "writes:command:inventory.release_reservation->model:inventory.Reservation",
+      "source": "command:inventory.release_reservation",
+      "target": "model:inventory.Reservation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 141,
+        "symbol": "release_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.release_reservation->model:inventory.ReservationAllocation",
+      "source": "command:inventory.release_reservation",
+      "target": "model:inventory.ReservationAllocation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 141,
+        "symbol": "release_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.release_reservation->model:inventory.StockItem",
+      "source": "command:inventory.release_reservation",
+      "target": "model:inventory.StockItem",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 141,
+        "symbol": "release_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.reserve->model:inventory.Reservation",
+      "source": "command:inventory.reserve",
+      "target": "model:inventory.Reservation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      }
+    },
+    {
+      "id": "writes:command:inventory.reserve->model:inventory.ReservationAllocation",
+      "source": "command:inventory.reserve",
+      "target": "model:inventory.ReservationAllocation",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      }
+    },
+    {
+      "id": "writes:command:inventory.reserve->model:inventory.StockItem",
+      "source": "command:inventory.reserve",
+      "target": "model:inventory.StockItem",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 49,
+        "symbol": "reserve"
+      }
+    }
+  ],
+  "stats": {
+    "nodes": 93,
+    "edges": 118,
+    "verifiedNodes": 93,
+    "inferredNodes": 0,
+    "unknownNodes": 0,
+    "verifiedEdges": 87,
+    "inferredEdges": 31,
+    "endpoints": 5,
+    "nodesByType": {
+      "page": 2,
+      "module": 23,
+      "endpoint": 5,
+      "handler": 4,
+      "service": 13,
+      "use_case": 15,
+      "policy": 5,
+      "model": 9,
+      "task": 2,
+      "scheduled_job": 2,
+      "database": 1,
+      "queue": 1,
+      "container": 7,
+      "event": 4
+    }
+  },
+  "limitations": [
+    "Discovery is static: Python sources are parsed with ast, and Django registries (URLs, models, settings) are read without executing requests, tasks, or database queries.",
+    "Calls are resolved through module-level imports. A method called on a local object is followed only when a traced function constructs its class (dependency providers); such edges are marked inferred. getattr, callbacks, and Celery .delay()/.apply_async() calls are not traced.",
+    "Write versus read access of commands is inferred from the CQRS convention (commands.py writes, queries.py reads); individual ORM operations are not classified.",
+    "Soft links between contexts are inferred from the field help_text; they have no foreign key.",
+    "Frontend-to-backend calls are detected only from string literals in feature api/ files.",
+    "Infrastructure links between Django settings and Compose services are inferred from engines, URL schemes, and image names; environment values are never read.",
+    "Request and response schemas come from DRF serializer declarations; there is no OpenAPI document."
+  ]
+}

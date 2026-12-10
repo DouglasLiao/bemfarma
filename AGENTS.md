@@ -29,7 +29,7 @@ This file is the entry point for project instructions. Documents under `.agents/
 1. Inspect existing code and decisions before proposing abstractions or new dependencies.
 2. Implement the smallest complete change that meets the request, with explicit interfaces and actionable errors.
 3. Validate behavior with checks appropriate to the risk; concurrency tests use a real test PostgreSQL database, not SQLite.
-4. Update documentation and ADRs when contracts or architecture change.
+4. Update documentation and ADRs when contracts or architecture change. Regenerate the architecture graph with `make docs-diagram` in every pull request and commit `backend/generated/architecture.json`; `make ci` fails when it is stale ([maintenance](docs/architecture-maintenance.md)).
 5. Report changes, validation, and concrete limitations. Never claim linting or tests passed unless they were run.
 
 Development commands must be reproducible through Docker and the repository Makefile. When the
@@ -40,4 +40,4 @@ Do not implement hypothetical features, launch a full security audit, or apply c
 
 ## Git hygiene
 
-Stage explicit paths after reviewing the diff; do not use `git add .` or `git add -A`. Commit or push only when the user explicitly requests it. Do not include secrets, generated artifacts, or unrelated files. Use concise English commit messages describing the resulting change.
+Stage explicit paths after reviewing the diff; do not use `git add .` or `git add -A`. Commit or push only when the user explicitly requests it. Do not include secrets, generated artifacts, or unrelated files; the architecture graph (`backend/generated/architecture.json`) is the exception and is versioned on purpose. Use concise English commit messages describing the resulting change.

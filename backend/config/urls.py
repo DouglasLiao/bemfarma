@@ -7,6 +7,8 @@ API_PREFIX = 'api/v1/'
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path('admin/', admin.site.urls),
+    # Architecture explorer data (ADR 0014); the page itself is served by the Next.js frontend.
+    path('docs-diagram/', include('bemfarma.architecture.api.urls')),
     path(f'{API_PREFIX}accounts/', include('bemfarma.modules.accounts.api.urls')),
     path(f'{API_PREFIX}catalog/', include('bemfarma.modules.catalog.api.urls')),
     path(f'{API_PREFIX}inventory/', include('bemfarma.modules.inventory.api.urls')),
