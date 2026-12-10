@@ -9,6 +9,7 @@ Lock protocol shared by every command that touches reserved stock:
 reservation, so no command waits for a reservation while holding batch locks.
 """
 
+import logging
 import uuid
 from collections.abc import Sequence
 from datetime import date, datetime
@@ -18,9 +19,11 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE
 from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
 from bemfarma.modules.inventory.errors import (
     ConcurrentStockChangeError,
+    InsufficientStockError,
     ReservationExpiredError,
     ReservationNotActiveError,
     ReservationNotFoundError,
@@ -38,7 +41,7 @@ from bemfarma.modules.inventory.policies import (
     consolidate_quantities,
 )
 
-DEFAULT_EXPIRATION_BATCH_SIZE = 100
+logger = logging.getLogger(__name__)
 
 
 def reserve(
@@ -68,7 +71,19 @@ def reserve(
                 for batch in locked_batches
                 if batch.sku_id == sku_id
             ]
-            allocations.extend(allocate_fefo(sku_id, requested, availability))
+            try:
+                allocations.extend(allocate_fefo(sku_id, requested, availability))
+            except InsufficientStockError as shortage:
+                logger.info(
+                    'inventory.reservation_rejected',
+                    extra={
+                        'order_id': str(order_id),
+                        'sku_id': str(shortage.sku_id),
+                        'requested': shortage.requested,
+                        'available': shortage.available,
+                    },
+                )
+                raise
 
         for allocation in allocations:
             updated_rows = StockItem.objects.filter(
@@ -77,9 +92,7 @@ def reserve(
                 quantity_on_hand__gte=F('quantity_reserved') + allocation.quantity,
             ).update(quantity_reserved=F('quantity_reserved') + allocation.quantity, updated_at=now)
             if updated_rows != 1:
-                raise ConcurrentStockChangeError(
-                    f'Guarded reservation update failed for stock item {allocation.stock_item_id}.'
-                )
+                raise _guard_failed('reservation', allocation.stock_item_id)
 
         reservation = Reservation.objects.create(
             order_id=order_id, expires_at=now + settings.INVENTORY_RESERVATION_TTL
@@ -94,6 +107,14 @@ def reserve(
             for allocation in allocations
         )
 
+    logger.info(
+        'inventory.reservation_created',
+        extra={
+            'reservation_id': str(reservation.id),
+            'order_id': str(order_id),
+            'allocation_count': len(allocations),
+        },
+    )
     return ReservationDTO(
         id=reservation.id,
         order_id=reservation.order_id,
@@ -126,6 +147,10 @@ def consume_reservation(*, reservation_id: uuid.UUID) -> ReservationDTO:
         reservation = _lock_active_reservation(reservation_id)
         now = timezone.now()
         if reservation.expires_at <= now:
+            logger.info(
+                'inventory.reservation_consume_rejected_expired',
+                extra={'reservation_id': str(reservation_id)},
+            )
             raise ReservationExpiredError(reservation_id)
         allocations = _lock_allocated_batches(reservation)
         for allocation in allocations:
@@ -139,9 +164,7 @@ def consume_reservation(*, reservation_id: uuid.UUID) -> ReservationDTO:
                 updated_at=now,
             )
             if updated_rows != 1:
-                raise ConcurrentStockChangeError(
-                    f'Guarded consumption update failed for stock item {allocation.stock_item_id}.'
-                )
+                raise _guard_failed('consumption', allocation.stock_item_id)
         return _finish(reservation, allocations, ReservationStatus.CONSUMED)
 
 
@@ -170,6 +193,8 @@ def expire_reservations(
             _return_reserved_stock(allocations, cutoff)
             _finish(reservation, allocations, ReservationStatus.EXPIRED)
         expired += 1
+    if expired:
+        logger.info('inventory.reservations_expired', extra={'expired_count': expired})
     return expired
 
 
@@ -198,9 +223,15 @@ def _return_reserved_stock(allocations: Sequence[ReservationAllocation], now: da
             id=allocation.stock_item_id, quantity_reserved__gte=allocation.quantity
         ).update(quantity_reserved=F('quantity_reserved') - allocation.quantity, updated_at=now)
         if updated_rows != 1:
-            raise ConcurrentStockChangeError(
-                f'Guarded release update failed for stock item {allocation.stock_item_id}.'
-            )
+            raise _guard_failed('release', allocation.stock_item_id)
+
+
+def _guard_failed(operation: str, stock_item_id: uuid.UUID) -> ConcurrentStockChangeError:
+    logger.error(
+        'inventory.guarded_update_failed',
+        extra={'operation': operation, 'stock_item_id': str(stock_item_id)},
+    )
+    return ConcurrentStockChangeError(f'Guarded {operation} update failed for stock item {stock_item_id}.')
 
 
 def _finish(
@@ -211,6 +242,14 @@ def _finish(
     )
     if updated_rows != 1:
         raise ReservationNotActiveError(reservation.id, reservation.status)
+    logger.info(
+        'inventory.reservation_transitioned',
+        extra={
+            'reservation_id': str(reservation.id),
+            'order_id': str(reservation.order_id),
+            'status': status.value,
+        },
+    )
     return ReservationDTO(
         id=reservation.id,
         order_id=reservation.order_id,

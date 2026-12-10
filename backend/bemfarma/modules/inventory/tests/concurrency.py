@@ -7,9 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from django.db import connection
 
 from bemfarma.modules.inventory.errors import InventoryError
-
-BARRIER_TIMEOUT_SECONDS = 10
-RESULT_TIMEOUT_SECONDS = 30
+from bemfarma.modules.inventory.tests.constants import BARRIER_TIMEOUT_SECONDS, RESULT_TIMEOUT_SECONDS
 
 
 def run_at_barrier[R](calls: Sequence[Callable[[], R]]) -> list[R | InventoryError]:

@@ -17,11 +17,10 @@ from bemfarma.modules.inventory.services import (
     release_reservation,
     reserve,
 )
+from bemfarma.modules.inventory.tests.constants import DELIVERY_DATE
 from bemfarma.modules.inventory.tests.factories import create_batch
 
 pytestmark = pytest.mark.django_db
-
-DELIVERY_DATE = date(2027, 1, 15)
 
 
 class ReservationTransition(Protocol):
@@ -140,3 +139,17 @@ def test_expire_respects_batch_size() -> None:
 def test_unknown_reservation_is_reported() -> None:
     with pytest.raises(ReservationNotFoundError):
         release_reservation(reservation_id=uuid.uuid4())
+
+
+def test_transitions_are_logged_with_opaque_identifiers(caplog: pytest.LogCaptureFixture) -> None:
+    batch = create_batch(sku_id=uuid.uuid4(), expires_at=date(2027, 6, 30), quantity_on_hand=5)
+    reservation = reserve_units(batch, 1)
+
+    with caplog.at_level('INFO', logger='bemfarma.modules.inventory'):
+        release_reservation(reservation_id=reservation.id)
+
+    record = next(r for r in caplog.records if r.getMessage() == 'inventory.reservation_transitioned')
+    assert (record.__dict__['reservation_id'], record.__dict__['status']) == (
+        str(reservation.id),
+        ReservationStatus.RELEASED.value,
+    )

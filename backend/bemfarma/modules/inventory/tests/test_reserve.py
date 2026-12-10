@@ -11,11 +11,10 @@ from bemfarma.modules.inventory.services import (
     get_available_quantity,
     reserve,
 )
+from bemfarma.modules.inventory.tests.constants import DELIVERY_DATE
 from bemfarma.modules.inventory.tests.factories import create_batch
 
 pytestmark = pytest.mark.django_db
-
-DELIVERY_DATE = date(2027, 1, 15)
 
 
 def test_reserve_allocates_fefo_across_batches() -> None:

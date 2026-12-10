@@ -44,6 +44,17 @@ Contexts: accounts, catalog, inventory, pricing, ordering, prescriptions, paymen
 compliance, notifications. Add pure policy modules, ports, or adapters only when a concrete rule or
 boundary needs them.
 
+## Logging
+
+All processes (web, worker, beat) write one JSON object per line to stdout through
+`bemfarma.platform.logging.JsonFormatter`, configured in `config/settings.py` (`LOG_LEVEL`, default
+`INFO`). Use `logging.getLogger(__name__)`, log an event name such as
+`inventory.reservation_transitioned` as the message, and pass opaque identifiers through `extra`.
+Never log complete sensitive payloads. Correlation IDs are not wired yet.
+
+Module constants live in each context's `constants.py`; shared test values live in the context's
+`tests/constants.py`.
+
 ## Enforced rules
 
 - `make import-contracts` runs import-linter (configured in `pyproject.toml`): contexts are independent

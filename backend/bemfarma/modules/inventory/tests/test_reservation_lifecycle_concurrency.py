@@ -19,11 +19,10 @@ from bemfarma.modules.inventory.services import (
     reserve,
 )
 from bemfarma.modules.inventory.tests.concurrency import run_at_barrier
+from bemfarma.modules.inventory.tests.constants import DELIVERY_DATE
 from bemfarma.modules.inventory.tests.factories import create_batch
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.concurrency]
-
-DELIVERY_DATE = date(2027, 1, 15)
 
 
 def reserve_units(batch: StockItem, quantity: int) -> ReservationDTO:
