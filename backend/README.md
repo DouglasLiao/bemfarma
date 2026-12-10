@@ -40,9 +40,31 @@ Django quotes as `"<context>"."<table>"` (see `bemfarma/modules/inventory/models
 flush only sees tables on the search path, so `conftest.py` truncates context schemas after
 transactional tests. Keep index names within Django's 30-character limit.
 
+`AUTH_USER_MODEL` is `accounts.User` (UUID id, email login, CPF stored as digits and exposed only
+masked). A database migrated before this model existed must be recreated: `docker compose down -v`,
+then `make up` and `make migrate`. This deletes local data.
+
 Contexts: accounts, catalog, inventory, pricing, ordering, prescriptions, payments, fulfillment,
 compliance, notifications. Add pure policy modules, ports, or adapters only when a concrete rule or
 boundary needs them.
+
+## HTTP responses
+
+Every API body carries a stable `detail` code that the frontend translates; human-readable text
+never crosses the boundary (see `bemfarma/platform/http/`):
+
+| Case | Body |
+| --- | --- |
+| Success | `{"detail": "success.<context>_<detail>", "data": ...}` |
+| Domain error | `{"detail": "error.<context>_<detail>"}`, with the status chosen by the view |
+| Validation error | `400 {"detail": "error.validation_failed", "fields": {"limit": ["error.validation_max_value"]}}` |
+| Framework error | `error.not_authenticated`, `error.forbidden`, `error.not_found`, `error.method_not_allowed`, `error.throttled`, ... |
+| Unexpected error | `500 {"detail": "error.internal"}`, logged with the stack trace |
+
+Views build bodies only through `success_response` and `error_response`, use `rest_framework.status`
+constants, and keep success codes in their context's `api/codes.py`. Domain errors carry their
+`error.*` code. Every new code needs a translation key in
+`frontend/src/shared/i18n/messages/pt-BR.json` in the same change; `translateCode` resolves it.
 
 ## Logging
 

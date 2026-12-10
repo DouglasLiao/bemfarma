@@ -6,5 +6,28 @@
   "home": {
     "title": "BemFarma",
     "subtitle": "Projeto educacional em construção."
+  },
+  "success": {
+    "done": "Operação concluída.",
+    "catalog_products_listed": "Produtos carregados.",
+    "catalog_product_retrieved": "Produto carregado."
+  },
+  "error": {
+    "catalog_product_not_found": "Produto não encontrado.",
+    "validation_failed": "Alguns dados estão inválidos. Revise os campos destacados.",
+    "validation_required": "Campo obrigatório.",
+    "validation_invalid": "Valor inválido.",
+    "validation_invalid_choice": "Opção inválida.",
+    "validation_max_value": "Valor acima do permitido.",
+    "validation_min_value": "Valor abaixo do permitido.",
+    "not_authenticated": "Entre na sua conta para continuar.",
+    "authentication_failed": "Não foi possível confirmar sua identidade.",
+    "forbidden": "Você não tem permissão para esta ação.",
+    "not_found": "Conteúdo não encontrado.",
+    "method_not_allowed": "Operação não permitida.",
+    "unsupported_media_type": "Formato de envio não suportado.",
+    "throttled": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+    "request_failed": "Não foi possível concluir a solicitação.",
+    "internal": "Ocorreu um erro inesperado. Tente novamente mais tarde."
   }
 }
