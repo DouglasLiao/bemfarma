@@ -50,10 +50,12 @@ actionable. Do not use real personal data, prescriptions, or credentials in fixt
 ## Project status
 
 The repository contains architecture guidance, decision records, a Kustomize study configuration, and
-the application scaffold: a Django backend with empty bounded-context apps and import contracts, a
-Next.js frontend wired to the design tokens and localization layer, synthetic CSV samples, a Docker
-Compose development environment, and the root Makefile. Domain models, commands, the CSV import
-pipeline, the outbox/Kafka integration, and the concurrency test suite are not implemented yet.
+the application scaffold: a Django backend with bounded-context apps and import contracts, a Next.js
+frontend wired to the design tokens and localization layer, synthetic CSV samples, a Docker Compose
+development environment, and the root Makefile. Implemented so far: minimal accounts and catalog, the
+inventory FEFO reservation lifecycle with PostgreSQL concurrency tests, coded HTTP responses, and the
+transactional outbox with its Kafka relay and idempotent consumer inbox. The CSV import pipeline and
+the remaining contexts are not implemented yet.
 
 ## Repository layout
 
@@ -75,6 +77,8 @@ Docker and the Makefile are the only supported workflow. Run `make help` to list
 ```sh
 make setup   # create .env from .env.example and build images
 make up      # start backend (:8000), frontend (:3000), worker, PostgreSQL, Redis, and Kafka
+make migrate # apply database migrations
+make kafka-topics  # create the Kafka topics of the declared event contracts (idempotent)
 make ci      # lint, type checks, import contracts, Django checks, and tests
 ```
 

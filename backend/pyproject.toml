@@ -63,6 +63,7 @@ DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests", "bemfarma"]
 markers = [
     "concurrency: tests that exercise competing operations against PostgreSQL with independent connections",
+    "kafka: tests that publish to and consume from the Compose Kafka broker",
 ]
 
 [tool.importlinter]

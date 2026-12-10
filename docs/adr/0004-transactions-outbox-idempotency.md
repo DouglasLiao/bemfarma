@@ -22,4 +22,4 @@ Outbox/inbox require retries, observability, and reprocessing. Local transaction
 
 ## Implementation status
 
-The architecture is defined in the handoff; tables and workers are not implemented.
+Implemented in `backend/bemfarma/platform/messaging`: outbox written in the command's transaction, Celery relay to Kafka (at least once, advisory-locked, dead rows with replay), and an inbox unique by `(consumer, event_id)` committed with local effects. Order idempotency keys, gateways, and webhooks are not implemented yet.

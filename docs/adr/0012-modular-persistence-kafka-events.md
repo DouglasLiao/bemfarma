@@ -26,4 +26,4 @@ The foundation needs an outbox relay, Kafka contracts/serialization, inbox persi
 
 ## Implementation status
 
-Architecture is defined in the handoff and template. Kafka, outbox, and inbox implementation/configuration are not established by this documentation change.
+Implemented: versioned envelopes on `bemfarma.<context>.<fact>.v<version>` topics keyed by aggregate ID, the outbox relay, idempotent inbox consumption, bounded handler retries, `.dlq` dead-letter topics, structured logs for each step, and topic provisioning (`make kafka-topics`). Inventory reservation events are the first producer. No projection consumer exists yet; lag metrics are not wired.

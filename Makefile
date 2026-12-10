@@ -37,6 +37,10 @@ logs: ## Follow logs (optionally: make logs s=backend)
 migrate: ## Apply database migrations
 	$(BACKEND_RUN) python manage.py migrate
 
+.PHONY: kafka-topics
+kafka-topics: ## Create the Kafka topics of the declared event contracts (idempotent)
+	$(BACKEND_RUN) python manage.py ensure_kafka_topics
+
 .PHONY: makemigrations
 makemigrations: ## Create migrations (optionally: make makemigrations app=inventory)
 	$(BACKEND_RUN) python manage.py makemigrations $(app)
