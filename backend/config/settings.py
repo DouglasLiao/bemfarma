@@ -7,6 +7,7 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 
 from bemfarma.modules.inventory.constants import PUBLISHED_EVENTS as INVENTORY_PUBLISHED_EVENTS
+from bemfarma.platform.auth.constants import MIN_SIGNING_KEY_LENGTH
 from bemfarma.shared.feature_flags import (
     TransitionsBackend,
     UnsupportedTransitionsBackendError,
@@ -170,13 +171,30 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# JWT (ADR 0011): short-lived stateless access tokens; refresh tokens rotate and are revocable.
+JWT_SIGNING_KEY = require_env('JWT_SIGNING_KEY')
+if len(JWT_SIGNING_KEY) < MIN_SIGNING_KEY_LENGTH:
+    raise ImproperlyConfigured(f'JWT_SIGNING_KEY must have at least {MIN_SIGNING_KEY_LENGTH} characters.')
+JWT_ACCESS_TOKEN_TTL = timedelta(seconds=env_positive_int('JWT_ACCESS_TOKEN_TTL_SECONDS', 300))
+JWT_REFRESH_TOKEN_TTL = timedelta(seconds=env_positive_int('JWT_REFRESH_TOKEN_TTL_SECONDS', 7 * 24 * 3600))
+
 REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['bemfarma.platform.auth.authentication.JwtAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_THROTTLE_RATES': {'accounts_auth': os.environ.get('ACCOUNTS_AUTH_THROTTLE_RATE', '10/minute')},
     'EXCEPTION_HANDLER': 'bemfarma.platform.http.exception_handler.coded_exception_handler',
 }
 
 REDIS_URL = require_env('REDIS_URL')
 CELERY_BROKER_URL = REDIS_URL
+
+# Cache (and DRF throttle counters) in its own Redis database, shared by every process.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': require_env('REDIS_CACHE_URL'),
+    },
+}
 CELERY_TASK_ALWAYS_EAGER = False
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False

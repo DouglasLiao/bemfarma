@@ -9,6 +9,7 @@ import uuid
 from django.db import models
 
 from bemfarma.modules.catalog.constants import LabelClassification, ProductType
+from bemfarma.platform.persistence import TimestampedModel
 from bemfarma.shared.brazil import BrazilianState
 
 
@@ -17,7 +18,7 @@ def schema_table(table: str) -> str:
     return f'catalog"."{table}'
 
 
-class Product(models.Model):
+class Product(TimestampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     sku_code = models.CharField(max_length=32, unique=True)
     name = models.CharField(max_length=200)
@@ -31,8 +32,6 @@ class Product(models.Model):
     product_type = models.CharField(max_length=16, choices=ProductType.choices)
     continuous_use = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = schema_table('product')
@@ -42,7 +41,7 @@ class Product(models.Model):
         return self.sku_code
 
 
-class PmcEntry(models.Model):
+class PmcEntry(TimestampedModel):
     """Maximum consumer price (PMC) for one product in one state over an effective period.
 
     Periods are half-open: `effective_from <= date < effective_to`; an empty `effective_to`
@@ -56,7 +55,6 @@ class PmcEntry(models.Model):
     source = models.CharField(max_length=200)
     effective_from = models.DateField()
     effective_to = models.DateField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = schema_table('pmc_entry')
