@@ -3,40 +3,17 @@
 Run `alembic upgrade heads` (plural): each context is an independent branch.
 """
 
-from collections.abc import MutableMapping
-from typing import Literal
-
 from alembic import context
 from sqlalchemy import Connection, MetaData
-from sqlalchemy.schema import SchemaItem
 
 from bemfarma.platform.database import create_database_engine
 from bemfarma.platform.logging import configure_logging
-from bemfarma.platform.persistence import Base
-from config.constants import FRAMEWORK_LOGGERS, MIGRATED_SCHEMAS
+from config.constants import FRAMEWORK_LOGGERS
 from config.environment import get_settings
+from config.model_registry import metadata
+from config.schema_filters import include_name, include_object
 
-target_metadata: MetaData = Base.metadata
-
-
-NameKind = Literal[
-    'schema', 'table', 'column', 'index', 'unique_constraint', 'foreign_key_constraint', 'check_constraint'
-]
-ParentNames = MutableMapping[Literal['schema_name', 'table_name', 'schema_qualified_table_name'], str | None]
-
-
-def include_name(name: str | None, type_: NameKind, parent_names: ParentNames) -> bool:
-    """Compare only the context schemas; framework tables (Django's, until cleanup) are ignored."""
-    if type_ == 'schema':
-        return name in MIGRATED_SCHEMAS
-    return True
-
-
-def include_object(
-    item: SchemaItem, name: str | None, type_: str, reflected: bool, compare_to: SchemaItem | None
-) -> bool:
-    schema = getattr(item, 'schema', None)
-    return type_ != 'table' or schema in MIGRATED_SCHEMAS
+target_metadata: MetaData = metadata
 
 
 def run_migrations(connection: Connection) -> None:

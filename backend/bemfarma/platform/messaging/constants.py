@@ -1,8 +1,7 @@
 """Constants of the messaging platform (outbox, relay, inbox)."""
 
 import re
-
-from django.db import models
+from enum import StrEnum
 
 SCHEMA = 'messaging'
 
@@ -28,13 +27,13 @@ DEFAULT_RETRY_BACKOFF_SECONDS = 0.5
 DEFAULT_CONSUMER_POLL_SECONDS = 1.0
 
 
-class OutboxStatus(models.TextChoices):
-    PENDING = 'pending', 'Pending'
-    PUBLISHED = 'published', 'Published'
-    DEAD = 'dead', 'Dead (publish attempts exhausted)'
+class OutboxStatus(StrEnum):
+    PENDING = 'pending'
+    PUBLISHED = 'published'
+    DEAD = 'dead'  # publish attempts exhausted
 
 
-class ConsumeOutcome(models.TextChoices):
-    PROCESSED = 'processed', 'Processed'
-    DUPLICATE = 'duplicate', 'Duplicate (already in the inbox)'
-    DEAD_LETTERED = 'dead_lettered', 'Sent to the dead-letter topic'
+class ConsumeOutcome(StrEnum):
+    PROCESSED = 'processed'
+    DUPLICATE = 'duplicate'  # already in the inbox
+    DEAD_LETTERED = 'dead_lettered'  # sent to the dead-letter topic

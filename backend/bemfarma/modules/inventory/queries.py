@@ -3,18 +3,22 @@
 import uuid
 from datetime import date
 
-from django.db.models import F, Sum
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from bemfarma.modules.inventory.models import StockItem
+from bemfarma.platform.database import atomic
 
 
-def get_available_quantity(*, sku_id: uuid.UUID, minimum_expiry_date: date) -> int:
+def get_available_quantity(session: Session, *, sku_id: uuid.UUID, minimum_expiry_date: date) -> int:
     """Return on-hand minus reserved units over batches expiring after `minimum_expiry_date`.
 
     Informational only: checkout must reserve through `reserve`, which re-checks under locks.
     """
-    result = StockItem.objects.filter(sku_id=sku_id, expires_at__gt=minimum_expiry_date).aggregate(
-        available=Sum(F('quantity_on_hand') - F('quantity_reserved'))
-    )
-    available = result['available']
+    with atomic(session):
+        available = session.execute(
+            select(func.sum(StockItem.quantity_on_hand - StockItem.quantity_reserved)).where(
+                StockItem.sku_id == sku_id, StockItem.expires_at > minimum_expiry_date
+            )
+        ).scalar_one_or_none()
     return int(available) if available is not None else 0

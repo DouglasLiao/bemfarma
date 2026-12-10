@@ -1,6 +1,7 @@
 """The Alembic baselines must recreate exactly the schema the Django migrations build (ADR 0015).
 
-Removed together with the Django migrations in the cleanup step.
+Compares the contexts that Django still migrates; a ported context was compared before its Django
+migrations were removed. Removed together with the last Django migrations in the cleanup step.
 """
 
 from collections.abc import Iterator
@@ -12,9 +13,10 @@ from django.db import connection as django_connection
 from sqlalchemy import Engine, text
 
 from bemfarma.platform.database import create_database_engine
-from config.constants import MIGRATED_SCHEMAS
+from config.constants import ALEMBIC_OWNED_BRANCHES, MIGRATED_SCHEMAS
 from config.environment import get_settings
-from tests.database.constants import ALEMBIC_CONFIG_PATH, ALEMBIC_DATABASE_SUFFIX, MAINTENANCE_DATABASE
+from tests.constants import MAINTENANCE_DATABASE
+from tests.database.constants import ALEMBIC_CONFIG_PATH, ALEMBIC_DATABASE_SUFFIX
 
 SchemaDescription = dict[str, list[tuple[object, ...]]]
 
@@ -48,8 +50,10 @@ INDEXES_QUERY = text(
 )
 
 
-def describe(engine: Engine) -> SchemaDescription:
-    schemas = sorted(MIGRATED_SCHEMAS)
+DJANGO_SCHEMAS = sorted(MIGRATED_SCHEMAS - set(ALEMBIC_OWNED_BRANCHES))
+
+
+def describe(engine: Engine, schemas: list[str]) -> SchemaDescription:
     with engine.connect() as connection:
         return {
             name: [tuple(row) for row in connection.execute(query, {'schemas': schemas})]
@@ -97,9 +101,9 @@ def test_alembic_baselines_match_the_django_schema(django_database: str, alembic
     django_engine = create_database_engine(get_settings().database_url_for(django_database))
     alembic_engine = create_database_engine(get_settings().database_url_for(alembic_database))
     try:
-        django_schema = describe(django_engine)
+        django_schema = describe(django_engine, DJANGO_SCHEMAS)
         assert django_schema['columns'], 'The Django test database has no context tables to compare.'
-        assert describe(alembic_engine) == django_schema
+        assert describe(alembic_engine, DJANGO_SCHEMAS) == django_schema
     finally:
         django_engine.dispose()
         alembic_engine.dispose()
@@ -112,6 +116,6 @@ def test_alembic_baselines_downgrade_to_an_empty_database(alembic_database: str)
 
     engine = create_database_engine(get_settings().database_url_for(alembic_database))
     try:
-        assert describe(engine) == {'columns': [], 'constraints': [], 'indexes': []}
+        assert describe(engine, sorted(MIGRATED_SCHEMAS)) == {'columns': [], 'constraints': [], 'indexes': []}
     finally:
         engine.dispose()

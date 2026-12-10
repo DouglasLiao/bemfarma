@@ -1,28 +1,13 @@
-"""Persistence building blocks shared by every context's private models.
+"""Persistence building blocks shared by every context's private SQLAlchemy models (ADR 0015).
 
-`TimestampedModel` serves the Django models until each context is ported (ADR 0015). New models
-derive from `Base` and mix in `TimestampedMixin`.
+Models derive from `Base`, set their context's schema, and mix in `TimestampedMixin`. The Django
+models of contexts not yet ported use `bemfarma.platform.django_models.TimestampedModel`.
 """
 
 from datetime import UTC, datetime
 
-from django.db import models
 from sqlalchemy import DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-
-
-class TimestampedModel(models.Model):
-    """Standard audit columns: `created_at` set once on insert, `updated_at` on every save.
-
-    `QuerySet.update()` does not touch `auto_now` fields: guarded updates must set
-    `updated_at` explicitly, as the inventory commands do.
-    """
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        abstract = True
 
 
 def utc_now() -> datetime:

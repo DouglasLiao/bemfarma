@@ -9,7 +9,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from bemfarma.platform.database import create_database_engine, create_session_factory
+from bemfarma.platform.database import (
+    configure_session_factory,
+    create_database_engine,
+    create_session_factory,
+)
 from bemfarma.platform.health.routes import router as health_router
 from bemfarma.platform.http.handlers import register_exception_handlers
 from bemfarma.platform.http.middleware import log_requests
@@ -26,7 +30,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_database_engine(resolved.database_url)
         app.state.settings = resolved
-        app.state.session_factory = create_session_factory(engine)
+        session_factory = create_session_factory(engine)
+        app.state.session_factory = session_factory
+        configure_session_factory(session_factory)
         try:
             yield
         finally:

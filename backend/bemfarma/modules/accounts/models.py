@@ -9,7 +9,7 @@ import uuid
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 
-from bemfarma.platform.persistence import TimestampedModel
+from bemfarma.platform.django_models import TimestampedModel
 from bemfarma.shared.brazil import BrazilianState
 
 

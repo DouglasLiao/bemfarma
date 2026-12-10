@@ -207,4 +207,15 @@ through Django admin; without admin, they use the JWT dependency plus a staff ch
 
 ## Implementation status
 
-Accepted on 2026-12-10. Nothing implemented yet; step 1 starts on the `migration/fastapi` integration branch.
+Accepted on 2026-12-10. Delivered on the `migration/fastapi` integration branch:
+
+- Step 1 (foundations): settings, engine and session factory, Alembic environment with baselines
+  verified against the Django schema, FastAPI application with coded envelopes and request logging.
+- Step 2 (messaging and inventory): both run on SQLAlchemy and are migrated only by Alembic
+  (`ALEMBIC_OWNED_BRANCHES`); their Django migrations were removed and `python -m config.migrate`
+  adopts schemas that Django created by stamping the baselines. Decisions taken while porting:
+  sessions use `autobegin=False` and every unit of work runs in `atomic(session)` (transaction or
+  savepoint), which keeps the outbox guard of ADR 0004 exact; commands take the session as their
+  first argument; Celery tasks and Kafka consumers get sessions from the factory that each process
+  entry point configures; inbox handlers receive the session that holds the inbox row. The
+  `/docs-diagram` generator reads SQLAlchemy models alongside Django ones.

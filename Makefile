@@ -36,8 +36,9 @@ logs: ## Follow logs (optionally: make logs s=backend)
 	$(COMPOSE) logs -f $(s)
 
 .PHONY: migrate
-migrate: ## Apply database migrations
+migrate: ## Apply database migrations (Django for unported contexts, then Alembic; ADR 0015)
 	$(BACKEND_RUN) python manage.py migrate
+	$(BACKEND_RUN) python -m config.migrate
 
 .PHONY: createsuperuser
 createsuperuser: ## Create a local staff superuser interactively (Django admin, /docs-diagram)
@@ -46,6 +47,10 @@ createsuperuser: ## Create a local staff superuser interactively (Django admin, 
 .PHONY: kafka-topics
 kafka-topics: ## Create the Kafka topics of the declared event contracts (idempotent)
 	$(BACKEND_RUN) python manage.py ensure_kafka_topics
+
+.PHONY: revision
+revision: ## Autogenerate an Alembic revision for a ported context: make revision context=inventory m="add x"
+	$(BACKEND_RUN) alembic revision --autogenerate --head=$(context)@head -m "$(m)"
 
 .PHONY: makemigrations
 makemigrations: ## Create migrations (optionally: make makemigrations app=inventory)

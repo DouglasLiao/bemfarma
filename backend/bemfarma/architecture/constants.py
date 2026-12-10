@@ -234,3 +234,6 @@ LIMITATIONS: tuple[str, ...] = (
     'URL schemes, and image names; environment values are never read.',
     'Request and response schemas come from DRF serializer declarations; there is no OpenAPI document.',
 )
+
+MANY_TO_ONE = 'many-to-one'
+DEFAULT_DATABASE_ALIAS = 'default'

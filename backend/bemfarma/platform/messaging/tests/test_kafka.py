@@ -6,7 +6,9 @@ import uuid
 import pytest
 from confluent_kafka import Consumer
 from django.conf import settings
+from sqlalchemy.orm import Session
 
+from bemfarma.platform.database import atomic
 from bemfarma.platform.messaging.constants import DEAD_LETTER_SUFFIX, HEADER_DEAD_LETTER_REASON
 from bemfarma.platform.messaging.contracts import EventEnvelope
 from bemfarma.platform.messaging.kafka import KafkaEventPublisher, ensure_topics
@@ -15,7 +17,7 @@ from bemfarma.platform.messaging.relay import relay_outbox
 from bemfarma.platform.messaging.tests.constants import KAFKA_WAIT_SECONDS, TEST_TOPIC
 from bemfarma.platform.messaging.tests.factories import domain_event
 
-pytestmark = [pytest.mark.kafka, pytest.mark.django_db]
+pytestmark = pytest.mark.kafka
 
 
 @pytest.fixture(autouse=True, scope='module')
@@ -55,12 +57,13 @@ def read_values(topic: str, wanted_key: bytes) -> list[tuple[bytes | None, str |
     return []
 
 
-def test_relay_publishes_outbox_events_to_kafka() -> None:
+def test_relay_publishes_outbox_events_to_kafka(session: Session) -> None:
     aggregate_id = uuid.uuid4()
-    event_id = record_event(domain_event(aggregate_id))
+    with atomic(session):
+        event_id = record_event(session, domain_event(aggregate_id))
     publisher = KafkaEventPublisher(bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS)
 
-    assert relay_outbox(publisher).published == 1
+    assert relay_outbox(session, publisher).published == 1
 
     [(value, _)] = read_values(TEST_TOPIC, str(aggregate_id).encode())
     assert EventEnvelope.from_json(value).event_id == event_id

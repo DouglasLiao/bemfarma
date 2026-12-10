@@ -17,8 +17,18 @@ ported, Django keeps serving its endpoints and owning the schema; the FastAPI pi
 | Envelopes, exception handlers, request logging, session dependency | `bemfarma/platform/http/` (DRF versions in `http/drf/` until cleanup) |
 | Alembic environment and per-context revisions | `alembic.ini`, `migrations/`, `bemfarma/**/revisions/` |
 
-Alembic revisions live in each context's `revisions/` directory as an independent branch; apply them
-with `alembic upgrade heads`. File names end with the UTC creation timestamp
+Alembic revisions live in each context's `revisions/` directory as an independent branch. Ported
+contexts (`ALEMBIC_OWNED_BRANCHES` in `config/constants.py`: messaging and inventory) are migrated
+only by Alembic: `make migrate` runs Django's migrations for the others, then `python -m
+config.migrate`, which adopts a schema Django created earlier by stamping its verified baseline. New
+revisions: `make revision context=inventory m="describe the change"`.
+
+Ported code receives a `Session` explicitly and wraps every read and write in
+`bemfarma.platform.database.atomic(session)` (a transaction, or a savepoint inside the caller's).
+Sessions never begin implicitly, which is what lets `record_event` refuse to run outside a
+transaction. Tests of ported code use the `session` fixture (rolled back after each test) or
+`committed_sessions` for concurrency tests, both on a separate database built by `config.migrate`
+(`tests/sqlalchemy_fixtures.py`). File names end with the UTC creation timestamp
 (`<revision>_<slug>_<YYYYMMDDHHMMSS>.py`). The baselines reproduce the Django schema exactly, which
 `tests/database/test_alembic_baseline.py` verifies on every run.
 

@@ -9,7 +9,7 @@ import uuid
 from django.db import models
 
 from bemfarma.modules.catalog.constants import LabelClassification, ProductType
-from bemfarma.platform.persistence import TimestampedModel
+from bemfarma.platform.django_models import TimestampedModel
 from bemfarma.shared.brazil import BrazilianState
 
 
