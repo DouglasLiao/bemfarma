@@ -10,7 +10,7 @@
 
 ## Lint and type-check integration
 
-The [template](templates/eslint.config.mjs) uses flat config and `@stylistic/eslint-plugin` style rules, avoiding new dependencies on deprecated core formatting rules. It is not an active repository configuration yet. No frontend workspace currently exists, so the requirement becomes active when the frontend scaffold is created.
+The [template](templates/eslint.config.mjs) uses flat config and `@stylistic/eslint-plugin` style rules, avoiding new dependencies on deprecated core formatting rules. The active configuration is `frontend/eslint.config.mjs`, adapted from this template, and runs through `make frontend-lint`.
 
 When creating the frontend:
 
@@ -29,7 +29,7 @@ The dot in `eslint .` names the CLI directory; it does not add punctuation to co
 - Make targets should call the relevant Docker workflow, use explicit dependencies, and avoid hidden state or destructive defaults. Document environment variables, ports, and data effects.
 - Run the same documented Make targets locally and in CI. Direct commands may be used inside container definitions or for repository metadata checks, but are not supported application workflows.
 
-The repository currently has no Docker development configuration or Makefile. These are required parts of the application scaffold, not claims about existing tooling.
+The development environment is defined in `compose.yaml` and the root `Makefile`; `make help` lists the available targets.
 
 ## Expected checks by area
 

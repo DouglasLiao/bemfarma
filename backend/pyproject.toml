@@ -1,0 +1,105 @@
+[project]
+name = "bemfarma-backend"
+version = "0.1.0"
+description = "BemFarma modular monolith backend (study project)."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "djangorestframework>=3.18,<3.19",
+    "psycopg[binary]>=3.3,<3.4",
+    "celery[redis]>=5.7,<5.8",
+    "redis>=8.2,<9",
+    "confluent-kafka>=2.16,<3",
+    "pandas>=3.1,<3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-django>=4.14,<5",
+    "ruff>=0.17,<0.18",
+    "mypy>=2.4,<2.5",
+    "django-stubs[compatible-mypy]>=6.1,<6.2",
+    "djangorestframework-stubs>=3.18,<3.19",
+    "pandas-stubs>=3.1,<3.2",
+    "import-linter>=2.17,<3",
+    "celery-types>=0.26,<0.27",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ANN", "PLC0415", "DJ", "S", "T20"]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = false
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+disallow_any_explicit = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests", "bemfarma"]
+markers = [
+    "concurrency: tests that exercise competing operations against PostgreSQL with independent connections",
+]
+
+[tool.importlinter]
+root_packages = ["bemfarma", "config"]
+
+[[tool.importlinter.contracts]]
+name = "Bounded contexts talk to each other only through their public services"
+type = "independence"
+modules = [
+    "bemfarma.modules.accounts",
+    "bemfarma.modules.catalog",
+    "bemfarma.modules.inventory",
+    "bemfarma.modules.pricing",
+    "bemfarma.modules.ordering",
+    "bemfarma.modules.prescriptions",
+    "bemfarma.modules.payments",
+    "bemfarma.modules.fulfillment",
+    "bemfarma.modules.compliance",
+    "bemfarma.modules.notifications",
+]
+ignore_imports = [
+    "bemfarma.modules.** -> bemfarma.modules.*.services",
+]
+unmatched_ignore_imports_alerting = "warn"
+
+[[tool.importlinter.contracts]]
+name = "Shared kernel and platform do not depend on contexts, imports, or configuration"
+type = "forbidden"
+source_modules = ["bemfarma.shared", "bemfarma.platform"]
+forbidden_modules = ["bemfarma.modules", "bemfarma.data_imports", "config"]
+
+[[tool.importlinter.contracts]]
+name = "CSV imports use only the contexts' public services"
+type = "forbidden"
+source_modules = ["bemfarma.data_imports"]
+forbidden_modules = [
+    "bemfarma.modules.*.models",
+    "bemfarma.modules.*.commands",
+    "bemfarma.modules.*.queries",
+    "bemfarma.modules.*.api",
+    "bemfarma.modules.*.adapters",
+]

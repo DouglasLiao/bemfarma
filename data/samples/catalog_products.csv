@@ -1,0 +1,4 @@
+sku,name,active_ingredient,concentration,presentation,manufacturer,anvisa_registration,ean,label_classification,product_type,continuous_use,pmc_state,pmc_cents
+SYN-0001,Analgesix,synthetic-ingredient-a,500 mg,20 tablets,Synthetic Labs,SYN-REG-0001,0000000000017,OTC,generic,false,SP,1890
+SYN-0002,Pressorin,synthetic-ingredient-b,50 mg,30 tablets,Synthetic Labs,SYN-REG-0002,0000000000024,red,reference,true,SP,4590
+SYN-0003,Calmazen,synthetic-ingredient-c,2 mg,30 tablets,Fictional Pharma,SYN-REG-0003,0000000000031,black,similar,true,SP,3275

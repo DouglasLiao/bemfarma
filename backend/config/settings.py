@@ -1,0 +1,135 @@
+"""Django settings. Every value comes from the environment and is validated at startup."""
+
+import os
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+from bemfarma.shared.feature_flags import (
+    TransitionsBackend,
+    UnsupportedTransitionsBackendError,
+    parse_transitions_backend,
+)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def require_env(name: str) -> str:
+    value = os.environ.get(name, '').strip()
+    if not value:
+        raise ImproperlyConfigured(f'Environment variable {name} is required. See .env.example.')
+    return value
+
+
+def env_flag(name: str, default: bool) -> bool:
+    raw_value = os.environ.get(name)
+    if raw_value is None:
+        return default
+    normalized = raw_value.strip().lower()
+    if normalized in {'1', 'true', 'yes'}:
+        return True
+    if normalized in {'0', 'false', 'no'}:
+        return False
+    raise ImproperlyConfigured(f'Environment variable {name} must be a boolean, got {raw_value!r}.')
+
+
+def env_list(name: str) -> list[str]:
+    return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
+
+
+SECRET_KEY = require_env('DJANGO_SECRET_KEY')
+DEBUG = env_flag('DJANGO_DEBUG', default=False)
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
+
+try:
+    TRANSITIONS_BACKEND: TransitionsBackend = parse_transitions_backend(
+        os.environ.get('TRANSITIONS_BACKEND', TransitionsBackend.PYTHON.value)
+    )
+except UnsupportedTransitionsBackendError as error:
+    raise ImproperlyConfigured(str(error)) from error
+
+BEMFARMA_CONTEXTS = [
+    'bemfarma.modules.accounts',
+    'bemfarma.modules.catalog',
+    'bemfarma.modules.inventory',
+    'bemfarma.modules.pricing',
+    'bemfarma.modules.ordering',
+    'bemfarma.modules.prescriptions',
+    'bemfarma.modules.payments',
+    'bemfarma.modules.fulfillment',
+    'bemfarma.modules.compliance',
+    'bemfarma.modules.notifications',
+]
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'rest_framework',
+    *BEMFARMA_CONTEXTS,
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+ROOT_URLCONF = 'config.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'config.wsgi.application'
+ASGI_APPLICATION = 'config.asgi.application'
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'HOST': require_env('POSTGRES_HOST'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        'NAME': require_env('POSTGRES_DB'),
+        'USER': require_env('POSTGRES_USER'),
+        'PASSWORD': require_env('POSTGRES_PASSWORD'),
+        'ATOMIC_REQUESTS': False,
+    },
+}
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LANGUAGE_CODE = 'en-us'
+TIME_ZONE = 'America/Sao_Paulo'
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = 'static/'
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+}
+
+REDIS_URL = require_env('REDIS_URL')
+CELERY_BROKER_URL = REDIS_URL
+CELERY_TASK_ALWAYS_EAGER = False
+CELERY_TIMEZONE = TIME_ZONE
+
+KAFKA_BOOTSTRAP_SERVERS = require_env('KAFKA_BOOTSTRAP_SERVERS')

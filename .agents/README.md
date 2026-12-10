@@ -11,6 +11,6 @@ The entry point is [AGENTS.md](../AGENTS.md). This directory contains BemFarma-s
 | [tooling.md](tooling.md) | JS/TS style, ESLint, Docker/Makefile workflows, and checks |
 | [templates/eslint.config.mjs](templates/eslint.config.mjs) | Flat config template for the future scaffold |
 
-These are development guidelines. The application backend and frontend, Docker development environment, root Makefile, and CI are not implemented. ESLint is required when the frontend scaffold is added; its template remains inactive until integrated into a Node project with compatible dependencies.
+These are development guidelines. The backend and frontend scaffold, Docker development environment, and root Makefile exist; remote CI is not configured. ESLint is active in `frontend/eslint.config.mjs`, adapted from the template.
 
 Keep source code, identifiers, comments, docstrings, technical documents, and commit messages in English. Put user-facing text in localization resources. Retain official acronyms such as CPF, PMC, ANVISA, and SNGPC.

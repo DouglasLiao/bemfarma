@@ -22,4 +22,4 @@ Kustomize provides configuration; the application interprets the flag. Reference
 
 ## Implementation status
 
-The base and study overlay exist in deploy/kustomize and generate a ConfigMap with `TRANSITIONS_BACKEND=python`. Rendering was validated using `kubectl kustomize deploy/kustomize/overlays/study`. No Deployment, flag consumer, or Go implementation exists; nothing was applied to a cluster.
+The base and study overlay exist in deploy/kustomize and generate a ConfigMap with `TRANSITIONS_BACKEND=python`. Rendering was validated using `kubectl kustomize deploy/kustomize/overlays/study`. The Django settings validate `TRANSITIONS_BACKEND` at startup and reject values other than `python`. No Deployment, adapter resolution, or Go implementation exists; nothing was applied to a cluster.

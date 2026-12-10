@@ -1,0 +1,10 @@
+{
+  "app": {
+    "name": "BemFarma",
+    "description": "Farmácia online de estudo"
+  },
+  "home": {
+    "title": "BemFarma",
+    "subtitle": "Projeto educacional em construção."
+  }
+}

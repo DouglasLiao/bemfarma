@@ -47,8 +47,8 @@ export const surface = {
 } as const
 
 export const font = {
-  display: `"Plus Jakarta Sans", system-ui, sans-serif`,
-  body: `"Mulish", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`,
+  display: '"Plus Jakarta Sans", system-ui, sans-serif',
+  body: '"Mulish", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   size: { display: '2.5rem', h1: '1.875rem', h2: '1.5rem', h3: '1.188rem', body: '1rem', sm: '0.875rem', xs: '0.75rem' }
 } as const
 
