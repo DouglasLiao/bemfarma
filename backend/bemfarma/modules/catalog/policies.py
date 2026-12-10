@@ -9,7 +9,7 @@ from bemfarma.modules.catalog.constants import (
     ProductType,
 )
 from bemfarma.modules.catalog.dtos import ProductInput
-from bemfarma.modules.catalog.errors import InvalidPmcError, InvalidProductError
+from bemfarma.modules.catalog.exceptions import InvalidPmcError, InvalidProductError
 from bemfarma.shared.brazil import BrazilianState, is_valid_ean13
 
 

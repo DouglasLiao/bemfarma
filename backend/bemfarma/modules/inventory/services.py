@@ -11,7 +11,7 @@ from bemfarma.modules.inventory.commands import (
     reserve,
 )
 from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
-from bemfarma.modules.inventory.errors import (
+from bemfarma.modules.inventory.exceptions import (
     ConcurrentStockChangeError,
     InsufficientStockError,
     InvalidReservationRequestError,

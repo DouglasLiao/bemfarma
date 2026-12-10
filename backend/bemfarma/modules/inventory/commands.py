@@ -21,7 +21,7 @@ from django.utils import timezone
 
 from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE
 from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
-from bemfarma.modules.inventory.errors import (
+from bemfarma.modules.inventory.exceptions import (
     ConcurrentStockChangeError,
     InsufficientStockError,
     ReservationExpiredError,

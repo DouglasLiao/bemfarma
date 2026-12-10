@@ -7,7 +7,7 @@ from django.db.models import Q
 
 from bemfarma.modules.catalog.constants import MAX_PAGE_SIZE
 from bemfarma.modules.catalog.dtos import PmcDTO, ProductDTO, ProductPage
-from bemfarma.modules.catalog.errors import ProductNotFoundError
+from bemfarma.modules.catalog.exceptions import ProductNotFoundError
 from bemfarma.modules.catalog.mappers import to_pmc_dto, to_product_dto
 from bemfarma.modules.catalog.models import PmcEntry, Product
 

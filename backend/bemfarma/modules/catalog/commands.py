@@ -8,7 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q, QuerySet
 
 from bemfarma.modules.catalog.dtos import PmcDTO, ProductDTO, ProductInput
-from bemfarma.modules.catalog.errors import (
+from bemfarma.modules.catalog.exceptions import (
     DuplicateProductError,
     OverlappingPmcPeriodError,
     ProductNotFoundError,

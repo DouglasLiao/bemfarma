@@ -1,5 +1,6 @@
-"""DRF views that translate HTTP into commands and queries."""
+"""DRF views: validate input, call the injected service, translate domain exceptions to HTTP."""
 
+import logging
 import uuid
 from dataclasses import asdict
 
@@ -11,9 +12,12 @@ from rest_framework.views import APIView
 
 from bemfarma.modules.catalog.api import codes
 from bemfarma.modules.catalog.api.serializers import ProductListQuerySerializer, ProductSerializer
-from bemfarma.modules.catalog.errors import ProductNotFoundError
-from bemfarma.modules.catalog.queries import get_product, list_active_products
-from bemfarma.platform.http.responses import error_response, success_response
+from bemfarma.modules.catalog.dependencies import get_catalog_query_service
+from bemfarma.modules.catalog.exceptions import ProductNotFoundError
+from bemfarma.platform.http.exceptions import HttpError
+from bemfarma.platform.http.responses import success_response
+
+logger = logging.getLogger(__name__)
 
 
 class ProductListView(APIView):
@@ -24,8 +28,13 @@ class ProductListView(APIView):
     def get(self, request: Request) -> Response:
         query = ProductListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        page = list_active_products(
+        service = get_catalog_query_service()
+        page = service.list_active_products(
             limit=query.validated_data['limit'], offset=query.validated_data['offset']
+        )
+        logger.info(
+            'catalog.products_listed',
+            extra={'count': len(page.items), 'limit': page.limit, 'offset': page.offset},
         )
         return success_response(
             codes.PRODUCTS_LISTED,
@@ -35,15 +44,23 @@ class ProductListView(APIView):
                 'offset': page.offset,
                 'results': [ProductSerializer(asdict(item)).data for item in page.items],
             },
+            http_status=status.HTTP_200_OK,
         )
 
 
 class ProductDetailView(APIView):
+    """Public detail of one active product."""
+
     permission_classes = [AllowAny]
 
     def get(self, request: Request, product_id: uuid.UUID) -> Response:
+        service = get_catalog_query_service()
         try:
-            product = get_product(product_id=product_id)
+            product = service.get_product(product_id=product_id)
         except ProductNotFoundError as error:
-            return error_response(error.code, status.HTTP_404_NOT_FOUND)
-        return success_response(codes.PRODUCT_RETRIEVED, ProductSerializer(asdict(product)).data)
+            logger.warning('catalog.product_retrieval_failed', extra={'product_id': str(product_id)})
+            raise HttpError(status.HTTP_404_NOT_FOUND, error.code) from error
+        logger.info('catalog.product_retrieved', extra={'product_id': str(product_id)})
+        return success_response(
+            codes.PRODUCT_RETRIEVED, ProductSerializer(asdict(product)).data, http_status=status.HTTP_200_OK
+        )
