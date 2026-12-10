@@ -2,10 +2,9 @@ import json
 from pathlib import Path
 
 import pytest
-from django.contrib.auth import get_user_model
-from django.test import Client
-from pytest_django.fixtures import Settings
-from rest_framework import status
+from fastapi import status
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from bemfarma.architecture.access_modes import (
     DocsDiagramAccess,
@@ -17,88 +16,92 @@ from bemfarma.architecture.tests.constants import (
     DATA_URL,
     METADATA_URL,
     STAFF_EMAIL,
+    STAFF_NAME,
     TEST_PASSWORD,
 )
+from bemfarma.modules.accounts.services import create_staff_user, register_customer
+from config.constants import API_PREFIX
+from tests.sqlalchemy_fixtures import ClientFactory
 
 GRAPH = {'schemaVersion': '1.0', 'project': {'name': 'BemFarma'}, 'nodes': [{'id': 'a'}], 'edges': []}
+LOGIN_URL = f'{API_PREFIX}/accounts/auth/login/'
+CUSTOMER_CPF = '529.982.247-25'
 
 
 @pytest.fixture
-def graph_file(tmp_path: Path, settings: Settings) -> Path:
+def graph_file(tmp_path: Path) -> Path:
     path = tmp_path / 'architecture.json'
     path.write_text(json.dumps(GRAPH), encoding='utf-8')
-    settings.DOCS_DIAGRAM_DATA_PATH = path
-    settings.DOCS_DIAGRAM_ACCESS = DocsDiagramAccess.STAFF
     return path
 
 
-def _login(client: Client, *, staff: bool) -> None:
-    user_model = get_user_model()
+@pytest.fixture
+def client(api_client_factory: ClientFactory, graph_file: Path) -> TestClient:
+    return api_client_factory(
+        docs_diagram_access_mode=DocsDiagramAccess.STAFF.value, docs_diagram_data_path=graph_file
+    )
+
+
+def bearer_for(client: TestClient, session: Session, *, staff: bool) -> dict[str, str]:
     email = STAFF_EMAIL if staff else CUSTOMER_EMAIL
     if staff:
-        user_model.objects.create_superuser(email, TEST_PASSWORD)
+        create_staff_user(session, email=email, password=TEST_PASSWORD, full_name=STAFF_NAME)
     else:
-        user_model.objects.create_user(email, TEST_PASSWORD)
-    assert client.login(email=email, password=TEST_PASSWORD)
+        register_customer(
+            session, email=email, password=TEST_PASSWORD, full_name=STAFF_NAME, cpf=CUSTOMER_CPF
+        )
+    response = client.post(LOGIN_URL, json={'email': email, 'password': TEST_PASSWORD})
+    assert response.status_code == status.HTTP_200_OK, response.json()
+    return {'Authorization': f'Bearer {response.json()["data"]["access_token"]}'}
 
 
-@pytest.mark.django_db
-def test_staff_receives_the_graph_in_a_coded_envelope(client: Client, graph_file: Path) -> None:
-    _login(client, staff=True)
-
-    response = client.get(DATA_URL)
+def test_staff_receives_the_graph_in_a_coded_envelope(client: TestClient, session: Session) -> None:
+    response = client.get(DATA_URL, headers=bearer_for(client, session, staff=True))
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {'detail': 'success.docs_diagram_retrieved', 'data': GRAPH}
 
 
-@pytest.mark.django_db
-def test_metadata_omits_nodes_and_edges(client: Client, graph_file: Path) -> None:
-    _login(client, staff=True)
-
-    body = client.get(METADATA_URL).json()
+def test_metadata_omits_nodes_and_edges(client: TestClient, session: Session) -> None:
+    body = client.get(METADATA_URL, headers=bearer_for(client, session, staff=True)).json()
 
     assert body['detail'] == 'success.docs_diagram_metadata_retrieved'
     assert body['data'] == {'schemaVersion': '1.0', 'project': {'name': 'BemFarma'}}
 
 
-@pytest.mark.django_db
-def test_anonymous_and_non_staff_users_are_refused(client: Client, graph_file: Path) -> None:
+def test_anonymous_and_non_staff_users_are_refused(client: TestClient, session: Session) -> None:
     anonymous = client.get(DATA_URL)
-    _login(client, staff=False)
-    customer = client.get(DATA_URL)
+    customer = client.get(DATA_URL, headers=bearer_for(client, session, staff=False))
 
-    assert anonymous.status_code == status.HTTP_403_FORBIDDEN
+    assert anonymous.status_code == status.HTTP_401_UNAUTHORIZED
     assert anonymous.json() == {'detail': 'error.not_authenticated'}
     assert customer.status_code == status.HTTP_403_FORBIDDEN
     assert customer.json() == {'detail': 'error.forbidden'}
 
 
-@pytest.mark.django_db
 def test_disabled_explorer_answers_not_found_even_for_staff(
-    client: Client, graph_file: Path, settings: Settings
+    api_client_factory: ClientFactory, graph_file: Path, session: Session
 ) -> None:
-    settings.DOCS_DIAGRAM_ACCESS = DocsDiagramAccess.DISABLED
-    _login(client, staff=True)
+    client = api_client_factory(
+        docs_diagram_access_mode=DocsDiagramAccess.DISABLED.value, docs_diagram_data_path=graph_file
+    )
 
-    response = client.get(DATA_URL)
+    response = client.get(DATA_URL, headers=bearer_for(client, session, staff=True))
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert response.json() == {'detail': 'error.not_found'}
 
 
-@pytest.mark.django_db
 @pytest.mark.parametrize('content', [None, 'not json', '[]'])
 def test_missing_or_unreadable_graph_is_unavailable(
-    client: Client, graph_file: Path, content: str | None
+    client: TestClient, session: Session, graph_file: Path, content: str | None
 ) -> None:
     if content is None:
         graph_file.unlink()
     else:
         graph_file.write_text(content, encoding='utf-8')
-    _login(client, staff=True)
 
-    response = client.get(DATA_URL)
+    response = client.get(DATA_URL, headers=bearer_for(client, session, staff=True))
 
     assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
     assert response.json() == {'detail': 'error.docs_diagram_unavailable'}

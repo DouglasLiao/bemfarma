@@ -33,6 +33,11 @@ def _route_for(page: Path, app_dir: Path) -> str:
     return '/' + '/'.join(segments)
 
 
+def _route_key(path: str) -> str:
+    """Match frontend paths with or without the trailing slash that Next.js removes."""
+    return path.rstrip('/') or '/'
+
+
 def _source_files(directory: Path) -> list[Path]:
     return sorted(
         path for path in directory.rglob('*') if path.is_file() and path.suffix in FRONTEND_SOURCE_SUFFIXES
@@ -97,11 +102,11 @@ class FrontendCollector:
         endpoints_by_path: dict[str, list[str]] = {}
         for node in self.discovery.builder.nodes():
             if node.type == NodeType.ENDPOINT and node.path:
-                endpoints_by_path.setdefault(node.path, []).append(node.id)
+                endpoints_by_path.setdefault(_route_key(node.path), []).append(node.id)
         for path in _source_files(api_dir):
             text = path.read_text(encoding='utf-8')
             for match in FRONTEND_PATH_LITERAL_PATTERN.finditer(text):
-                for endpoint in sorted(endpoints_by_path.get(match.group(1), [])):
+                for endpoint in sorted(endpoints_by_path.get(_route_key(match.group(1)), [])):
                     line = text.count('\n', 0, match.start()) + 1
                     self.discovery.builder.add_edge(
                         Edge(

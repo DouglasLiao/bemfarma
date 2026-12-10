@@ -1,8 +1,8 @@
-"""Apply the Alembic revisions of every context that Alembic owns (ADR 0015).
+"""Apply the Alembic revisions of every context (ADR 0015): `python -m config.migrate`.
 
-`python -m config.migrate` runs after `manage.py migrate` during the migration to FastAPI.
-A database whose schema Django created before a context was ported is adopted once: the context's
-baseline revision, verified identical to the Django schema, is stamped instead of applied.
+Each context is an independent branch, upgraded to its head. A database whose schemas Django
+created before the move to FastAPI is adopted once: each context's baseline revision, which
+reproduces the last Django schema, is stamped instead of applied.
 """
 
 import logging
@@ -16,7 +16,7 @@ from sqlalchemy import URL, inspect
 
 from bemfarma.platform.database import create_database_engine
 from bemfarma.platform.logging import configure_logging
-from config.constants import ALEMBIC_CONFIG_FILE, ALEMBIC_OWNED_BRANCHES, FRAMEWORK_LOGGERS
+from config.constants import ALEMBIC_BRANCHES, ALEMBIC_CONFIG_FILE, FRAMEWORK_LOGGERS
 from config.environment import get_settings
 
 logger = logging.getLogger('bemfarma.migrate')
@@ -37,7 +37,7 @@ def baseline_revision(script: ScriptDirectory, branch: str) -> str:
     raise LookupError(f'No baseline revision labelled {branch!r}.')
 
 
-def migrate(database_url: URL, branches: tuple[str, ...] = ALEMBIC_OWNED_BRANCHES) -> None:
+def migrate(database_url: URL, branches: tuple[str, ...] = ALEMBIC_BRANCHES) -> None:
     config = alembic_config(database_url)
     script = ScriptDirectory.from_config(config)
     engine = create_database_engine(database_url)

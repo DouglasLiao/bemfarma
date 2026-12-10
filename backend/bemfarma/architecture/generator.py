@@ -5,8 +5,6 @@ import logging
 import tomllib
 from pathlib import Path
 
-from django.conf import settings
-
 from bemfarma.architecture.collectors.contexts import ContextCollector
 from bemfarma.architecture.collectors.frontend import FrontendCollector
 from bemfarma.architecture.collectors.infrastructure import InfrastructureCollector
@@ -17,11 +15,8 @@ from bemfarma.architecture.constants import (
     DEPENDENCY_NAME_PATTERN,
     FRONTEND_PACKAGE_JSON,
     JAVASCRIPT_FRAMEWORKS,
-    PLATFORM_APPS_PREFIX,
     PLATFORM_GROUP,
     PYTHON_FRAMEWORKS,
-    SECRET_CACHE_KEYS,
-    SECRET_DATABASE_KEYS,
     SECRET_SETTING_NAMES,
 )
 from bemfarma.architecture.discovery import Discovery
@@ -29,17 +24,17 @@ from bemfarma.architecture.python_ast import CodeIndex
 from bemfarma.architecture.schema import JsonObject
 from bemfarma.architecture.sources import SourceLocator
 from bemfarma.architecture.validation import GraphValidationError, validate_graph
+from config.app import create_app
+from config.constants import CONTEXT_PACKAGES, PLATFORM_PACKAGES
+from config.environment import get_settings
 
 logger = logging.getLogger(__name__)
 
 
 def configured_secret_values() -> list[str]:
     """Setting values that must never be published, used only to check the output."""
-    values = [str(getattr(settings, name, '') or '') for name in SECRET_SETTING_NAMES]
-    for database in settings.DATABASES.values():
-        values.extend(str(database.get(key, '') or '') for key in SECRET_DATABASE_KEYS)
-    for cache in settings.CACHES.values():
-        values.extend(str(cache.get(key, '') or '') for key in SECRET_CACHE_KEYS)
+    settings = get_settings().model_dump()
+    values = [str(settings.get(name) or '') for name in SECRET_SETTING_NAMES]
     return [value for value in values if value]
 
 
@@ -68,8 +63,8 @@ def generate_graph(*, repo_root: Path, backend_dir: Path) -> JsonObject:
     locator = SourceLocator(repo_root=repo_root, backend_dir=backend_dir)
     locator.require_layout()
     discovery = Discovery(locator=locator, index=CodeIndex(locator))
-    contexts = list(settings.BEMFARMA_CONTEXTS)
-    platform_apps = sorted(app for app in settings.INSTALLED_APPS if app.startswith(PLATFORM_APPS_PREFIX))
+    contexts = list(CONTEXT_PACKAGES)
+    platform_apps = sorted(PLATFORM_PACKAGES)
     _detect_stack(discovery)
 
     context_collector = ContextCollector(discovery, contexts, platform_apps)
@@ -82,7 +77,7 @@ def generate_graph(*, repo_root: Path, backend_dir: Path) -> JsonObject:
         ],
     )
     task_collector.collect()
-    RouteCollector(discovery).collect()
+    RouteCollector(discovery, create_app(get_settings())).collect()
     InfrastructureCollector(discovery).collect()
     FrontendCollector(discovery).collect()
     context_collector.link()

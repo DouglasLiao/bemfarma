@@ -1,5 +1,1 @@
-"""Django project configuration and composition root."""
-
-from config.celery import app as celery_app
-
-__all__ = ['celery_app']
+"""Composition root: settings, the FastAPI application, Celery, Alembic, and CLI commands."""

@@ -18,8 +18,8 @@ Immediately extracting transitions adds transactional boundaries. Per-request dy
 
 ## Consequences
 
-Kustomize provides configuration; the application interprets the flag. Reference the hashed ConfigMap in the future Deployment to trigger rollouts. RPC does not share Django transactions. Start with pure calculations/queries; moving commands requires defining the complete transaction unit and its sole owner. Do not duplicate shadow mutations or blindly fall back after timeouts with possible commits. Activation requires measurements and contract/concurrency tests; switching commands must handle in-flight operations.
+Kustomize provides configuration; the application interprets the flag. Reference the hashed ConfigMap in the future Deployment to trigger rollouts. RPC does not share database transactions. Start with pure calculations/queries; moving commands requires defining the complete transaction unit and its sole owner. Do not duplicate shadow mutations or blindly fall back after timeouts with possible commits. Activation requires measurements and contract/concurrency tests; switching commands must handle in-flight operations.
 
 ## Implementation status
 
-The base and study overlay exist in deploy/kustomize and generate a ConfigMap with `TRANSITIONS_BACKEND=python`. Rendering was validated using `kubectl kustomize deploy/kustomize/overlays/study`. The Django settings validate `TRANSITIONS_BACKEND` at startup and reject values other than `python`. No Deployment, adapter resolution, or Go implementation exists; nothing was applied to a cluster.
+The base and study overlay exist in deploy/kustomize and generate a ConfigMap with `TRANSITIONS_BACKEND=python`. Rendering was validated using `kubectl kustomize deploy/kustomize/overlays/study`. The backend settings (`config/environment.py`) validate `TRANSITIONS_BACKEND` at startup and reject values other than `python`. No Deployment, adapter resolution, or Go implementation exists; nothing was applied to a cluster.

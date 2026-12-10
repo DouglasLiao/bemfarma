@@ -6,7 +6,7 @@ INVALID_CPF = '529.982.247-24'
 STRONG_PASSWORD = 'synthetic-Passw0rd-2027'
 WEAK_PASSWORD = '12345678'
 
-CUSTOMER_EMAIL = 'customer@example.test'
+CUSTOMER_EMAIL = 'customer@example.com'
 CUSTOMER_NAME = 'Synthetic Customer'
 WRONG_PASSWORD = 'synthetic-Wr0ng-password'
 REGISTER_URL = '/api/v1/accounts/register/'
@@ -15,3 +15,10 @@ REFRESH_URL = '/api/v1/accounts/auth/refresh/'
 LOGOUT_URL = '/api/v1/accounts/auth/logout/'
 PROFILE_URL = '/api/v1/accounts/me/'
 ADDRESSES_URL = '/api/v1/accounts/me/addresses/'
+
+# Django's PBKDF2 format (`pbkdf2_sha256$<iterations>$<salt>$<hash>`) of STRONG_PASSWORD, with a
+# synthetic salt and few iterations, as accounts created before ADR 0015 store it.
+LEGACY_SALT = 'syntheticsalt'
+LEGACY_ITERATIONS = 1000
+STAFF_EMAIL = 'staff@example.com'
+STAFF_NAME = 'Synthetic Staff'

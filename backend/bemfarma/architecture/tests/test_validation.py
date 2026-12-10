@@ -1,15 +1,14 @@
 from pathlib import Path
 
-from django.conf import settings
-
 from bemfarma.architecture.schema import JsonObject
 from bemfarma.architecture.sources import SourceLocator
 from bemfarma.architecture.tests.constants import FAKE_SECRET
 from bemfarma.architecture.validation import validate_graph
+from config.environment import BACKEND_DIR
 
 
 def _locator(repo_root: Path) -> SourceLocator:
-    return SourceLocator(repo_root=repo_root, backend_dir=Path(settings.BASE_DIR))
+    return SourceLocator(repo_root=repo_root, backend_dir=BACKEND_DIR)
 
 
 def _node(node_id: str, source: str | None = None) -> JsonObject:
@@ -23,7 +22,7 @@ def _codes(graph: JsonObject, repo_root: Path, forbidden: tuple[str, ...] = ()) 
 def test_a_consistent_graph_has_no_issues(repo_root: Path) -> None:
     graph: JsonObject = {
         'groups': [],
-        'nodes': [_node('a', 'backend/manage.py'), _node('b', 'compose.yaml')],
+        'nodes': [_node('a', 'backend/pyproject.toml'), _node('b', 'compose.yaml')],
         'edges': [{'id': 'calls:a->b', 'source': 'a', 'target': 'b', 'evidence': None}],
     }
 

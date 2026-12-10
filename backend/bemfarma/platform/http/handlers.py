@@ -53,7 +53,7 @@ def validation_field_codes(errors: Sequence[object]) -> dict[str, list[str]]:
 def handle_http_error(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, HttpError):
         return handle_unexpected_error(request, exc)
-    return error_response(exc.detail_code, exc.status_code)
+    return error_response(exc.detail_code, exc.status_code, headers=exc.headers)
 
 
 def handle_validation_error(request: Request, exc: Exception) -> JSONResponse:

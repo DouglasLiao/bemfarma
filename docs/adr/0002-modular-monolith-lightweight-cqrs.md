@@ -23,3 +23,5 @@ UI queries may evolve into eventually consistent projections; checkout validates
 ## Implementation status
 
 The scaffold exists: each context is an empty Django app under `backend/bemfarma/modules/` with `services.py`, `commands.py`, `queries.py`, and a thin `api/` package, and import-linter enforces public-service boundaries. Handlers, models, and contracts remain to be implemented.
+
+Amended by [ADR 0015](0015-fastapi-sqlalchemy-migration.md): the backend now uses FastAPI, Pydantic, SQLAlchemy, and Alembic instead of Django/DRF; each context is a package with private SQLAlchemy models, its own Alembic branch, and an `api/` package with `routes.py` and `schemas.py`. The boundaries, CQRS split, and import contracts are unchanged.

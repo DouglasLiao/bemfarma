@@ -1,1 +1,1 @@
-"""HTTP adapter of the inventory context (thin DRF layer)."""
+"""HTTP adapter of the inventory context (thin FastAPI layer)."""

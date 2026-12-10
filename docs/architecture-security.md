@@ -7,19 +7,20 @@ is documentation for developers, not a public page.
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `DOCS_DIAGRAM_ACCESS` | `staff`: active staff users only. `disabled`: the endpoints answer 404. | `staff` when `DJANGO_DEBUG=true`, otherwise `disabled` |
+| `DOCS_DIAGRAM_ACCESS` | `staff`: active staff users only. `disabled`: the endpoints answer 404. | `staff` when `APP_DEBUG=true`, otherwise `disabled` |
 
-- The endpoints accept the Django admin session (how staff sign in for local study) and JWT access
-  tokens; the project default is JWT only. They serve `GET` only, so the session adds no CSRF
-  surface.
-- Authorization is decided only by Django (`bemfarma/architecture/api/permissions.py`). The Next.js
-  page has no access logic of its own; it forwards the request and the session cookie through the
-  same-origin rewrite in `frontend/next.config.ts`, and shows the error code Django returns.
+- The endpoints accept only JWT access tokens (`Authorization: Bearer`) of active staff users. No
+  cookie is involved, so there is no CSRF surface. The explorer page signs staff in with the regular
+  login endpoint (rate limited) and keeps the access token in memory only, never in storage.
+- Authorization is decided only by the backend (`bemfarma/architecture/api/dependencies.py`). The
+  Next.js page has no access logic of its own; it forwards the request and the token through the
+  same-origin rewrites in `frontend/next.config.ts`, and shows the error code the backend returns.
 - Responses use the standard envelope: `success.docs_diagram_retrieved`,
-  `success.docs_diagram_metadata_retrieved`, `error.not_authenticated` (anonymous, 403),
+  `success.docs_diagram_metadata_retrieved`, `error.not_authenticated` (anonymous, 401), `error.auth_token_invalid` and
+  `error.auth_token_expired` (401),
   `error.forbidden` (authenticated but not staff, 403), `error.not_found` (disabled, 404), and
   `error.docs_diagram_unavailable` (the JSON is missing or invalid, 503).
-- An unsupported `DOCS_DIAGRAM_ACCESS` value stops startup with `ImproperlyConfigured`.
+- An unsupported `DOCS_DIAGRAM_ACCESS` value stops startup with a settings validation error.
 - The page sets `robots: noindex`.
 
 ## What the graph never contains
@@ -28,7 +29,7 @@ is documentation for developers, not a public page.
 broken.
 
 - **Secrets and environment values.** The generator reads setting and environment variable *names*
-  only. Values of `SECRET_KEY`, `JWT_SIGNING_KEY`, the database password, cache locations, `CELERY_BROKER_URL`, `REDIS_URL`, and
+  only. Values of `JWT_SIGNING_KEY`, `POSTGRES_PASSWORD`, `REDIS_URL`, `REDIS_CACHE_URL`, and
   `KAFKA_BOOTSTRAP_SERVERS` are loaded in memory solely to assert that none of them appears in the
   output. Compose `environment` and `env_file` entries are ignored. The broker node records only the
   URL scheme.

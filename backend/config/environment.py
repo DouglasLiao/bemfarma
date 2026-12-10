@@ -2,31 +2,37 @@
 
 Every process (API, Celery worker and beat, Alembic, CLI commands) calls `get_settings()`. Missing
 or invalid values fail at startup with the variable's name. Environment variable names match
-`.env.example`; the Django settings module reads the same variables until the cleanup step.
+`.env.example`.
 """
 
 from datetime import timedelta
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import AliasChoices, Field, PositiveInt, StringConstraints, field_validator
+from pydantic import Field, PositiveInt, StringConstraints, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
+from bemfarma.architecture.access_modes import DocsDiagramAccess, parse_docs_diagram_access
 from bemfarma.platform.auth.constants import MIN_SIGNING_KEY_LENGTH
+from bemfarma.platform.auth.tokens import TokenSettings
+from bemfarma.platform.http.rate_limit import Rate, parse_rate
 from bemfarma.shared.feature_flags import TransitionsBackend, parse_transitions_backend
+from config.constants import DOCS_DIAGRAM_DATA_FILE
 
 LogLevel = Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 DATABASE_DRIVER = 'postgresql+psycopg'
+BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(case_sensitive=False, env_ignore_empty=True, frozen=True)
 
     log_level: LogLevel = 'INFO'
-    debug: bool = Field(default=False, validation_alias=AliasChoices('APP_DEBUG', 'DJANGO_DEBUG'))
+    app_debug: bool = False
     transitions_backend: TransitionsBackend = TransitionsBackend.PYTHON
 
     jwt_signing_key: Annotated[
@@ -53,6 +59,10 @@ class Settings(BaseSettings):
     kafka_topic_partitions: PositiveInt = 3
     kafka_replication_factor: PositiveInt = 1
 
+    # Architecture explorer (/docs-diagram, ADR 0014): staff-only in debug, disabled otherwise.
+    docs_diagram_access_mode: str | None = Field(default=None, validation_alias='DOCS_DIAGRAM_ACCESS')
+    docs_diagram_data_path: Path = BACKEND_DIR / DOCS_DIAGRAM_DATA_FILE
+
     @field_validator('log_level', mode='before')
     @classmethod
     def normalize_log_level(cls, value: object) -> object:
@@ -63,6 +73,37 @@ class Settings(BaseSettings):
     def require_implemented_backend(cls, value: object) -> object:
         """ADR 0009: an unimplemented backend prevents startup."""
         return parse_transitions_backend(value) if isinstance(value, str) else value
+
+    @field_validator('accounts_auth_throttle_rate')
+    @classmethod
+    def require_valid_rate(cls, value: str) -> str:
+        parse_rate(value)
+        return value
+
+    @model_validator(mode='after')
+    def require_known_docs_diagram_access(self) -> 'Settings':
+        parse_docs_diagram_access(self.docs_diagram_access_mode, debug=self.app_debug)
+        return self
+
+    @property
+    def debug(self) -> bool:
+        return self.app_debug
+
+    @property
+    def docs_diagram_access(self) -> DocsDiagramAccess:
+        return parse_docs_diagram_access(self.docs_diagram_access_mode, debug=self.app_debug)
+
+    @property
+    def accounts_auth_rate(self) -> Rate:
+        return parse_rate(self.accounts_auth_throttle_rate)
+
+    @property
+    def token_settings(self) -> TokenSettings:
+        return TokenSettings(
+            signing_key=self.jwt_signing_key,
+            access_ttl=self.jwt_access_token_ttl,
+            refresh_ttl=self.jwt_refresh_token_ttl,
+        )
 
     @property
     def database_url(self) -> URL:

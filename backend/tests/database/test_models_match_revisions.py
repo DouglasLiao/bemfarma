@@ -7,7 +7,7 @@ from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import Engine
 
-from config.constants import ALEMBIC_OWNED_BRANCHES
+from config.constants import ALEMBIC_BRANCHES
 from config.model_registry import metadata
 from config.schema_filters import include_name, include_object
 
@@ -27,4 +27,4 @@ def test_models_have_no_pending_schema_changes(database_engine: Engine) -> None:
         differences = compare_metadata(context, metadata)
 
     assert differences == []
-    assert {table.schema for table in metadata.tables.values()} == set(ALEMBIC_OWNED_BRANCHES)
+    assert {table.schema for table in metadata.tables.values()} == set(ALEMBIC_BRANCHES)

@@ -5,7 +5,6 @@ import uuid
 
 import pytest
 from confluent_kafka import Consumer
-from django.conf import settings
 from sqlalchemy.orm import Session
 
 from bemfarma.platform.database import atomic
@@ -21,20 +20,22 @@ pytestmark = pytest.mark.kafka
 
 
 @pytest.fixture(autouse=True, scope='module')
-def test_topics() -> None:
+def test_topics(kafka_bootstrap_servers: str) -> None:
     ensure_topics(
-        bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+        bootstrap_servers=kafka_bootstrap_servers,
         topics=[TEST_TOPIC, f'{TEST_TOPIC}{DEAD_LETTER_SUFFIX}'],
         partitions=1,
         replication_factor=1,
     )
 
 
-def read_values(topic: str, wanted_key: bytes) -> list[tuple[bytes | None, str | None]]:
+def read_values(
+    bootstrap_servers: str, topic: str, wanted_key: bytes
+) -> list[tuple[bytes | None, str | None]]:
     """Read `topic` from the beginning until a record with `wanted_key` appears."""
     consumer = Consumer(
         {
-            'bootstrap.servers': settings.KAFKA_BOOTSTRAP_SERVERS,
+            'bootstrap.servers': bootstrap_servers,
             'group.id': f'messaging-test-{uuid.uuid4()}',
             'auto.offset.reset': 'earliest',
             'enable.auto.commit': False,
@@ -57,31 +58,33 @@ def read_values(topic: str, wanted_key: bytes) -> list[tuple[bytes | None, str |
     return []
 
 
-def test_relay_publishes_outbox_events_to_kafka(session: Session) -> None:
+def test_relay_publishes_outbox_events_to_kafka(session: Session, kafka_bootstrap_servers: str) -> None:
     aggregate_id = uuid.uuid4()
     with atomic(session):
         event_id = record_event(session, domain_event(aggregate_id))
-    publisher = KafkaEventPublisher(bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS)
+    publisher = KafkaEventPublisher(bootstrap_servers=kafka_bootstrap_servers)
 
     assert relay_outbox(session, publisher).published == 1
 
-    [(value, _)] = read_values(TEST_TOPIC, str(aggregate_id).encode())
+    [(value, _)] = read_values(kafka_bootstrap_servers, TEST_TOPIC, str(aggregate_id).encode())
     assert EventEnvelope.from_json(value).event_id == event_id
 
 
-def test_dead_letters_keep_the_record_and_the_reason() -> None:
+def test_dead_letters_keep_the_record_and_the_reason(kafka_bootstrap_servers: str) -> None:
     key = str(uuid.uuid4()).encode()
-    publisher = KafkaEventPublisher(bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS)
+    publisher = KafkaEventPublisher(bootstrap_servers=kafka_bootstrap_servers)
 
     publisher.dead_letter(topic=TEST_TOPIC, key=key, value=b'poison', reason='handler failed')
 
-    assert read_values(f'{TEST_TOPIC}{DEAD_LETTER_SUFFIX}', key) == [(b'poison', 'handler failed')]
+    assert read_values(kafka_bootstrap_servers, f'{TEST_TOPIC}{DEAD_LETTER_SUFFIX}', key) == [
+        (b'poison', 'handler failed')
+    ]
 
 
-def test_ensuring_existing_topics_is_a_no_op() -> None:
+def test_ensuring_existing_topics_is_a_no_op(kafka_bootstrap_servers: str) -> None:
     assert (
         ensure_topics(
-            bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+            bootstrap_servers=kafka_bootstrap_servers,
             topics=[TEST_TOPIC],
             partitions=1,
             replication_factor=1,

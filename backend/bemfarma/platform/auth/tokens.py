@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from django.conf import settings
 
 from bemfarma.platform.auth.constants import (
     ALGORITHM,
@@ -34,6 +33,15 @@ class TokenClaims:
 
 
 @dataclass(frozen=True, slots=True)
+class TokenSettings:
+    """Signing key and lifetimes, built once from the application settings."""
+
+    signing_key: str
+    access_ttl: timedelta
+    refresh_ttl: timedelta
+
+
+@dataclass(frozen=True, slots=True)
 class IssuedToken:
     token: str
     claims: TokenClaims
@@ -41,6 +49,7 @@ class IssuedToken:
 
 def issue_token(
     *,
+    signing_key: str,
     subject: uuid.UUID,
     token_type: str,
     ttl: timedelta,
@@ -67,15 +76,15 @@ def issue_token(
     }
     if family_id is not None:
         payload[CLAIM_FAMILY_ID] = str(family_id)
-    return IssuedToken(jwt.encode(payload, settings.JWT_SIGNING_KEY, algorithm=ALGORITHM), claims)
+    return IssuedToken(jwt.encode(payload, signing_key, algorithm=ALGORITHM), claims)
 
 
-def decode_token(token: str, *, expected_type: str) -> TokenClaims:
+def decode_token(token: str, *, expected_type: str, signing_key: str) -> TokenClaims:
     """Verify signature, expiry, issuer, and type; return the claims."""
     try:
         payload: dict[str, object] = jwt.decode(
             token,
-            settings.JWT_SIGNING_KEY,
+            signing_key,
             algorithms=[ALGORITHM],
             issuer=ISSUER,
             leeway=LEEWAY_SECONDS,

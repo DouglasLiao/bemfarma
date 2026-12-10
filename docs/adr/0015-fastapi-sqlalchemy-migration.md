@@ -207,7 +207,7 @@ through Django admin; without admin, they use the JWT dependency plus a staff ch
 
 ## Implementation status
 
-Accepted on 2026-12-10. Delivered on the `migration/fastapi` integration branch:
+Accepted on 2026-12-10. Implemented; steps 1 and 2 were reviewed as separate pull requests, and steps 3 to 6 were delivered together with them in one pull request to `master`:
 
 - Step 1 (foundations): settings, engine and session factory, Alembic environment with baselines
   verified against the Django schema, FastAPI application with coded envelopes and request logging.
@@ -219,3 +219,24 @@ Accepted on 2026-12-10. Delivered on the `migration/fastapi` integration branch:
   first argument; Celery tasks and Kafka consumers get sessions from the factory that each process
   entry point configures; inbox handlers receive the session that holds the inbox row. The
   `/docs-diagram` generator reads SQLAlchemy models alongside Django ones.
+- Steps 3 to 5 (catalog, accounts and authentication, empty contexts): every context exposes an
+  `APIRouter` under `/api/v1/<context>/` with Pydantic schemas; services are injected through
+  FastAPI dependencies that wrap the framework-free `dependencies.py`. Passwords use pwdlib with
+  Argon2; Django `pbkdf2_sha256` hashes are verified once and rewritten on login, unusable hashes
+  are rejected, and an unknown email still costs one hash so timing does not reveal accounts. The
+  password policy (minimum length, similarity to email and name, common-password list, all-numeric)
+  is reimplemented in `accounts/policies.py`. The authentication throttle is a Redis fixed window
+  (`bemfarma.platform.http.rate_limit`) answering 429 `error.throttled` with `Retry-After`. Request
+  emails are validated with `EmailStr`, which rejects reserved domains such as `.test`, so test
+  fixtures use `example.com`.
+- Step 6 (cleanup and cutover): Django, DRF, their stubs, `settings.py`, `urls.py`, `manage.py`,
+  `apps.py`, the Django migrations, and the DRF helpers are removed; `ALEMBIC_BRANCHES` lists every
+  branch. Uvicorn serves the backend in the Dockerfile and Compose (the temporary `api` service and
+  `API_PORT` are gone); Celery loads `config.celery`. Management commands became `python -m
+  config.cli` subcommands (`ensure-kafka-topics`, `create-staff-user`, `build-architecture-graph`);
+  `config.cli` replaces the `bemfarma.cli` module proposed above so that application code keeps not
+  importing `config`. The Alembic baseline comparison test was removed with Django, since nothing
+  can build the Django schema any more; the baselines stay as the first revisions. The
+  `/docs-diagram` generator reads the FastAPI route table and SQLAlchemy mappers only, and the
+  explorer endpoints authenticate with the JWT bearer dependency plus a staff check: anonymous
+  requests now answer 401 instead of 403, and staff sign in from the explorer page itself.

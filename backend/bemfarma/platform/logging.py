@@ -34,7 +34,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: str, framework_loggers: tuple[str, ...] = ()) -> None:
-    """Send every record through one JSON console handler; used by processes without Django."""
+    """Send every record through one JSON console handler; called by every process entry point."""
     logging.config.dictConfig(
         {
             'version': 1,

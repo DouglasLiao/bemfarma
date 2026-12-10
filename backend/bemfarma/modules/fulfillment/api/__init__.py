@@ -1,1 +1,1 @@
-"""HTTP adapter of the fulfillment context (thin DRF layer)."""
+"""HTTP adapter of the fulfillment context (thin FastAPI layer)."""

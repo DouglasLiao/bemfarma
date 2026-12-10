@@ -5,72 +5,71 @@ through UUID soft links (ADR 0013); inventory's `sku_id` is a product id.
 """
 
 import uuid
+from datetime import date
 
-from django.db import models
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String
+from sqlalchemy.orm import Mapped, mapped_column
 
-from bemfarma.modules.catalog.constants import LabelClassification, ProductType
-from bemfarma.platform.django_models import TimestampedModel
-from bemfarma.shared.brazil import BrazilianState
-
-
-def schema_table(table: str) -> str:
-    """Return a db_table value that PostgreSQL resolves inside the catalog schema."""
-    return f'catalog"."{table}'
+from bemfarma.modules.catalog.constants import SCHEMA
+from bemfarma.platform.persistence import Base, TimestampedMixin
 
 
-class Product(TimestampedModel):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    sku_code = models.CharField(max_length=32, unique=True)
-    name = models.CharField(max_length=200)
-    active_ingredient = models.CharField(max_length=200)
-    concentration = models.CharField(max_length=100)
-    presentation = models.CharField(max_length=200)
-    manufacturer = models.CharField(max_length=200)
-    anvisa_registration = models.CharField(max_length=32)
-    ean = models.CharField(max_length=13, unique=True)
-    label_classification = models.CharField(max_length=8, choices=LabelClassification.choices)
-    product_type = models.CharField(max_length=16, choices=ProductType.choices)
-    continuous_use = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+class Product(TimestampedMixin, Base):
+    __tablename__ = 'product'
+    __table_args__ = (
+        Index('catalog_product_listing_idx', 'is_active', 'name', 'id'),
+        Index(
+            'product_sku_code_e9150eb0_like', 'sku_code', postgresql_ops={'sku_code': 'varchar_pattern_ops'}
+        ),
+        Index('product_ean_28da65a0_like', 'ean', postgresql_ops={'ean': 'varchar_pattern_ops'}),
+        {'schema': SCHEMA},
+    )
 
-    class Meta:
-        db_table = schema_table('product')
-        indexes = [models.Index(fields=['is_active', 'name', 'id'], name='catalog_product_listing_idx')]
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    sku_code: Mapped[str] = mapped_column(String(32), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    active_ingredient: Mapped[str] = mapped_column(String(200))
+    concentration: Mapped[str] = mapped_column(String(100))
+    presentation: Mapped[str] = mapped_column(String(200))
+    manufacturer: Mapped[str] = mapped_column(String(200))
+    anvisa_registration: Mapped[str] = mapped_column(String(32))
+    ean: Mapped[str] = mapped_column(String(13), unique=True)
+    label_classification: Mapped[str] = mapped_column(String(8), doc='A LabelClassification value.')
+    product_type: Mapped[str] = mapped_column(String(16), doc='A ProductType value.')
+    continuous_use: Mapped[bool] = mapped_column(default=False)
+    is_active: Mapped[bool] = mapped_column(default=True)
 
-    def __str__(self) -> str:
-        return self.sku_code
 
-
-class PmcEntry(TimestampedModel):
+class PmcEntry(TimestampedMixin, Base):
     """Maximum consumer price (PMC) for one product in one state over an effective period.
 
     Periods are half-open: `effective_from <= date < effective_to`; an empty `effective_to`
     means open-ended. Study data must name its source.
     """
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name='pmc_entries')
-    state = models.CharField(max_length=2, choices=BrazilianState.choices)
-    max_price_cents = models.PositiveIntegerField()
-    source = models.CharField(max_length=200)
-    effective_from = models.DateField()
-    effective_to = models.DateField(null=True, blank=True)
+    __tablename__ = 'pmc_entry'
+    __table_args__ = (
+        CheckConstraint('max_price_cents >= 0'),
+        CheckConstraint('max_price_cents > 0', name='catalog_pmc_price_positive'),
+        CheckConstraint(
+            'effective_to IS NULL OR effective_to > effective_from', name='catalog_pmc_period_valid'
+        ),
+        Index('catalog_pmc_lookup_idx', 'product_id', 'state', 'effective_from'),
+        Index('pmc_entry_product_id_3954dfac', 'product_id'),
+        {'schema': SCHEMA},
+    )
 
-    class Meta:
-        db_table = schema_table('pmc_entry')
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(max_price_cents__gt=0), name='catalog_pmc_price_positive'
-            ),
-            models.CheckConstraint(
-                condition=models.Q(effective_to__isnull=True)
-                | models.Q(effective_to__gt=models.F('effective_from')),
-                name='catalog_pmc_period_valid',
-            ),
-        ]
-        indexes = [
-            models.Index(fields=['product', 'state', 'effective_from'], name='catalog_pmc_lookup_idx'),
-        ]
-
-    def __str__(self) -> str:
-        return f'{self.product_id}:{self.state}:{self.effective_from}'
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            f'{SCHEMA}.product.id',
+            name='pmc_entry_product_id_3954dfac_fk_product_id',
+            deferrable=True,
+            initially='DEFERRED',
+        )
+    )
+    state: Mapped[str] = mapped_column(String(2), doc='A BrazilianState (UF) value.')
+    max_price_cents: Mapped[int]
+    source: Mapped[str] = mapped_column(String(200))
+    effective_from: Mapped[date]
+    effective_to: Mapped[date | None]

@@ -2,8 +2,7 @@
 
 import ast
 from collections.abc import Sequence
-
-from django.conf import settings
+from dataclasses import dataclass
 
 from bemfarma.architecture.constants import (
     SHARED_TASK_DECORATOR,
@@ -14,11 +13,12 @@ from bemfarma.architecture.constants import (
     NodeType,
 )
 from bemfarma.architecture.discovery import Discovery, schedule_id, task_id
-from bemfarma.architecture.python_ast import FunctionInfo, ModuleAnalysis
+from bemfarma.architecture.python_ast import CodeIndex, FunctionInfo, ModuleAnalysis
 from bemfarma.architecture.schema import Edge, JsonObject, Node
 
-SETTINGS_MODULE = 'config.settings'
-BEAT_SCHEDULE_SETTING = 'CELERY_BEAT_SCHEDULE'
+CELERY_MODULE = 'config.celery'
+BEAT_SCHEDULE_KEYWORD = 'beat_schedule'
+SETTINGS_NAME = 'settings'
 TASK_NAME_KEYWORD = 'name'
 SCHEDULE_TASK_KEY = 'task'
 SCHEDULE_INTERVAL_KEY = 'schedule'
@@ -39,44 +39,60 @@ def _task_name(analysis: ModuleAnalysis, decorators: list[ast.expr], function: s
     return None
 
 
-def _string_key_line(analysis: ModuleAnalysis | None, key: str) -> int | None:
-    if analysis is None:
-        return None
-    for node in ast.walk(analysis.tree):
-        if isinstance(node, ast.Constant) and node.value == key:
-            return node.lineno
-    return None
+@dataclass(frozen=True)
+class ScheduleEntry:
+    name: str
+    task: str
+    interval: str | None
+    line: int
 
 
-def _declared_intervals(analysis: ModuleAnalysis | None) -> dict[str, str]:
-    """Schedule expressions as written in settings (`INVENTORY_EXPIRATION_INTERVAL`), not their values.
+def _interval_variable(expression: ast.expr) -> str | None:
+    """Environment variable behind `timedelta(seconds=settings.<field>)`, not its value.
 
     Values come from the environment, so publishing them would make the graph machine-dependent.
     """
+    for node in ast.walk(expression):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == SETTINGS_NAME
+        ):
+            return node.attr.upper()
+    return ast.unparse(expression)
+
+
+def _beat_schedule(analysis: ModuleAnalysis | None, index: CodeIndex) -> list[ScheduleEntry]:
+    """Entries of the `beat_schedule=` mapping that the Celery app module configures."""
     if analysis is None:
-        return {}
-    declared: dict[str, str] = {}
-    for node in analysis.tree.body:
-        if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Dict):
+        return []
+    entries: list[ScheduleEntry] = []
+    for node in ast.walk(analysis.tree):
+        if not isinstance(node, ast.keyword) or node.arg != BEAT_SCHEDULE_KEYWORD:
             continue
-        if not [
-            target
-            for target in node.targets
-            if isinstance(target, ast.Name) and target.id == BEAT_SCHEDULE_SETTING
-        ]:
+        if not isinstance(node.value, ast.Dict):
             continue
         for key, value in zip(node.value.keys, node.value.values, strict=True):
             if not isinstance(key, ast.Constant) or not isinstance(value, ast.Dict):
                 continue
+            task: str | None = None
+            interval: str | None = None
             for entry_key, entry_value in zip(value.keys, value.values, strict=True):
-                if isinstance(entry_key, ast.Constant) and entry_key.value == SCHEDULE_INTERVAL_KEY:
-                    declared[str(key.value)] = ast.unparse(entry_value)
-    return declared
+                if not isinstance(entry_key, ast.Constant):
+                    continue
+                if entry_key.value == SCHEDULE_TASK_KEY:
+                    qualified = analysis.qualify_expression(entry_value)
+                    literal = entry_value.value if isinstance(entry_value, ast.Constant) else None
+                    task = index.string_constant(qualified) if qualified else str(literal or '')
+                elif entry_key.value == SCHEDULE_INTERVAL_KEY:
+                    interval = _interval_variable(entry_value)
+            entries.append(ScheduleEntry(str(key.value), task or '', interval, key.lineno))
+    return sorted(entries, key=lambda entry: entry.name)
 
 
 class TaskCollector:
     def __init__(self, discovery: Discovery, apps: Sequence[tuple[str, str]]) -> None:
-        """`apps` holds (package, group) pairs of the Django apps whose tasks.py is scanned."""
+        """`apps` holds (package, group) pairs of the packages whose tasks.py is scanned."""
         self.discovery = discovery
         self.apps = apps
         self.pending: list[tuple[ModuleAnalysis, FunctionInfo, str]] = []
@@ -129,13 +145,10 @@ class TaskCollector:
                     )
 
     def _collect_schedule(self) -> None:
-        schedule = getattr(settings, BEAT_SCHEDULE_SETTING, {})
-        settings_analysis = self.discovery.index.module(SETTINGS_MODULE)
-        declared = _declared_intervals(settings_analysis)
-        for name in sorted(schedule):
-            entry = schedule[name]
-            task = str(entry.get(SCHEDULE_TASK_KEY, ''))
-            metadata: JsonObject = {'task': task, 'schedule': declared.get(name)}
+        celery_analysis = self.discovery.index.module(CELERY_MODULE)
+        for entry in _beat_schedule(celery_analysis, self.discovery.index):
+            name, task = entry.name, entry.task
+            metadata: JsonObject = {'task': task, 'schedule': entry.interval}
             node_id = schedule_id(name)
             task_node = self.discovery.builder.node(task_id(task))
             task_found = task_node is not None
@@ -151,11 +164,9 @@ class TaskCollector:
                     confidence=Confidence.VERIFIED,
                     source=(
                         self.discovery.locator.backend_ref(
-                            settings_analysis.path,
-                            _string_key_line(settings_analysis, name),
-                            BEAT_SCHEDULE_SETTING,
+                            celery_analysis.path, entry.line, BEAT_SCHEDULE_KEYWORD
                         )
-                        if settings_analysis
+                        if celery_analysis
                         else None
                     ),
                     metadata=metadata,

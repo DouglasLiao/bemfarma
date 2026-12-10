@@ -1,7 +1,6 @@
 """Persistence building blocks shared by every context's private SQLAlchemy models (ADR 0015).
 
-Models derive from `Base`, set their context's schema, and mix in `TimestampedMixin`. The Django
-models of contexts not yet ported use `bemfarma.platform.django_models.TimestampedModel`.
+Models derive from `Base`, set their context's schema, and mix in `TimestampedMixin`.
 """
 
 from datetime import UTC, datetime

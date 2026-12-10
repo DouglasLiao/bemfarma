@@ -11,8 +11,8 @@ The reference was read only; no BaseTCG files were changed. Another project's sp
 | frontend-components-and-tables | Reuse primitives and extract complex cells; do not assume components or libraries already exist |
 | frontend-design-system | Reuse BemFarma tokens and Heroicons; do not import Ocean Amber or BaseTCG visual dependencies |
 | mobile-first | Progressive layouts, 320px, 44px targets, and separate presentations where needed with shared logic |
-| backend-architecture | Isolated contexts, public APIs, configuration, and logs; retain Django/DRF, Celery/Redis, and outbox |
-| backend-code-standards | Typing, contracts, and domain errors; do not impose six SQLAlchemy layers on Django ORM |
+| backend-architecture | Isolated contexts, public APIs, configuration, and logs; retain FastAPI/SQLAlchemy (ADR 0015), Celery/Redis, and outbox |
+| backend-code-standards | Typing, contracts, and domain errors; keep the context anatomy instead of six generic SQLAlchemy layers |
 | backend-database | UUIDs, timestamps, and N+1 prevention; use module-owned schemas and cross-context soft links under ADR 0013 |
 | integration-and-testing | Synchronize HTTP contracts and isolate tests through a shared harness; do not assume Orval/Jest or arbitrary coverage targets |
 | development-workflow-and-commands | Document real commands and check working directories; do not copy targets, ports, example credentials, or BaseTCG services |

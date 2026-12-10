@@ -14,7 +14,7 @@ ParentNames = MutableMapping[Literal['schema_name', 'table_name', 'schema_qualif
 
 
 def include_name(name: str | None, type_: NameKind, parent_names: ParentNames) -> bool:
-    """Framework tables (Django's, until cleanup) and other schemas are ignored."""
+    """Tables outside the context schemas (such as a legacy `public.django_*`) are ignored."""
     if type_ == 'schema':
         return name in MIGRATED_SCHEMAS
     return True

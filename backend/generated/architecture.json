@@ -7,10 +7,11 @@
       "TypeScript 6.0.3"
     ],
     "frameworks": [
-      "Django >=6.1,<6.2",
-      "Django REST framework >=3.18,<3.19",
       "Celery >=5.7,<5.8",
       "confluent-kafka >=2.16,<3",
+      "FastAPI >=0.166,<0.167",
+      "SQLAlchemy >=2.1,<2.2",
+      "Alembic >=1.20,<2",
       "Next.js 16.5.1",
       "React 19.3.1",
       "React Flow 13.1.0"
@@ -179,12 +180,13 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 68,
+        "line": 99,
         "symbol": "add_address"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
+          "session",
           "customer_id",
           "address",
           "make_default"
@@ -193,6 +195,35 @@
       "layout": {
         "column": 4,
         "row": 0
+      }
+    },
+    {
+      "id": "command:accounts.create_staff_user",
+      "type": "use_case",
+      "layer": "application",
+      "label": "create_staff_user",
+      "group": "accounts",
+      "description": "Create an active staff member (no CPF), for the staff tools such as /docs-diagram.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 73,
+        "symbol": "create_staff_user"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "email",
+          "password",
+          "full_name"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 1
       }
     },
     {
@@ -207,19 +238,21 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 91,
+        "line": 129,
         "symbol": "login"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
+          "session",
           "email",
-          "password"
+          "password",
+          "tokens"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 4
+        "row": 7
       }
     },
     {
@@ -234,18 +267,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 133,
+        "line": 185,
         "symbol": "logout"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
-          "refresh_token"
+          "session",
+          "refresh_token",
+          "tokens"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 5
+        "row": 8
       }
     },
     {
@@ -260,18 +295,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 103,
+        "line": 155,
         "symbol": "refresh_session"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
-          "refresh_token"
+          "session",
+          "refresh_token",
+          "tokens"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 6
+        "row": 9
       }
     },
     {
@@ -292,6 +329,7 @@
       "metadata": {
         "kind": "command",
         "parameters": [
+          "session",
           "email",
           "password",
           "full_name",
@@ -300,7 +338,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 7
+        "row": 10
       }
     },
     {
@@ -315,18 +353,19 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 23,
+        "line": 25,
         "symbol": "create_product"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
+          "session",
           "product"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 8
+        "row": 11
       }
     },
     {
@@ -341,12 +380,13 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 46,
+        "line": 52,
         "symbol": "record_pmc"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
+          "session",
           "product_id",
           "state",
           "max_price_cents",
@@ -357,7 +397,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 12
+        "row": 15
       }
     },
     {
@@ -384,7 +424,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 13
+        "row": 16
       }
     },
     {
@@ -412,7 +452,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 14
+        "row": 17
       }
     },
     {
@@ -439,7 +479,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 16
+        "row": 19
       }
     },
     {
@@ -469,14 +509,14 @@
       },
       "layout": {
         "column": 4,
-        "row": 17
+        "row": 20
       }
     },
     {
-      "id": "container:api",
+      "id": "container:backend",
       "type": "container",
       "layer": "infrastructure",
-      "label": "api",
+      "label": "backend",
       "group": "infrastructure",
       "description": null,
       "method": null,
@@ -484,8 +524,8 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 26,
-        "symbol": "api"
+        "line": 21,
+        "symbol": "backend"
       },
       "metadata": {
         "image": null,
@@ -503,36 +543,6 @@
       }
     },
     {
-      "id": "container:backend",
-      "type": "container",
-      "layer": "infrastructure",
-      "label": "backend",
-      "group": "infrastructure",
-      "description": null,
-      "method": null,
-      "path": null,
-      "confidence": "verified",
-      "source": {
-        "file": "compose.yaml",
-        "line": 20,
-        "symbol": "backend"
-      },
-      "metadata": {
-        "image": null,
-        "buildContext": "./backend",
-        "celeryRole": null,
-        "dependsOn": [
-          "kafka",
-          "postgres",
-          "redis"
-        ]
-      },
-      "layout": {
-        "column": 8,
-        "row": 1
-      }
-    },
-    {
       "id": "container:beat",
       "type": "container",
       "layer": "infrastructure",
@@ -544,7 +554,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 36,
+        "line": 31,
         "symbol": "beat"
       },
       "metadata": {
@@ -559,7 +569,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 2
+        "row": 1
       }
     },
     {
@@ -574,7 +584,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 40,
+        "line": 35,
         "symbol": "frontend"
       },
       "metadata": {
@@ -587,7 +597,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 3
+        "row": 2
       }
     },
     {
@@ -602,7 +612,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 77,
+        "line": 72,
         "symbol": "kafka"
       },
       "metadata": {
@@ -615,7 +625,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 4
+        "row": 3
       }
     },
     {
@@ -630,7 +640,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 53,
+        "line": 48,
         "symbol": "postgres"
       },
       "metadata": {
@@ -641,7 +651,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 5
+        "row": 4
       }
     },
     {
@@ -656,7 +666,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 69,
+        "line": 64,
         "symbol": "redis"
       },
       "metadata": {
@@ -667,7 +677,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 6
+        "row": 5
       }
     },
     {
@@ -682,7 +692,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 32,
+        "line": 27,
         "symbol": "worker"
       },
       "metadata": {
@@ -697,7 +707,7 @@
       },
       "layout": {
         "column": 8,
-        "row": 7
+        "row": 6
       }
     },
     {
@@ -706,18 +716,18 @@
       "layer": "data",
       "label": "PostgreSQL (default)",
       "group": "infrastructure",
-      "description": "Django database connection.",
+      "description": "SQLAlchemy engine of the API, workers, and migrations.",
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 150,
-        "symbol": "DATABASES"
+        "file": "backend/config/environment.py",
+        "line": 45,
+        "symbol": "postgres_host"
       },
       "metadata": {
         "alias": "default",
-        "engine": "django.db.backends.postgresql",
+        "engine": "postgresql+psycopg",
         "schemas": [
           "accounts",
           "catalog",
@@ -731,32 +741,6 @@
       }
     },
     {
-      "id": "endpoint:ANY /admin/",
-      "type": "endpoint",
-      "layer": "api",
-      "label": "ANY /admin/",
-      "group": "project",
-      "description": "Django admin site (session login, staff only).",
-      "method": "ANY",
-      "path": "/admin/",
-      "confidence": "verified",
-      "source": {
-        "file": "backend/config/urls.py",
-        "line": 9,
-        "symbol": null
-      },
-      "metadata": {
-        "framework": "django.contrib.admin",
-        "authentication": [
-          "staff session"
-        ]
-      },
-      "layout": {
-        "column": 1,
-        "row": 11
-      }
-    },
-    {
       "id": "endpoint:GET /api/v1/accounts/me/",
       "type": "endpoint",
       "layer": "api",
@@ -767,38 +751,40 @@
       "path": "/api/v1/accounts/me/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 19,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 129,
         "symbol": null
       },
       "metadata": {
         "routeName": "accounts:profile",
-        "handler": "ProfileView.get",
-        "permissionClasses": [
-          "IsAuthenticated"
-        ],
+        "handler": "bemfarma.modules.accounts.api.routes.profile",
         "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": null,
+        "responseSchemas": [
           {
-            "name": "CustomerSerializer",
+            "name": "CustomerSchema",
             "fields": [
               {
                 "name": "id",
-                "type": "UUIDField"
+                "type": "UUID"
               },
               {
                 "name": "email",
-                "type": "EmailField"
+                "type": "str"
               },
               {
                 "name": "full_name",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "masked_cpf",
-                "type": "CharField"
+                "type": "str | None"
               }
             ]
           }
@@ -808,7 +794,7 @@
         ],
         "errorCodes": [
           "error.accounts_customer_not_found",
-          "error.forbidden",
+          "error.auth_token_invalid",
           "error.not_authenticated"
         ]
       },
@@ -828,62 +814,73 @@
       "path": "/api/v1/accounts/me/addresses/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 20,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 142,
         "symbol": null
       },
       "metadata": {
         "routeName": "accounts:address-list",
-        "handler": "AddressListView.get",
-        "permissionClasses": [
-          "IsAuthenticated"
-        ],
+        "handler": "bemfarma.modules.accounts.api.routes.list_addresses",
         "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": null,
+        "responseSchemas": [
           {
-            "name": "AddressSerializer",
+            "name": "AddressListSchema",
+            "fields": [
+              {
+                "name": "results",
+                "type": "list[bemfarma.modules.accounts.api.schemas.AddressSchema]"
+              }
+            ]
+          },
+          {
+            "name": "AddressSchema",
             "fields": [
               {
                 "name": "id",
-                "type": "UUIDField"
+                "type": "UUID"
               },
               {
                 "name": "recipient_name",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "postal_code",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "street",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "number",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "complement",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "district",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "city",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "state",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "is_default",
-                "type": "BooleanField"
+                "type": "bool"
               }
             ]
           }
@@ -892,7 +889,7 @@
           "success.accounts_addresses_listed"
         ],
         "errorCodes": [
-          "error.forbidden",
+          "error.auth_token_invalid",
           "error.not_authenticated"
         ]
       },
@@ -912,79 +909,100 @@
       "path": "/api/v1/catalog/products/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/catalog/api/urls.py",
-        "line": 8,
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": 33,
         "symbol": null
       },
       "metadata": {
         "routeName": "catalog:product-list",
-        "handler": "ProductListView.get",
-        "permissionClasses": [
-          "AllowAny"
-        ],
+        "handler": "bemfarma.modules.catalog.api.routes.list_products",
         "public": true,
+        "authentication": [],
+        "rateLimited": false,
         "pathParameters": [],
         "queryParameters": [
           {
             "name": "limit",
-            "type": "IntegerField"
+            "type": "int"
           },
           {
             "name": "offset",
-            "type": "IntegerField"
+            "type": "int"
           }
         ],
-        "responseSerializers": [
+        "requestSchema": null,
+        "responseSchemas": [
           {
-            "name": "ProductSerializer",
+            "name": "ProductPageSchema",
+            "fields": [
+              {
+                "name": "count",
+                "type": "int"
+              },
+              {
+                "name": "limit",
+                "type": "int"
+              },
+              {
+                "name": "offset",
+                "type": "int"
+              },
+              {
+                "name": "results",
+                "type": "list[bemfarma.modules.catalog.api.schemas.ProductSchema]"
+              }
+            ]
+          },
+          {
+            "name": "ProductSchema",
             "fields": [
               {
                 "name": "id",
-                "type": "UUIDField"
+                "type": "UUID"
               },
               {
                 "name": "sku_code",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "name",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "active_ingredient",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "concentration",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "presentation",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "manufacturer",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "anvisa_registration",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "ean",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "label_classification",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "product_type",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "continuous_use",
-                "type": "BooleanField"
+                "type": "bool"
               }
             ]
           }
@@ -1002,27 +1020,26 @@
       }
     },
     {
-      "id": "endpoint:GET /api/v1/catalog/products/<uuid:product_id>/",
+      "id": "endpoint:GET /api/v1/catalog/products/{product_id}/",
       "type": "endpoint",
       "layer": "api",
-      "label": "GET /api/v1/catalog/products/<uuid:product_id>/",
+      "label": "GET /api/v1/catalog/products/{product_id}/",
       "group": "catalog",
       "description": "Public detail of one active product.",
       "method": "GET",
-      "path": "/api/v1/catalog/products/<uuid:product_id>/",
+      "path": "/api/v1/catalog/products/{product_id}/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/catalog/api/urls.py",
-        "line": 9,
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": 54,
         "symbol": null
       },
       "metadata": {
         "routeName": "catalog:product-detail",
-        "handler": "ProductDetailView.get",
-        "permissionClasses": [
-          "AllowAny"
-        ],
+        "handler": "bemfarma.modules.catalog.api.routes.retrieve_product",
         "public": true,
+        "authentication": [],
+        "rateLimited": false,
         "pathParameters": [
           {
             "name": "product_id",
@@ -1030,57 +1047,58 @@
           }
         ],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": null,
+        "responseSchemas": [
           {
-            "name": "ProductSerializer",
+            "name": "ProductSchema",
             "fields": [
               {
                 "name": "id",
-                "type": "UUIDField"
+                "type": "UUID"
               },
               {
                 "name": "sku_code",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "name",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "active_ingredient",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "concentration",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "presentation",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "manufacturer",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "anvisa_registration",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "ean",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "label_classification",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "product_type",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "continuous_use",
-                "type": "BooleanField"
+                "type": "bool"
               }
             ]
           }
@@ -1098,6 +1116,43 @@
       }
     },
     {
+      "id": "endpoint:GET /api/v1/health/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /api/v1/health/",
+      "group": "project",
+      "description": null,
+      "method": "GET",
+      "path": "/api/v1/health/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/health/routes.py",
+        "line": 23,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "health",
+        "handler": "bemfarma.platform.health.routes.health",
+        "public": true,
+        "authentication": [],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": null,
+        "responseSchemas": [],
+        "successCodes": [
+          "success.platform_healthy"
+        ],
+        "errorCodes": [
+          "error.service_unavailable"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 11
+      }
+    },
+    {
       "id": "endpoint:GET /docs-diagram/data.json",
       "type": "endpoint",
       "layer": "api",
@@ -1108,26 +1163,31 @@
       "path": "/docs-diagram/data.json",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/architecture/api/urls.py",
-        "line": 8,
+        "file": "backend/bemfarma/architecture/api/routes.py",
+        "line": 39,
         "symbol": null
       },
       "metadata": {
         "routeName": "docs_diagram:data",
-        "handler": "ArchitectureGraphView.get",
-        "permissionClasses": [
-          "DocsDiagramAccessPermission"
-        ],
+        "handler": "bemfarma.architecture.api.routes.architecture_graph",
         "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [],
+        "requestSchema": null,
+        "responseSchemas": [],
         "successCodes": [
           "success.docs_diagram_retrieved"
         ],
         "errorCodes": [
+          "error.auth_token_invalid",
+          "error.docs_diagram_unavailable",
           "error.forbidden",
-          "error.not_authenticated"
+          "error.not_authenticated",
+          "error.not_found"
         ]
       },
       "layout": {
@@ -1146,26 +1206,31 @@
       "path": "/docs-diagram/metadata",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/architecture/api/urls.py",
-        "line": 9,
+        "file": "backend/bemfarma/architecture/api/routes.py",
+        "line": 47,
         "symbol": null
       },
       "metadata": {
         "routeName": "docs_diagram:metadata",
-        "handler": "ArchitectureMetadataView.get",
-        "permissionClasses": [
-          "DocsDiagramAccessPermission"
-        ],
+        "handler": "bemfarma.architecture.api.routes.architecture_metadata",
         "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [],
+        "requestSchema": null,
+        "responseSchemas": [],
         "successCodes": [
           "success.docs_diagram_metadata_retrieved"
         ],
         "errorCodes": [
+          "error.auth_token_invalid",
+          "error.docs_diagram_unavailable",
           "error.forbidden",
-          "error.not_authenticated"
+          "error.not_authenticated",
+          "error.not_found"
         ]
       },
       "layout": {
@@ -1184,51 +1249,50 @@
       "path": "/api/v1/accounts/auth/login/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 16,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 92,
         "symbol": null
       },
       "metadata": {
         "routeName": "accounts:login",
-        "handler": "LoginView.post",
-        "permissionClasses": [
-          "AllowAny"
-        ],
+        "handler": "bemfarma.modules.accounts.api.routes.login",
         "public": true,
+        "authentication": [],
+        "rateLimited": true,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": {
+          "name": "LoginSchema",
+          "fields": [
+            {
+              "name": "email",
+              "type": "EmailStr"
+            },
+            {
+              "name": "password",
+              "type": "str"
+            }
+          ]
+        },
+        "responseSchemas": [
           {
-            "name": "LoginSerializer",
-            "fields": [
-              {
-                "name": "email",
-                "type": "EmailField"
-              },
-              {
-                "name": "password",
-                "type": "CharField"
-              }
-            ]
-          },
-          {
-            "name": "TokenPairSerializer",
+            "name": "TokenPairSchema",
             "fields": [
               {
                 "name": "access_token",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "refresh_token",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "access_expires_at",
-                "type": "DateTimeField"
+                "type": "datetime"
               },
               {
                 "name": "refresh_expires_at",
-                "type": "DateTimeField"
+                "type": "datetime"
               }
             ]
           }
@@ -1238,6 +1302,7 @@
         ],
         "errorCodes": [
           "error.accounts_invalid_credentials",
+          "error.throttled",
           "error.validation_failed"
         ]
       },
@@ -1257,35 +1322,34 @@
       "path": "/api/v1/accounts/auth/logout/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 18,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 118,
         "symbol": null
       },
       "metadata": {
         "routeName": "accounts:logout",
-        "handler": "LogoutView.post",
-        "permissionClasses": [
-          "AllowAny"
-        ],
+        "handler": "bemfarma.modules.accounts.api.routes.logout",
         "public": true,
+        "authentication": [],
+        "rateLimited": true,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
-          {
-            "name": "RefreshTokenSerializer",
-            "fields": [
-              {
-                "name": "refresh_token",
-                "type": "CharField"
-              }
-            ]
-          }
-        ],
+        "requestSchema": {
+          "name": "RefreshTokenSchema",
+          "fields": [
+            {
+              "name": "refresh_token",
+              "type": "str"
+            }
+          ]
+        },
+        "responseSchemas": [],
         "successCodes": [
           "success.accounts_logged_out"
         ],
         "errorCodes": [
           "error.accounts_refresh_token_invalid",
+          "error.throttled",
           "error.validation_failed"
         ]
       },
@@ -1305,47 +1369,46 @@
       "path": "/api/v1/accounts/auth/refresh/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 17,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 105,
         "symbol": null
       },
       "metadata": {
         "routeName": "accounts:refresh",
-        "handler": "RefreshView.post",
-        "permissionClasses": [
-          "AllowAny"
-        ],
+        "handler": "bemfarma.modules.accounts.api.routes.refresh",
         "public": true,
+        "authentication": [],
+        "rateLimited": true,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": {
+          "name": "RefreshTokenSchema",
+          "fields": [
+            {
+              "name": "refresh_token",
+              "type": "str"
+            }
+          ]
+        },
+        "responseSchemas": [
           {
-            "name": "RefreshTokenSerializer",
-            "fields": [
-              {
-                "name": "refresh_token",
-                "type": "CharField"
-              }
-            ]
-          },
-          {
-            "name": "TokenPairSerializer",
+            "name": "TokenPairSchema",
             "fields": [
               {
                 "name": "access_token",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "refresh_token",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "access_expires_at",
-                "type": "DateTimeField"
+                "type": "datetime"
               },
               {
                 "name": "refresh_expires_at",
-                "type": "DateTimeField"
+                "type": "datetime"
               }
             ]
           }
@@ -1354,6 +1417,7 @@
           "success.accounts_session_refreshed"
         ],
         "errorCodes": [
+          "error.throttled",
           "error.validation_failed"
         ]
       },
@@ -1373,103 +1437,104 @@
       "path": "/api/v1/accounts/me/addresses/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 20,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 150,
         "symbol": null
       },
       "metadata": {
-        "routeName": "accounts:address-list",
-        "handler": "AddressListView.post",
-        "permissionClasses": [
-          "IsAuthenticated"
-        ],
+        "routeName": "accounts:address-add",
+        "handler": "bemfarma.modules.accounts.api.routes.add_address",
         "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": {
+          "name": "AddressInputSchema",
+          "fields": [
+            {
+              "name": "recipient_name",
+              "type": "str"
+            },
+            {
+              "name": "postal_code",
+              "type": "str"
+            },
+            {
+              "name": "street",
+              "type": "str"
+            },
+            {
+              "name": "number",
+              "type": "str"
+            },
+            {
+              "name": "complement",
+              "type": "str"
+            },
+            {
+              "name": "district",
+              "type": "str"
+            },
+            {
+              "name": "city",
+              "type": "str"
+            },
+            {
+              "name": "state",
+              "type": "BrazilianState"
+            },
+            {
+              "name": "make_default",
+              "type": "bool"
+            }
+          ]
+        },
+        "responseSchemas": [
           {
-            "name": "AddressInputSerializer",
-            "fields": [
-              {
-                "name": "recipient_name",
-                "type": "CharField"
-              },
-              {
-                "name": "postal_code",
-                "type": "CharField"
-              },
-              {
-                "name": "street",
-                "type": "CharField"
-              },
-              {
-                "name": "number",
-                "type": "CharField"
-              },
-              {
-                "name": "complement",
-                "type": "CharField"
-              },
-              {
-                "name": "district",
-                "type": "CharField"
-              },
-              {
-                "name": "city",
-                "type": "CharField"
-              },
-              {
-                "name": "state",
-                "type": "ChoiceField"
-              },
-              {
-                "name": "make_default",
-                "type": "BooleanField"
-              }
-            ]
-          },
-          {
-            "name": "AddressSerializer",
+            "name": "AddressSchema",
             "fields": [
               {
                 "name": "id",
-                "type": "UUIDField"
+                "type": "UUID"
               },
               {
                 "name": "recipient_name",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "postal_code",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "street",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "number",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "complement",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "district",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "city",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "state",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "is_default",
-                "type": "BooleanField"
+                "type": "bool"
               }
             ]
           }
@@ -1480,7 +1545,7 @@
         "errorCodes": [
           "error.accounts_customer_not_found",
           "error.accounts_invalid_address",
-          "error.forbidden",
+          "error.auth_token_invalid",
           "error.not_authenticated",
           "error.validation_failed"
         ]
@@ -1501,59 +1566,58 @@
       "path": "/api/v1/accounts/register/",
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/urls.py",
-        "line": 15,
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 72,
         "symbol": null
       },
       "metadata": {
         "routeName": "accounts:register",
-        "handler": "RegisterView.post",
-        "permissionClasses": [
-          "AllowAny"
-        ],
+        "handler": "bemfarma.modules.accounts.api.routes.register",
         "public": true,
+        "authentication": [],
+        "rateLimited": true,
         "pathParameters": [],
         "queryParameters": [],
-        "responseSerializers": [
+        "requestSchema": {
+          "name": "RegisterSchema",
+          "fields": [
+            {
+              "name": "email",
+              "type": "EmailStr"
+            },
+            {
+              "name": "password",
+              "type": "str"
+            },
+            {
+              "name": "full_name",
+              "type": "str"
+            },
+            {
+              "name": "cpf",
+              "type": "str"
+            }
+          ]
+        },
+        "responseSchemas": [
           {
-            "name": "RegisterSerializer",
-            "fields": [
-              {
-                "name": "email",
-                "type": "EmailField"
-              },
-              {
-                "name": "password",
-                "type": "CharField"
-              },
-              {
-                "name": "full_name",
-                "type": "CharField"
-              },
-              {
-                "name": "cpf",
-                "type": "CharField"
-              }
-            ]
-          },
-          {
-            "name": "CustomerSerializer",
+            "name": "CustomerSchema",
             "fields": [
               {
                 "name": "id",
-                "type": "UUIDField"
+                "type": "UUID"
               },
               {
                 "name": "email",
-                "type": "EmailField"
+                "type": "str"
               },
               {
                 "name": "full_name",
-                "type": "CharField"
+                "type": "str"
               },
               {
                 "name": "masked_cpf",
-                "type": "CharField"
+                "type": "str | None"
               }
             ]
           }
@@ -1562,6 +1626,7 @@
           "success.accounts_customer_registered"
         ],
         "errorCodes": [
+          "error.throttled",
           "error.validation_failed"
         ]
       },
@@ -1581,8 +1646,8 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       },
       "metadata": {
@@ -1608,8 +1673,8 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       },
       "metadata": {
@@ -1635,8 +1700,8 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       },
       "metadata": {
@@ -1662,8 +1727,8 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       },
       "metadata": {
@@ -1679,27 +1744,30 @@
       }
     },
     {
-      "id": "handler:accounts.AddressListView",
+      "id": "handler:accounts.add_address",
       "type": "handler",
       "layer": "api",
-      "label": "AddressListView",
+      "label": "add_address",
       "group": "accounts",
       "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 135,
-        "symbol": "AddressListView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 151,
+        "symbol": "add_address"
       },
       "metadata": {
         "methods": [
-          "GET",
           "POST"
         ],
-        "permissionClasses": [
-          "IsAuthenticated"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.modules.accounts.api.routes.current_customer_id",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
         ]
       },
       "layout": {
@@ -1708,26 +1776,30 @@
       }
     },
     {
-      "id": "handler:accounts.LoginView",
+      "id": "handler:accounts.list_addresses",
       "type": "handler",
       "layer": "api",
-      "label": "LoginView",
+      "label": "list_addresses",
       "group": "accounts",
       "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 74,
-        "symbol": "LoginView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 143,
+        "symbol": "list_addresses"
       },
       "metadata": {
         "methods": [
-          "POST"
+          "GET"
         ],
-        "permissionClasses": [
-          "AllowAny"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.modules.accounts.api.routes.current_customer_id",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
         ]
       },
       "layout": {
@@ -1736,26 +1808,29 @@
       }
     },
     {
-      "id": "handler:accounts.LogoutView",
+      "id": "handler:accounts.login",
       "type": "handler",
       "layer": "api",
-      "label": "LogoutView",
+      "label": "login",
       "group": "accounts",
       "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 106,
-        "symbol": "LogoutView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 93,
+        "symbol": "login"
       },
       "metadata": {
         "methods": [
           "POST"
         ],
-        "permissionClasses": [
-          "AllowAny"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session",
+          "bemfarma.platform.http.rate_limit.rate_limited.<locals>.check"
         ]
       },
       "layout": {
@@ -1764,26 +1839,29 @@
       }
     },
     {
-      "id": "handler:accounts.ProfileView",
+      "id": "handler:accounts.logout",
       "type": "handler",
       "layer": "api",
-      "label": "ProfileView",
+      "label": "logout",
       "group": "accounts",
       "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 120,
-        "symbol": "ProfileView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 119,
+        "symbol": "logout"
       },
       "metadata": {
         "methods": [
-          "GET"
+          "POST"
         ],
-        "permissionClasses": [
-          "IsAuthenticated"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session",
+          "bemfarma.platform.http.rate_limit.rate_limited.<locals>.check"
         ]
       },
       "layout": {
@@ -1792,26 +1870,30 @@
       }
     },
     {
-      "id": "handler:accounts.RefreshView",
+      "id": "handler:accounts.profile",
       "type": "handler",
       "layer": "api",
-      "label": "RefreshView",
+      "label": "profile",
       "group": "accounts",
       "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 90,
-        "symbol": "RefreshView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 130,
+        "symbol": "profile"
       },
       "metadata": {
         "methods": [
-          "POST"
+          "GET"
         ],
-        "permissionClasses": [
-          "AllowAny"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.modules.accounts.api.routes.current_customer_id",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
         ]
       },
       "layout": {
@@ -1820,26 +1902,29 @@
       }
     },
     {
-      "id": "handler:accounts.RegisterView",
+      "id": "handler:accounts.refresh",
       "type": "handler",
       "layer": "api",
-      "label": "RegisterView",
+      "label": "refresh",
       "group": "accounts",
       "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 53,
-        "symbol": "RegisterView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 106,
+        "symbol": "refresh"
       },
       "metadata": {
         "methods": [
           "POST"
         ],
-        "permissionClasses": [
-          "AllowAny"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session",
+          "bemfarma.platform.http.rate_limit.rate_limited.<locals>.check"
         ]
       },
       "layout": {
@@ -1848,26 +1933,29 @@
       }
     },
     {
-      "id": "handler:catalog.ProductDetailView",
+      "id": "handler:accounts.register",
       "type": "handler",
       "layer": "api",
-      "label": "ProductDetailView",
-      "group": "catalog",
-      "description": "Public detail of one active product.",
+      "label": "register",
+      "group": "accounts",
+      "description": null,
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/catalog/api/views.py",
-        "line": 51,
-        "symbol": "ProductDetailView"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 73,
+        "symbol": "register"
       },
       "metadata": {
         "methods": [
-          "GET"
+          "POST"
         ],
-        "permissionClasses": [
-          "AllowAny"
+        "dependencies": [
+          "bemfarma.modules.accounts.api.routes.accounts_service",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session",
+          "bemfarma.platform.http.rate_limit.rate_limited.<locals>.check"
         ]
       },
       "layout": {
@@ -1876,26 +1964,27 @@
       }
     },
     {
-      "id": "handler:catalog.ProductListView",
+      "id": "handler:catalog.list_products",
       "type": "handler",
       "layer": "api",
-      "label": "ProductListView",
+      "label": "list_products",
       "group": "catalog",
       "description": "Public, paginated listing of active products. Prices belong to the pricing context.",
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/catalog/api/views.py",
-        "line": 23,
-        "symbol": "ProductListView"
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": 34,
+        "symbol": "list_products"
       },
       "metadata": {
         "methods": [
           "GET"
         ],
-        "permissionClasses": [
-          "AllowAny"
+        "dependencies": [
+          "bemfarma.modules.catalog.api.routes.catalog_service",
+          "bemfarma.platform.http.dependencies.get_session"
         ]
       },
       "layout": {
@@ -1904,59 +1993,126 @@
       }
     },
     {
-      "id": "handler:project.ArchitectureGraphView",
+      "id": "handler:catalog.retrieve_product",
       "type": "handler",
       "layer": "api",
-      "label": "ArchitectureGraphView",
+      "label": "retrieve_product",
+      "group": "catalog",
+      "description": "Public detail of one active product.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": 55,
+        "symbol": "retrieve_product"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "dependencies": [
+          "bemfarma.modules.catalog.api.routes.catalog_service",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 9
+      }
+    },
+    {
+      "id": "handler:project.architecture_graph",
+      "type": "handler",
+      "layer": "api",
+      "label": "architecture_graph",
       "group": "project",
       "description": "Normalized architecture graph rendered by the /docs-diagram page (staff only).",
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/architecture/api/views.py",
-        "line": 56,
-        "symbol": "ArchitectureGraphView"
+        "file": "backend/bemfarma/architecture/api/routes.py",
+        "line": 40,
+        "symbol": "architecture_graph"
       },
       "metadata": {
         "methods": [
           "GET"
         ],
-        "permissionClasses": [
-          "DocsDiagramAccessPermission"
+        "dependencies": [
+          "bemfarma.architecture.api.dependencies.get_app_settings",
+          "bemfarma.architecture.api.dependencies.require_enabled",
+          "bemfarma.architecture.api.dependencies.require_staff",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
         ]
       },
       "layout": {
         "column": 2,
-        "row": 10
+        "row": 11
       }
     },
     {
-      "id": "handler:project.ArchitectureMetadataView",
+      "id": "handler:project.architecture_metadata",
       "type": "handler",
       "layer": "api",
-      "label": "ArchitectureMetadataView",
+      "label": "architecture_metadata",
       "group": "project",
       "description": "Schema version, stack, groups, statistics, and known limitations, without nodes and edges.",
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/architecture/api/views.py",
-        "line": 68,
-        "symbol": "ArchitectureMetadataView"
+        "file": "backend/bemfarma/architecture/api/routes.py",
+        "line": 48,
+        "symbol": "architecture_metadata"
       },
       "metadata": {
         "methods": [
           "GET"
         ],
-        "permissionClasses": [
-          "DocsDiagramAccessPermission"
+        "dependencies": [
+          "bemfarma.architecture.api.dependencies.get_app_settings",
+          "bemfarma.architecture.api.dependencies.require_enabled",
+          "bemfarma.architecture.api.dependencies.require_staff",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
         ]
       },
       "layout": {
         "column": 2,
-        "row": 11
+        "row": 12
+      }
+    },
+    {
+      "id": "handler:project.health",
+      "type": "handler",
+      "layer": "api",
+      "label": "health",
+      "group": "project",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/health/routes.py",
+        "line": 24,
+        "symbol": "health"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "dependencies": [
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 13
       }
     },
     {
@@ -1971,7 +2127,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/models.py",
-        "line": 79,
+        "line": 41,
         "symbol": "Address"
       },
       "metadata": {
@@ -1979,29 +2135,15 @@
         "table": "address",
         "fields": [
           {
-            "name": "created_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
-            "name": "updated_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
             "name": "id",
-            "type": "UUIDField",
+            "type": "Uuid",
             "primaryKey": true,
             "nullable": false,
             "relation": null
           },
           {
-            "name": "user",
-            "type": "ForeignKey",
+            "name": "user_id",
+            "type": "Uuid",
             "primaryKey": false,
             "nullable": false,
             "relation": "many-to-one",
@@ -2009,63 +2151,77 @@
           },
           {
             "name": "recipient_name",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "postal_code",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "street",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "number",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "complement",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "district",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "city",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "state",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "is_default",
-            "type": "BooleanField",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
             "primaryKey": false,
             "nullable": false,
             "relation": null
@@ -2090,7 +2246,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/models.py",
-        "line": 104,
+        "line": 69,
         "symbol": "RefreshToken"
       },
       "metadata": {
@@ -2098,29 +2254,15 @@
         "table": "refresh_token",
         "fields": [
           {
-            "name": "created_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
-            "name": "updated_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
             "name": "id",
-            "type": "UUIDField",
+            "type": "Uuid",
             "primaryKey": true,
             "nullable": false,
             "relation": null
           },
           {
-            "name": "user",
-            "type": "ForeignKey",
+            "name": "user_id",
+            "type": "Uuid",
             "primaryKey": false,
             "nullable": false,
             "relation": "many-to-one",
@@ -2128,23 +2270,37 @@
           },
           {
             "name": "family_id",
-            "type": "UUIDField",
+            "type": "Uuid",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "expires_at",
-            "type": "DateTimeField",
+            "type": "DateTime",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "revoked_at",
-            "type": "DateTimeField",
+            "type": "DateTime",
             "primaryKey": false,
             "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
             "relation": null
           }
         ],
@@ -2167,7 +2323,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/models.py",
-        "line": 40,
+        "line": 17,
         "symbol": "User"
       },
       "metadata": {
@@ -2175,78 +2331,78 @@
         "table": "user",
         "fields": [
           {
-            "name": "password",
-            "type": "CharField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
-            "name": "last_login",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": true,
-            "relation": null
-          },
-          {
-            "name": "created_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
-            "name": "updated_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
             "name": "id",
-            "type": "UUIDField",
+            "type": "Uuid",
             "primaryKey": true,
             "nullable": false,
             "relation": null
           },
           {
             "name": "email",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
+            "name": "password",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "last_login",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
             "name": "full_name",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "cpf",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "is_active",
-            "type": "BooleanField",
+            "type": "Boolean",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "is_staff",
-            "type": "BooleanField",
+            "type": "Boolean",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "is_superuser",
-            "type": "BooleanField",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
             "primaryKey": false,
             "nullable": false,
             "relation": null
@@ -2271,7 +2427,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/models.py",
-        "line": 44,
+        "line": 43,
         "symbol": "PmcEntry"
       },
       "metadata": {
@@ -2279,29 +2435,15 @@
         "table": "pmc_entry",
         "fields": [
           {
-            "name": "created_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
-            "name": "updated_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
             "name": "id",
-            "type": "UUIDField",
+            "type": "Uuid",
             "primaryKey": true,
             "nullable": false,
             "relation": null
           },
           {
-            "name": "product",
-            "type": "ForeignKey",
+            "name": "product_id",
+            "type": "Uuid",
             "primaryKey": false,
             "nullable": false,
             "relation": "many-to-one",
@@ -2309,37 +2451,51 @@
           },
           {
             "name": "state",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "max_price_cents",
-            "type": "PositiveIntegerField",
+            "type": "Integer",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "source",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "effective_from",
-            "type": "DateField",
+            "type": "Date",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "effective_to",
-            "type": "DateField",
+            "type": "Date",
             "primaryKey": false,
             "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
             "relation": null
           }
         ],
@@ -2362,7 +2518,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/models.py",
-        "line": 21,
+        "line": 17,
         "symbol": "Product"
       },
       "metadata": {
@@ -2370,106 +2526,106 @@
         "table": "product",
         "fields": [
           {
-            "name": "created_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
-            "name": "updated_at",
-            "type": "DateTimeField",
-            "primaryKey": false,
-            "nullable": false,
-            "relation": null
-          },
-          {
             "name": "id",
-            "type": "UUIDField",
+            "type": "Uuid",
             "primaryKey": true,
             "nullable": false,
             "relation": null
           },
           {
             "name": "sku_code",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "name",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "active_ingredient",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "concentration",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "presentation",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "manufacturer",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "anvisa_registration",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "ean",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "label_classification",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "product_type",
-            "type": "CharField",
+            "type": "String",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "continuous_use",
-            "type": "BooleanField",
+            "type": "Boolean",
             "primaryKey": false,
             "nullable": false,
             "relation": null
           },
           {
             "name": "is_active",
-            "type": "BooleanField",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
             "primaryKey": false,
             "nullable": false,
             "relation": null
@@ -2549,8 +2705,7 @@
             "field": "order_id",
             "note": "Soft link to the ordering context (no physical foreign key)."
           }
-        ],
-        "orm": "sqlalchemy"
+        ]
       },
       "layout": {
         "column": 6,
@@ -2614,8 +2769,7 @@
             "target": "inventory.StockItem"
           }
         ],
-        "softLinks": [],
-        "orm": "sqlalchemy"
+        "softLinks": []
       },
       "layout": {
         "column": 6,
@@ -2703,8 +2857,7 @@
             "field": "sku_id",
             "note": "Soft link to the catalog product (no physical foreign key)."
           }
-        ],
-        "orm": "sqlalchemy"
+        ]
       },
       "layout": {
         "column": 6,
@@ -2766,8 +2919,7 @@
             "relation": null
           }
         ],
-        "softLinks": [],
-        "orm": "sqlalchemy"
+        "softLinks": []
       },
       "layout": {
         "column": 6,
@@ -2871,8 +3023,7 @@
             "relation": null
           }
         ],
-        "softLinks": [],
-        "orm": "sqlalchemy"
+        "softLinks": []
       },
       "layout": {
         "column": 6,
@@ -2890,15 +3041,15 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/accounts/apps.py",
+        "file": "backend/bemfarma/modules/accounts/__init__.py",
         "line": null,
         "symbol": null
       },
       "metadata": {
         "package": "bemfarma.modules.accounts",
         "status": "implemented",
-        "useCases": 8,
-        "policies": 1,
+        "useCases": 11,
+        "policies": 3,
         "models": 3,
         "publicSymbols": [
           "AccountsError",
@@ -2918,8 +3069,11 @@
           "TokenPairDTO",
           "WeakPasswordError",
           "add_address",
+          "create_staff_user",
           "get_address",
           "get_customer",
+          "is_active_staff",
+          "is_active_user",
           "list_addresses",
           "login",
           "logout",
@@ -2929,7 +3083,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 11
+        "row": 10
       }
     },
     {
@@ -2943,7 +3097,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/catalog/apps.py",
+        "file": "backend/bemfarma/modules/catalog/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -2975,7 +3129,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 12
+        "row": 11
       }
     },
     {
@@ -2989,7 +3143,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/compliance/apps.py",
+        "file": "backend/bemfarma/modules/compliance/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3003,7 +3157,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 19
+        "row": 18
       }
     },
     {
@@ -3041,7 +3195,7 @@
       "metadata": {
         "directory": "frontend/src/features/architecture",
         "status": "implemented",
-        "files": 22
+        "files": 24
       },
       "layout": {
         "column": 0,
@@ -3164,7 +3318,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/fulfillment/apps.py",
+        "file": "backend/bemfarma/modules/fulfillment/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3178,7 +3332,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 18
+        "row": 17
       }
     },
     {
@@ -3192,7 +3346,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/inventory/apps.py",
+        "file": "backend/bemfarma/modules/inventory/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3222,7 +3376,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 13
+        "row": 12
       }
     },
     {
@@ -3236,7 +3390,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/notifications/apps.py",
+        "file": "backend/bemfarma/modules/notifications/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3250,7 +3404,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 20
+        "row": 19
       }
     },
     {
@@ -3264,7 +3418,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/ordering/apps.py",
+        "file": "backend/bemfarma/modules/ordering/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3278,7 +3432,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 15
+        "row": 14
       }
     },
     {
@@ -3292,7 +3446,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/payments/apps.py",
+        "file": "backend/bemfarma/modules/payments/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3306,7 +3460,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 17
+        "row": 16
       }
     },
     {
@@ -3315,7 +3469,7 @@
       "layer": "infrastructure",
       "label": "platform.auth",
       "group": "platform",
-      "description": "JWT issuing, verification, and the DRF authentication class (ADR 0011).",
+      "description": "JWT issuing and verification, and the FastAPI bearer dependency (ADR 0011).",
       "method": null,
       "path": null,
       "confidence": "verified",
@@ -3356,29 +3510,6 @@
       }
     },
     {
-      "id": "module:platform.django_models",
-      "type": "module",
-      "layer": "infrastructure",
-      "label": "platform.django_models",
-      "group": "platform",
-      "description": "Django model base of the contexts not yet ported to SQLAlchemy; removed in the cleanup (ADR 0015).",
-      "method": null,
-      "path": null,
-      "confidence": "verified",
-      "source": {
-        "file": "backend/bemfarma/platform/django_models.py",
-        "line": null,
-        "symbol": null
-      },
-      "metadata": {
-        "package": "bemfarma.platform.django_models"
-      },
-      "layout": {
-        "column": 9,
-        "row": 5
-      }
-    },
-    {
       "id": "module:platform.health",
       "type": "module",
       "layer": "infrastructure",
@@ -3398,7 +3529,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 6
+        "row": 5
       }
     },
     {
@@ -3421,7 +3552,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 7
+        "row": 6
       }
     },
     {
@@ -3444,7 +3575,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 8
+        "row": 7
       }
     },
     {
@@ -3467,7 +3598,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 9
+        "row": 8
       }
     },
     {
@@ -3490,7 +3621,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 10
+        "row": 9
       }
     },
     {
@@ -3504,7 +3635,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/prescriptions/apps.py",
+        "file": "backend/bemfarma/modules/prescriptions/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3518,7 +3649,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 16
+        "row": 15
       }
     },
     {
@@ -3532,7 +3663,7 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/bemfarma/modules/pricing/apps.py",
+        "file": "backend/bemfarma/modules/pricing/__init__.py",
         "line": null,
         "symbol": null
       },
@@ -3546,7 +3677,7 @@
       },
       "layout": {
         "column": 9,
-        "row": 14
+        "row": 13
       }
     },
     {
@@ -3669,6 +3800,29 @@
       }
     },
     {
+      "id": "policy:accounts.common_passwords",
+      "type": "policy",
+      "layer": "domain",
+      "label": "common_passwords",
+      "group": "accounts",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/policies.py",
+        "line": 44,
+        "symbol": "common_passwords"
+      },
+      "metadata": {
+        "parameters": []
+      },
+      "layout": {
+        "column": 5,
+        "row": 0
+      }
+    },
+    {
       "id": "policy:accounts.normalize_address",
       "type": "policy",
       "layer": "domain",
@@ -3680,7 +3834,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/policies.py",
-        "line": 9,
+        "line": 21,
         "symbol": "normalize_address"
       },
       "metadata": {
@@ -3690,7 +3844,34 @@
       },
       "layout": {
         "column": 5,
-        "row": 0
+        "row": 1
+      }
+    },
+    {
+      "id": "policy:accounts.password_problems",
+      "type": "policy",
+      "layer": "domain",
+      "label": "password_problems",
+      "group": "accounts",
+      "description": "Reasons a password is too weak; empty when it is acceptable.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/policies.py",
+        "line": 65,
+        "symbol": "password_problems"
+      },
+      "metadata": {
+        "parameters": [
+          "password",
+          "email",
+          "full_name"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 2
       }
     },
     {
@@ -3715,7 +3896,7 @@
       },
       "layout": {
         "column": 5,
-        "row": 1
+        "row": 3
       }
     },
     {
@@ -3744,7 +3925,7 @@
       },
       "layout": {
         "column": 5,
-        "row": 2
+        "row": 4
       }
     },
     {
@@ -3771,7 +3952,7 @@
       },
       "layout": {
         "column": 5,
-        "row": 3
+        "row": 5
       }
     },
     {
@@ -3796,7 +3977,7 @@
       },
       "layout": {
         "column": 5,
-        "row": 4
+        "row": 6
       }
     },
     {
@@ -3811,19 +3992,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/queries.py",
-        "line": 25,
+        "line": 34,
         "symbol": "get_address"
       },
       "metadata": {
         "kind": "query",
         "parameters": [
+          "session",
           "customer_id",
           "address_id"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 1
+        "row": 2
       }
     },
     {
@@ -3838,18 +4020,73 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/queries.py",
-        "line": 11,
+        "line": 15,
         "symbol": "get_customer"
       },
       "metadata": {
         "kind": "query",
         "parameters": [
+          "session",
           "customer_id"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 2
+        "row": 3
+      }
+    },
+    {
+      "id": "query:accounts.is_active_staff",
+      "type": "use_case",
+      "layer": "application",
+      "label": "is_active_staff",
+      "group": "accounts",
+      "description": "Whether the user may open the staff tools (such as /docs-diagram).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 55,
+        "symbol": "is_active_staff"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "user_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 4
+      }
+    },
+    {
+      "id": "query:accounts.is_active_user",
+      "type": "use_case",
+      "layer": "application",
+      "label": "is_active_user",
+      "group": "accounts",
+      "description": "Whether an access token's subject may still use the API.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 47,
+        "symbol": "is_active_user"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "user_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 5
       }
     },
     {
@@ -3864,18 +4101,19 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/queries.py",
-        "line": 18,
+        "line": 23,
         "symbol": "list_addresses"
       },
       "metadata": {
         "kind": "query",
         "parameters": [
+          "session",
           "customer_id"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 3
+        "row": 6
       }
     },
     {
@@ -3890,12 +4128,13 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/queries.py",
-        "line": 35,
+        "line": 45,
         "symbol": "get_applicable_pmc"
       },
       "metadata": {
         "kind": "query",
         "parameters": [
+          "session",
           "product_id",
           "state",
           "on_date"
@@ -3903,7 +4142,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 9
+        "row": 12
       }
     },
     {
@@ -3918,19 +4157,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/queries.py",
-        "line": 15,
+        "line": 17,
         "symbol": "get_product"
       },
       "metadata": {
         "kind": "query",
         "parameters": [
+          "session",
           "product_id",
           "active_only"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 10
+        "row": 13
       }
     },
     {
@@ -3945,19 +4185,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/catalog/queries.py",
-        "line": 25,
+        "line": 28,
         "symbol": "list_active_products"
       },
       "metadata": {
         "kind": "query",
         "parameters": [
+          "session",
           "limit",
           "offset"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 11
+        "row": 14
       }
     },
     {
@@ -3985,7 +4226,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 15
+        "row": 18
       }
     },
     {
@@ -3999,13 +4240,13 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 195,
-        "symbol": "CELERY_BROKER_URL"
+        "file": "backend/config/environment.py",
+        "line": 51,
+        "symbol": "redis_url"
       },
       "metadata": {
         "scheme": "redis",
-        "setting": "CELERY_BROKER_URL"
+        "setting": "redis_url"
       },
       "layout": {
         "column": 7,
@@ -4023,13 +4264,13 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 241,
-        "symbol": "CELERY_BEAT_SCHEDULE"
+        "file": "backend/config/celery.py",
+        "line": 44,
+        "symbol": "beat_schedule"
       },
       "metadata": {
         "task": "inventory.expire_reservations",
-        "schedule": "INVENTORY_EXPIRATION_INTERVAL",
+        "schedule": "INVENTORY_EXPIRATION_INTERVAL_SECONDS",
         "taskFound": true
       },
       "layout": {
@@ -4048,13 +4289,13 @@
       "path": null,
       "confidence": "verified",
       "source": {
-        "file": "backend/config/settings.py",
-        "line": 237,
-        "symbol": "CELERY_BEAT_SCHEDULE"
+        "file": "backend/config/celery.py",
+        "line": 40,
+        "symbol": "beat_schedule"
       },
       "metadata": {
         "task": "messaging.relay_outbox",
-        "schedule": "MESSAGING_RELAY_INTERVAL",
+        "schedule": "MESSAGING_RELAY_INTERVAL_SECONDS",
         "taskFound": true
       },
       "layout": {
@@ -4096,8 +4337,11 @@
           "TokenPairDTO",
           "WeakPasswordError",
           "add_address",
+          "create_staff_user",
           "get_address",
           "get_customer",
+          "is_active_staff",
+          "is_active_user",
           "list_addresses",
           "login",
           "logout",
@@ -4107,7 +4351,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 10
+        "row": 12
       }
     },
     {
@@ -4148,7 +4392,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 11
+        "row": 13
       }
     },
     {
@@ -4187,7 +4431,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 12
+        "row": 14
       }
     },
     {
@@ -4252,6 +4496,32 @@
       }
     },
     {
+      "id": "service:messaging.dependencies.configure_messaging",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "dependencies.configure_messaging",
+      "group": "platform",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/dependencies.py",
+        "line": 23,
+        "symbol": "configure_messaging"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.dependencies",
+        "parameters": [
+          "settings"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 2
+      }
+    },
+    {
       "id": "service:messaging.dependencies.get_event_publisher",
       "type": "service",
       "layer": "infrastructure",
@@ -4263,7 +4533,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/platform/messaging/dependencies.py",
-        "line": 11,
+        "line": 38,
         "symbol": "get_event_publisher"
       },
       "metadata": {
@@ -4272,7 +4542,31 @@
       },
       "layout": {
         "column": 3,
-        "row": 2
+        "row": 3
+      }
+    },
+    {
+      "id": "service:messaging.dependencies.get_messaging_settings",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "dependencies.get_messaging_settings",
+      "group": "platform",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/dependencies.py",
+        "line": 28,
+        "symbol": "get_messaging_settings"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.dependencies",
+        "parameters": []
+      },
+      "layout": {
+        "column": 3,
+        "row": 4
       }
     },
     {
@@ -4301,7 +4595,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 3
+        "row": 5
       }
     },
     {
@@ -4328,7 +4622,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 4
+        "row": 6
       }
     },
     {
@@ -4357,7 +4651,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 5
+        "row": 7
       }
     },
     {
@@ -4391,7 +4685,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 6
+        "row": 8
       }
     },
     {
@@ -4418,7 +4712,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 7
+        "row": 9
       }
     },
     {
@@ -4447,7 +4741,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 8
+        "row": 10
       }
     },
     {
@@ -4473,7 +4767,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 9
+        "row": 11
       }
     },
     {
@@ -4497,7 +4791,7 @@
       },
       "layout": {
         "column": 2,
-        "row": 9
+        "row": 10
       }
     },
     {
@@ -4512,7 +4806,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/platform/messaging/tasks.py",
-        "line": 12,
+        "line": 11,
         "symbol": "relay_outbox_task"
       },
       "metadata": {
@@ -4535,8 +4829,34 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 68,
+        "line": 99,
         "symbol": "add_address"
+      }
+    },
+    {
+      "id": "calls:command:accounts.create_staff_user->policy:accounts.password_problems",
+      "source": "command:accounts.create_staff_user",
+      "target": "policy:accounts.password_problems",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 73,
+        "symbol": "create_staff_user"
+      }
+    },
+    {
+      "id": "calls:command:accounts.register_customer->policy:accounts.password_problems",
+      "source": "command:accounts.register_customer",
+      "target": "policy:accounts.password_problems",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 37,
+        "symbol": "register_customer"
       }
     },
     {
@@ -4548,7 +4868,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 23,
+        "line": 25,
         "symbol": "create_product"
       }
     },
@@ -4561,7 +4881,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 46,
+        "line": 52,
         "symbol": "record_pmc"
       }
     },
@@ -4644,120 +4964,146 @@
       }
     },
     {
-      "id": "calls:handler:accounts.AddressListView->command:accounts.add_address",
-      "source": "handler:accounts.AddressListView",
+      "id": "calls:handler:accounts.add_address->command:accounts.add_address",
+      "source": "handler:accounts.add_address",
       "target": "command:accounts.add_address",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 148,
-        "symbol": "post"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 151,
+        "symbol": "add_address"
       }
     },
     {
-      "id": "calls:handler:accounts.AddressListView->query:accounts.list_addresses",
-      "source": "handler:accounts.AddressListView",
+      "id": "calls:handler:accounts.list_addresses->query:accounts.list_addresses",
+      "source": "handler:accounts.list_addresses",
       "target": "query:accounts.list_addresses",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 136,
-        "symbol": "get"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 143,
+        "symbol": "list_addresses"
       }
     },
     {
-      "id": "calls:handler:accounts.LoginView->command:accounts.login",
-      "source": "handler:accounts.LoginView",
+      "id": "calls:handler:accounts.login->command:accounts.login",
+      "source": "handler:accounts.login",
       "target": "command:accounts.login",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 75,
-        "symbol": "post"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 93,
+        "symbol": "login"
       }
     },
     {
-      "id": "calls:handler:accounts.LogoutView->command:accounts.logout",
-      "source": "handler:accounts.LogoutView",
+      "id": "calls:handler:accounts.logout->command:accounts.logout",
+      "source": "handler:accounts.logout",
       "target": "command:accounts.logout",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 107,
-        "symbol": "post"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 119,
+        "symbol": "logout"
       }
     },
     {
-      "id": "calls:handler:accounts.ProfileView->query:accounts.get_customer",
-      "source": "handler:accounts.ProfileView",
+      "id": "calls:handler:accounts.profile->query:accounts.get_customer",
+      "source": "handler:accounts.profile",
       "target": "query:accounts.get_customer",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 121,
-        "symbol": "get"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 130,
+        "symbol": "profile"
       }
     },
     {
-      "id": "calls:handler:accounts.RefreshView->command:accounts.refresh_session",
-      "source": "handler:accounts.RefreshView",
+      "id": "calls:handler:accounts.refresh->command:accounts.refresh_session",
+      "source": "handler:accounts.refresh",
       "target": "command:accounts.refresh_session",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 91,
-        "symbol": "post"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 106,
+        "symbol": "refresh"
       }
     },
     {
-      "id": "calls:handler:accounts.RegisterView->command:accounts.register_customer",
-      "source": "handler:accounts.RegisterView",
+      "id": "calls:handler:accounts.register->command:accounts.register_customer",
+      "source": "handler:accounts.register",
       "target": "command:accounts.register_customer",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
-        "line": 54,
-        "symbol": "post"
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 73,
+        "symbol": "register"
       }
     },
     {
-      "id": "calls:handler:catalog.ProductDetailView->query:catalog.get_product",
-      "source": "handler:catalog.ProductDetailView",
-      "target": "query:catalog.get_product",
-      "type": "calls",
-      "label": null,
-      "confidence": "inferred",
-      "evidence": {
-        "file": "backend/bemfarma/modules/catalog/api/views.py",
-        "line": 56,
-        "symbol": "get"
-      }
-    },
-    {
-      "id": "calls:handler:catalog.ProductListView->query:catalog.list_active_products",
-      "source": "handler:catalog.ProductListView",
+      "id": "calls:handler:catalog.list_products->query:catalog.list_active_products",
+      "source": "handler:catalog.list_products",
       "target": "query:catalog.list_active_products",
       "type": "calls",
       "label": null,
       "confidence": "inferred",
       "evidence": {
-        "file": "backend/bemfarma/modules/catalog/api/views.py",
-        "line": 28,
-        "symbol": "get"
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": 34,
+        "symbol": "list_products"
+      }
+    },
+    {
+      "id": "calls:handler:catalog.retrieve_product->query:catalog.get_product",
+      "source": "handler:catalog.retrieve_product",
+      "target": "query:catalog.get_product",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": 55,
+        "symbol": "retrieve_product"
+      }
+    },
+    {
+      "id": "calls:handler:project.architecture_graph->query:accounts.is_active_staff",
+      "source": "handler:project.architecture_graph",
+      "target": "query:accounts.is_active_staff",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/architecture/api/routes.py",
+        "line": 40,
+        "symbol": "architecture_graph"
+      }
+    },
+    {
+      "id": "calls:handler:project.architecture_metadata->query:accounts.is_active_staff",
+      "source": "handler:project.architecture_metadata",
+      "target": "query:accounts.is_active_staff",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/architecture/api/routes.py",
+        "line": 48,
+        "symbol": "architecture_metadata"
       }
     },
     {
@@ -4774,6 +5120,32 @@
       }
     },
     {
+      "id": "calls:module:frontend.architecture->endpoint:POST /api/v1/accounts/auth/login/",
+      "source": "module:frontend.architecture",
+      "target": "endpoint:POST /api/v1/accounts/auth/login/",
+      "type": "calls",
+      "label": "fetch",
+      "confidence": "verified",
+      "evidence": {
+        "file": "frontend/src/features/architecture/api/signInStaff.ts",
+        "line": 7,
+        "symbol": null
+      }
+    },
+    {
+      "id": "calls:policy:accounts.password_problems->policy:accounts.common_passwords",
+      "source": "policy:accounts.password_problems",
+      "target": "policy:accounts.common_passwords",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/policies.py",
+        "line": 65,
+        "symbol": "password_problems"
+      }
+    },
+    {
       "id": "calls:service:messaging.consumer.consume_record->service:messaging.inbox.apply_once",
       "source": "service:messaging.consumer.consume_record",
       "target": "service:messaging.inbox.apply_once",
@@ -4787,6 +5159,19 @@
       }
     },
     {
+      "id": "calls:service:messaging.dependencies.get_event_publisher->service:messaging.dependencies.get_messaging_settings",
+      "source": "service:messaging.dependencies.get_event_publisher",
+      "target": "service:messaging.dependencies.get_messaging_settings",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/dependencies.py",
+        "line": 38,
+        "symbol": "get_event_publisher"
+      }
+    },
+    {
       "id": "calls:service:messaging.dependencies.get_event_publisher->service:messaging.kafka.KafkaEventPublisher",
       "source": "service:messaging.dependencies.get_event_publisher",
       "target": "service:messaging.kafka.KafkaEventPublisher",
@@ -4795,7 +5180,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/platform/messaging/dependencies.py",
-        "line": 11,
+        "line": 38,
         "symbol": "get_event_publisher"
       }
     },
@@ -4834,7 +5219,20 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/platform/messaging/tasks.py",
-        "line": 12,
+        "line": 11,
+        "symbol": "relay_outbox_task"
+      }
+    },
+    {
+      "id": "calls:task:messaging.relay_outbox->service:messaging.dependencies.get_messaging_settings",
+      "source": "task:messaging.relay_outbox",
+      "target": "service:messaging.dependencies.get_messaging_settings",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/tasks.py",
+        "line": 11,
         "symbol": "relay_outbox_task"
       }
     },
@@ -4847,7 +5245,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/platform/messaging/tasks.py",
-        "line": 12,
+        "line": 11,
         "symbol": "relay_outbox_task"
       }
     },
@@ -4856,7 +5254,7 @@
       "source": "database:default",
       "target": "container:postgres",
       "type": "connects_to",
-      "label": "engine matches image",
+      "label": "driver matches image",
       "confidence": "inferred",
       "evidence": null
     },
@@ -4901,45 +5299,6 @@
       "source": "container:worker",
       "target": "queue:celery-broker",
       "type": "consumes",
-      "label": null,
-      "confidence": "verified",
-      "evidence": {
-        "file": "compose.yaml",
-        "line": null,
-        "symbol": null
-      }
-    },
-    {
-      "id": "depends_on:container:api->container:kafka",
-      "source": "container:api",
-      "target": "container:kafka",
-      "type": "depends_on",
-      "label": null,
-      "confidence": "verified",
-      "evidence": {
-        "file": "compose.yaml",
-        "line": null,
-        "symbol": null
-      }
-    },
-    {
-      "id": "depends_on:container:api->container:postgres",
-      "source": "container:api",
-      "target": "container:postgres",
-      "type": "depends_on",
-      "label": null,
-      "confidence": "verified",
-      "evidence": {
-        "file": "compose.yaml",
-        "line": null,
-        "symbol": null
-      }
-    },
-    {
-      "id": "depends_on:container:api->container:redis",
-      "source": "container:api",
-      "target": "container:redis",
-      "type": "depends_on",
       "label": null,
       "confidence": "verified",
       "evidence": {
@@ -5113,8 +5472,8 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/config/celery.py",
-        "line": 24,
-        "symbol": "autodiscover_tasks"
+        "line": 34,
+        "symbol": "include"
       }
     },
     {
@@ -5126,14 +5485,23 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/config/celery.py",
-        "line": 24,
-        "symbol": "autodiscover_tasks"
+        "line": 34,
+        "symbol": "include"
       }
     },
     {
       "id": "exposes:service:accounts->command:accounts.add_address",
       "source": "service:accounts",
       "target": "command:accounts.add_address",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->command:accounts.create_staff_user",
+      "source": "service:accounts",
+      "target": "command:accounts.create_staff_user",
       "type": "exposes",
       "label": null,
       "confidence": "verified",
@@ -5188,6 +5556,24 @@
       "id": "exposes:service:accounts->query:accounts.get_customer",
       "source": "service:accounts",
       "target": "query:accounts.get_customer",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->query:accounts.is_active_staff",
+      "source": "service:accounts",
+      "target": "query:accounts.is_active_staff",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:accounts->query:accounts.is_active_user",
+      "source": "service:accounts",
+      "target": "query:accounts.is_active_user",
       "type": "exposes",
       "label": null,
       "confidence": "verified",
@@ -5300,20 +5686,20 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
         "line": null,
         "symbol": null
       }
     },
     {
-      "id": "imports:module:accounts->module:platform.django_models",
+      "id": "imports:module:accounts->module:platform.database",
       "source": "module:accounts",
-      "target": "module:platform.django_models",
+      "target": "module:platform.database",
       "type": "imports",
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/models.py",
+        "file": "backend/bemfarma/modules/accounts/commands.py",
         "line": null,
         "symbol": null
       }
@@ -5326,7 +5712,20 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/views.py",
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:accounts->module:platform.persistence",
+      "source": "module:accounts",
+      "target": "module:platform.persistence",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
         "line": null,
         "symbol": null
       }
@@ -5339,20 +5738,20 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/accounts/api/serializers.py",
+        "file": "backend/bemfarma/modules/accounts/api/schemas.py",
         "line": null,
         "symbol": null
       }
     },
     {
-      "id": "imports:module:catalog->module:platform.django_models",
+      "id": "imports:module:catalog->module:platform.database",
       "source": "module:catalog",
-      "target": "module:platform.django_models",
+      "target": "module:platform.database",
       "type": "imports",
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/catalog/models.py",
+        "file": "backend/bemfarma/modules/catalog/commands.py",
         "line": null,
         "symbol": null
       }
@@ -5365,7 +5764,20 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/catalog/api/views.py",
+        "file": "backend/bemfarma/modules/catalog/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:catalog->module:platform.persistence",
+      "source": "module:catalog",
+      "target": "module:platform.persistence",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/catalog/models.py",
         "line": null,
         "symbol": null
       }
@@ -5378,7 +5790,7 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/bemfarma/modules/catalog/models.py",
+        "file": "backend/bemfarma/modules/catalog/policies.py",
         "line": null,
         "symbol": null
       }
@@ -5469,8 +5881,8 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       }
     },
@@ -5482,8 +5894,8 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       }
     },
@@ -5495,8 +5907,8 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       }
     },
@@ -5508,8 +5920,8 @@
       "label": null,
       "confidence": "verified",
       "evidence": {
-        "file": "backend/config/settings.py",
-        "line": 223,
+        "file": "backend/config/constants.py",
+        "line": 47,
         "symbol": "MESSAGING_EVENT_CONTRACTS"
       }
     },
@@ -5522,7 +5934,20 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/queries.py",
-        "line": 25,
+        "line": 34,
+        "symbol": "get_address"
+      }
+    },
+    {
+      "id": "reads:query:accounts.get_address->model:accounts.User",
+      "source": "query:accounts.get_address",
+      "target": "model:accounts.User",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 34,
         "symbol": "get_address"
       }
     },
@@ -5535,8 +5960,34 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/queries.py",
-        "line": 11,
+        "line": 15,
         "symbol": "get_customer"
+      }
+    },
+    {
+      "id": "reads:query:accounts.is_active_staff->model:accounts.User",
+      "source": "query:accounts.is_active_staff",
+      "target": "model:accounts.User",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 55,
+        "symbol": "is_active_staff"
+      }
+    },
+    {
+      "id": "reads:query:accounts.is_active_user->model:accounts.User",
+      "source": "query:accounts.is_active_user",
+      "target": "model:accounts.User",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 47,
+        "symbol": "is_active_user"
       }
     },
     {
@@ -5548,7 +5999,20 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/queries.py",
-        "line": 18,
+        "line": 23,
+        "symbol": "list_addresses"
+      }
+    },
+    {
+      "id": "reads:query:accounts.list_addresses->model:accounts.User",
+      "source": "query:accounts.list_addresses",
+      "target": "model:accounts.User",
+      "type": "reads",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/queries.py",
+        "line": 23,
         "symbol": "list_addresses"
       }
     },
@@ -5561,7 +6025,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/queries.py",
-        "line": 35,
+        "line": 45,
         "symbol": "get_applicable_pmc"
       }
     },
@@ -5574,7 +6038,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/queries.py",
-        "line": 15,
+        "line": 17,
         "symbol": "get_product"
       }
     },
@@ -5587,7 +6051,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/queries.py",
-        "line": 25,
+        "line": 28,
         "symbol": "list_active_products"
       }
     },
@@ -5627,7 +6091,7 @@
       "source": "model:accounts.Address",
       "target": "model:accounts.User",
       "type": "relates_to",
-      "label": "user (many-to-one)",
+      "label": "user_id (many-to-one)",
       "confidence": "verified",
       "evidence": null
     },
@@ -5636,7 +6100,7 @@
       "source": "model:accounts.RefreshToken",
       "target": "model:accounts.User",
       "type": "relates_to",
-      "label": "user (many-to-one)",
+      "label": "user_id (many-to-one)",
       "confidence": "verified",
       "evidence": null
     },
@@ -5645,7 +6109,7 @@
       "source": "model:catalog.PmcEntry",
       "target": "model:catalog.Product",
       "type": "relates_to",
-      "label": "product (many-to-one)",
+      "label": "product_id (many-to-one)",
       "confidence": "verified",
       "evidence": null
     },
@@ -5668,99 +6132,108 @@
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:GET /api/v1/accounts/me/->handler:accounts.ProfileView",
+      "id": "routes_to:endpoint:GET /api/v1/accounts/me/->handler:accounts.profile",
       "source": "endpoint:GET /api/v1/accounts/me/",
-      "target": "handler:accounts.ProfileView",
+      "target": "handler:accounts.profile",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:GET /api/v1/accounts/me/addresses/->handler:accounts.AddressListView",
+      "id": "routes_to:endpoint:GET /api/v1/accounts/me/addresses/->handler:accounts.list_addresses",
       "source": "endpoint:GET /api/v1/accounts/me/addresses/",
-      "target": "handler:accounts.AddressListView",
+      "target": "handler:accounts.list_addresses",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:GET /api/v1/catalog/products/->handler:catalog.ProductListView",
+      "id": "routes_to:endpoint:GET /api/v1/catalog/products/->handler:catalog.list_products",
       "source": "endpoint:GET /api/v1/catalog/products/",
-      "target": "handler:catalog.ProductListView",
+      "target": "handler:catalog.list_products",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:GET /api/v1/catalog/products/<uuid:product_id>/->handler:catalog.ProductDetailView",
-      "source": "endpoint:GET /api/v1/catalog/products/<uuid:product_id>/",
-      "target": "handler:catalog.ProductDetailView",
+      "id": "routes_to:endpoint:GET /api/v1/catalog/products/{product_id}/->handler:catalog.retrieve_product",
+      "source": "endpoint:GET /api/v1/catalog/products/{product_id}/",
+      "target": "handler:catalog.retrieve_product",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:GET /docs-diagram/data.json->handler:project.ArchitectureGraphView",
+      "id": "routes_to:endpoint:GET /api/v1/health/->handler:project.health",
+      "source": "endpoint:GET /api/v1/health/",
+      "target": "handler:project.health",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /docs-diagram/data.json->handler:project.architecture_graph",
       "source": "endpoint:GET /docs-diagram/data.json",
-      "target": "handler:project.ArchitectureGraphView",
+      "target": "handler:project.architecture_graph",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:GET /docs-diagram/metadata->handler:project.ArchitectureMetadataView",
+      "id": "routes_to:endpoint:GET /docs-diagram/metadata->handler:project.architecture_metadata",
       "source": "endpoint:GET /docs-diagram/metadata",
-      "target": "handler:project.ArchitectureMetadataView",
+      "target": "handler:project.architecture_metadata",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:POST /api/v1/accounts/auth/login/->handler:accounts.LoginView",
+      "id": "routes_to:endpoint:POST /api/v1/accounts/auth/login/->handler:accounts.login",
       "source": "endpoint:POST /api/v1/accounts/auth/login/",
-      "target": "handler:accounts.LoginView",
+      "target": "handler:accounts.login",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:POST /api/v1/accounts/auth/logout/->handler:accounts.LogoutView",
+      "id": "routes_to:endpoint:POST /api/v1/accounts/auth/logout/->handler:accounts.logout",
       "source": "endpoint:POST /api/v1/accounts/auth/logout/",
-      "target": "handler:accounts.LogoutView",
+      "target": "handler:accounts.logout",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:POST /api/v1/accounts/auth/refresh/->handler:accounts.RefreshView",
+      "id": "routes_to:endpoint:POST /api/v1/accounts/auth/refresh/->handler:accounts.refresh",
       "source": "endpoint:POST /api/v1/accounts/auth/refresh/",
-      "target": "handler:accounts.RefreshView",
+      "target": "handler:accounts.refresh",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:POST /api/v1/accounts/me/addresses/->handler:accounts.AddressListView",
+      "id": "routes_to:endpoint:POST /api/v1/accounts/me/addresses/->handler:accounts.add_address",
       "source": "endpoint:POST /api/v1/accounts/me/addresses/",
-      "target": "handler:accounts.AddressListView",
+      "target": "handler:accounts.add_address",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
       "evidence": null
     },
     {
-      "id": "routes_to:endpoint:POST /api/v1/accounts/register/->handler:accounts.RegisterView",
+      "id": "routes_to:endpoint:POST /api/v1/accounts/register/->handler:accounts.register",
       "source": "endpoint:POST /api/v1/accounts/register/",
-      "target": "handler:accounts.RegisterView",
+      "target": "handler:accounts.register",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
@@ -5971,7 +6444,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 68,
+        "line": 99,
         "symbol": "add_address"
       }
     },
@@ -5984,8 +6457,21 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 68,
+        "line": 99,
         "symbol": "add_address"
+      }
+    },
+    {
+      "id": "writes:command:accounts.create_staff_user->model:accounts.User",
+      "source": "command:accounts.create_staff_user",
+      "target": "model:accounts.User",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 73,
+        "symbol": "create_staff_user"
       }
     },
     {
@@ -5997,7 +6483,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 91,
+        "line": 129,
         "symbol": "login"
       }
     },
@@ -6010,7 +6496,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 91,
+        "line": 129,
         "symbol": "login"
       }
     },
@@ -6023,7 +6509,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 133,
+        "line": 185,
         "symbol": "logout"
       }
     },
@@ -6036,7 +6522,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 103,
+        "line": 155,
         "symbol": "refresh_session"
       }
     },
@@ -6049,7 +6535,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 103,
+        "line": 155,
         "symbol": "refresh_session"
       }
     },
@@ -6075,7 +6561,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 23,
+        "line": 25,
         "symbol": "create_product"
       }
     },
@@ -6088,7 +6574,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 46,
+        "line": 52,
         "symbol": "record_pmc"
       }
     },
@@ -6101,7 +6587,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/catalog/commands.py",
-        "line": 46,
+        "line": 52,
         "symbol": "record_pmc"
       }
     },
@@ -6263,38 +6749,38 @@
     }
   ],
   "stats": {
-    "nodes": 116,
-    "edges": 151,
-    "verifiedNodes": 116,
+    "nodes": 123,
+    "edges": 167,
+    "verifiedNodes": 123,
     "inferredNodes": 0,
     "unknownNodes": 0,
-    "verifiedEdges": 108,
-    "inferredEdges": 43,
+    "verifiedEdges": 121,
+    "inferredEdges": 46,
     "endpoints": 12,
     "nodesByType": {
       "page": 2,
-      "module": 28,
+      "module": 27,
       "endpoint": 12,
-      "handler": 10,
-      "service": 13,
-      "use_case": 18,
-      "policy": 5,
+      "handler": 12,
+      "service": 15,
+      "use_case": 21,
+      "policy": 7,
       "model": 10,
       "task": 2,
       "scheduled_job": 2,
       "database": 1,
       "queue": 1,
-      "container": 8,
+      "container": 7,
       "event": 4
     }
   },
   "limitations": [
-    "Discovery is static: Python sources are parsed with ast, and Django registries (URLs, models, settings) are read without executing requests, tasks, or database queries.",
+    "Discovery is static: Python sources are parsed with ast, and the FastAPI routes, SQLAlchemy models, and settings are read without executing requests, tasks, or database queries.",
     "Calls are resolved through module-level imports. A method called on a local object is followed only when a traced function constructs its class (dependency providers); such edges are marked inferred. getattr, callbacks, and Celery .delay()/.apply_async() calls are not traced.",
     "Write versus read access of commands is inferred from the CQRS convention (commands.py writes, queries.py reads); individual ORM operations are not classified.",
-    "Soft links between contexts are inferred from the field help_text; they have no foreign key.",
+    "Soft links between contexts are inferred from the column doc; they have no foreign key.",
     "Frontend-to-backend calls are detected only from string literals in feature api/ files.",
-    "Infrastructure links between Django settings and Compose services are inferred from engines, URL schemes, and image names; environment values are never read.",
-    "Request and response schemas come from DRF serializer declarations; there is no OpenAPI document."
+    "Infrastructure links between settings and Compose services are inferred from the database driver, URL schemes, and image names; environment values are never read.",
+    "Request and response schemas come from the Pydantic models a route declares or builds; error codes come from constants and domain exceptions referenced by the route and its dependencies."
   ]
 }

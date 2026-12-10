@@ -26,3 +26,6 @@ REQUIRED_CLAIMS = [
 
 AUTH_INVALID_CODE = 'error.auth_token_invalid'
 AUTH_EXPIRED_CODE = 'error.auth_token_expired'
+
+AUTHORIZATION_HEADER = 'Authorization'
+AUTHORIZATION_PARTS = 2  # scheme and token

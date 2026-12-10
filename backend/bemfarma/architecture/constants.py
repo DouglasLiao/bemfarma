@@ -24,11 +24,11 @@ CONTEXT_SKIPPED_DIRS = frozenset({'tests', 'migrations', '__pycache__'})
 COMMANDS_FILE = 'commands.py'
 QUERIES_FILE = 'queries.py'
 POLICIES_FILE = 'policies.py'
-PLATFORM_SKIPPED_MODULES = frozenset({'apps', 'constants', 'exceptions', 'models', 'ports', 'tasks'})
+PLATFORM_SKIPPED_MODULES = frozenset({'constants', 'exceptions', 'models', 'ports', 'tasks'})
 EVENT_CONTRACTS_SETTING = 'MESSAGING_EVENT_CONTRACTS'
 SERVICES_FILE = 'services.py'
 TASKS_FILE = 'tasks.py'
-VIEWS_FILE = 'api/views.py'
+ROUTES_FILE = 'api/routes.py'
 
 # Frontend scanning.
 FRONTEND_PAGE_FILE = 'page.tsx'
@@ -38,18 +38,17 @@ FRONTEND_FEATURE_IMPORT_PATTERN = re.compile(r"from\s+'@/features/([a-z0-9-]+)(?
 FRONTEND_PATH_LITERAL_PATTERN = re.compile(r"'(/[A-Za-z0-9_./-]+)'")
 
 # HTTP.
-HTTP_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
-ANY_METHOD = 'ANY'
-SUCCESS_RESPONSE_HELPER = 'success_response'
-ERROR_RESPONSE_HELPER = 'error_response'
-PUBLIC_PERMISSION = 'AllowAny'
-ADMIN_APP_NAME = 'admin'
-QUERY_PARAMS_ATTRIBUTE = 'query_params'
-SERIALIZER_SUFFIX = 'Serializer'
-SERIALIZER_FIELD_SUFFIX = 'Field'
+SCHEMA_SUFFIX = 'Schema'
+SUCCESS_PREFIX = 'success.'
+ERROR_PREFIX = 'error.'
 ERROR_CODE_ATTRIBUTE = 'code'
 PLATFORM_CODES_MODULE = 'bemfarma.platform.http.codes'
-PATH_PARAMETER_PATTERN = re.compile(r'<(?:(?P<converter>[a-z_]+):)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)>')
+VALIDATION_ERROR_CODE = 'VALIDATION_FAILED'
+APPLICATION_PACKAGES = ('bemfarma.', 'config.')
+# Dependencies whose presence on a route means a bearer token is required or the route is limited.
+ACCESS_TOKEN_DEPENDENCY = 'bemfarma.platform.auth.dependencies.access_claims'  # noqa: S105 - a name
+RATE_LIMIT_DEPENDENCY = 'bemfarma.platform.http.rate_limit.rate_limited.<locals>.check'
+PATH_PARAMETER_PATTERN = re.compile(r'{(?P<name>[A-Za-z_][A-Za-z0-9_]*)(?::(?P<converter>[a-z_]+))?}')
 
 # Models.
 SOFT_LINK_MARKER = 'soft link'
@@ -57,22 +56,22 @@ SCHEMA_TABLE_SEPARATOR = '"."'
 
 # Celery.
 SHARED_TASK_DECORATOR = 'shared_task'
-AUTODISCOVER_CALL = 'autodiscover_tasks'
+TASK_INCLUDE_KEYWORD = 'include'
 CELERY_COMMAND = 'celery'
 CELERY_WORKER_COMMAND = 'worker'
 CELERY_BEAT_COMMAND = 'beat'
 
 # Stack detection: dependency name -> display name.
 PYTHON_FRAMEWORKS = {
-    'django': 'Django',
-    'djangorestframework': 'Django REST framework',
+    'fastapi': 'FastAPI',
+    'sqlalchemy': 'SQLAlchemy',
+    'alembic': 'Alembic',
     'celery': 'Celery',
     'confluent-kafka': 'confluent-kafka',
 }
 JAVASCRIPT_FRAMEWORKS = {'next': 'Next.js', 'react': 'React', '@xyflow/react': 'React Flow'}
 BACKEND_PYPROJECT = 'pyproject.toml'
 FRONTEND_PACKAGE_JSON = 'frontend/package.json'
-PLATFORM_APPS_PREFIX = 'bemfarma.platform.'
 DEPENDENCY_NAME_PATTERN = re.compile(r'^([A-Za-z0-9_.-]+)(?:\[[^\]]*\])?\s*(.*)$')
 
 # Libraries whose import proves that code talks to a piece of infrastructure.
@@ -80,7 +79,7 @@ KAFKA_CLIENT_PACKAGES = ('confluent_kafka', 'kafka', 'aiokafka')
 KAFKA_IMAGE_PREFIX = 'apache/kafka'
 POSTGRES_IMAGE_PREFIX = 'postgres'
 REDIS_IMAGE_PREFIX = 'redis'
-POSTGRES_ENGINE = 'django.db.backends.postgresql'
+POSTGRES_DRIVER_PREFIX = 'postgresql'
 
 # Layout: a column per node type, rows ordered by group and label.
 LAYOUT_COLUMN_UNKNOWN = 10
@@ -210,30 +209,42 @@ SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r'(?i)(password|passwd|secret_key|api_key|token)\s*[=:]\s*[^\s",]{4,}'),
 )
 MINIMUM_SECRET_LENGTH = 6
+# Settings fields whose values must never be published.
 SECRET_SETTING_NAMES = (
-    'SECRET_KEY',
-    'JWT_SIGNING_KEY',
-    'CELERY_BROKER_URL',
-    'REDIS_URL',
-    'KAFKA_BOOTSTRAP_SERVERS',
+    'jwt_signing_key',
+    'postgres_password',
+    'redis_url',
+    'redis_cache_url',
+    'kafka_bootstrap_servers',
 )
-SECRET_DATABASE_KEYS = ('PASSWORD',)
-SECRET_CACHE_KEYS = ('LOCATION',)
 
 LIMITATIONS: tuple[str, ...] = (
-    'Discovery is static: Python sources are parsed with ast, and Django registries (URLs, models, '
-    'settings) are read without executing requests, tasks, or database queries.',
+    'Discovery is static: Python sources are parsed with ast, and the FastAPI routes, SQLAlchemy '
+    'models, and settings are read without executing requests, tasks, or database queries.',
     'Calls are resolved through module-level imports. A method called on a local object is followed '
     'only when a traced function constructs its class (dependency providers); such edges are marked '
     'inferred. getattr, callbacks, and Celery .delay()/.apply_async() calls are not traced.',
     'Write versus read access of commands is inferred from the CQRS convention (commands.py writes, '
     'queries.py reads); individual ORM operations are not classified.',
-    'Soft links between contexts are inferred from the field help_text; they have no foreign key.',
+    'Soft links between contexts are inferred from the column doc; they have no foreign key.',
     'Frontend-to-backend calls are detected only from string literals in feature api/ files.',
-    'Infrastructure links between Django settings and Compose services are inferred from engines, '
-    'URL schemes, and image names; environment values are never read.',
-    'Request and response schemas come from DRF serializer declarations; there is no OpenAPI document.',
+    'Infrastructure links between settings and Compose services are inferred from the database '
+    'driver, URL schemes, and image names; environment values are never read.',
+    'Request and response schemas come from the Pydantic models a route declares or builds; error '
+    'codes come from constants and domain exceptions referenced by the route and its dependencies.',
 )
 
 MANY_TO_ONE = 'many-to-one'
 DEFAULT_DATABASE_ALIAS = 'default'
+
+# Graph keys served by /docs-diagram/metadata (everything but nodes and edges).
+METADATA_KEYS = (
+    'schemaVersion',
+    'project',
+    'layers',
+    'nodeTypes',
+    'edgeTypes',
+    'groups',
+    'stats',
+    'limitations',
+)

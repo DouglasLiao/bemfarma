@@ -1,4 +1,4 @@
-"""Every FastAPI error leaves as a coded envelope (ADR 0015), like the DRF handler does."""
+"""Every FastAPI error leaves as a coded envelope (ADR 0015)."""
 
 import uuid
 from typing import Annotated, Literal

@@ -8,7 +8,6 @@ from collections.abc import Collection
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bemfarma.architecture.constants import SERIALIZER_FIELD_SUFFIX
 from bemfarma.architecture.sources import SourceLocator
 
 MAX_RESOLUTION_DEPTH = 10
@@ -49,7 +48,6 @@ class ClassInfo:
     bases: list[str]
     methods: dict[str, FunctionInfo] = field(default_factory=dict)
     constants: dict[str, str] = field(default_factory=dict)
-    declared_fields: list[tuple[str, str]] = field(default_factory=list)
     decorators: list[ast.expr] = field(default_factory=list)
 
 
@@ -178,9 +176,6 @@ class _ModuleParser:
             name, value = assigned
             if (text := _string_value(value)) is not None:
                 info.constants[name] = text
-            elif isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute):
-                if value.func.attr.endswith(SERIALIZER_FIELD_SUFFIX):
-                    info.declared_fields.append((name, value.func.attr))
         return info
 
     def _collect_body(self, info: FunctionInfo) -> None:
@@ -310,7 +305,13 @@ class CodeIndex:
         return calls, references
 
     def trace_calls(
-        self, analysis: ModuleAnalysis, info: FunctionInfo, terminals: Collection[str]
+        self,
+        analysis: ModuleAnalysis,
+        info: FunctionInfo,
+        terminals: Collection[str],
+        *,
+        attribute_calls: Collection[str] = (),
+        direct: bool = True,
     ) -> dict[str, bool]:
         """Terminal symbols reached from a function, mapped to True when reached by direct calls.
 
@@ -318,10 +319,13 @@ class CodeIndex:
         reached. When a followed function constructs a class (a dependency provider returning an
         implementation), only the methods the caller invokes on local objects are followed, and
         targets reached that way are reported as indirect (False).
+
+        `attribute_calls` adds methods invoked by a caller on what this function provides (a FastAPI
+        route calling its injected service); `direct=False` reports every target as indirect.
         """
         results: dict[str, bool] = {}
         pending: list[tuple[ModuleAnalysis, FunctionInfo, bool, frozenset[str]]] = [
-            (analysis, info, True, frozenset(info.attribute_calls))
+            (analysis, info, direct, frozenset(info.attribute_calls) | frozenset(attribute_calls))
         ]
         visited: set[tuple[str, int]] = set()
         while pending and len(visited) < MAX_TRACED_FUNCTIONS:

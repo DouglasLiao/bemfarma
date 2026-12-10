@@ -1,11 +1,9 @@
-"""Bounded contexts, shared kernel, platform apps, public services, use cases, policies, models."""
+"""Bounded contexts, shared kernel, platform packages, public services, use cases, policies, models."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from django.apps import AppConfig, apps
-from django.db import models, router
 from sqlalchemy import Table
 from sqlalchemy.orm import Mapper
 
@@ -20,7 +18,6 @@ from bemfarma.architecture.constants import (
     PLATFORM_SKIPPED_MODULES,
     POLICIES_FILE,
     QUERIES_FILE,
-    SCHEMA_TABLE_SEPARATOR,
     SERVICES_FILE,
     SHARED_GROUP,
     SHARED_PACKAGE,
@@ -61,7 +58,7 @@ MODEL_ACCESS_BY_KIND = {
 
 @dataclass(frozen=True)
 class Unit:
-    """A Django app the graph describes: a bounded context or a platform app."""
+    """A package the graph describes: a bounded context or a platform package."""
 
     package: str
     label: str
@@ -91,14 +88,6 @@ def _mapped_class_for(table: object) -> type | None:
         if mapper.local_table is table:
             return mapper.class_
     return None
-
-
-def _relation(model_field: 'models.Field[object, object]') -> str:
-    if model_field.many_to_many:
-        return 'many-to-many'
-    if model_field.one_to_one:
-        return 'one-to-one'
-    return MANY_TO_ONE
 
 
 def _imports_kafka_client(analysis: ModuleAnalysis) -> bool:
@@ -174,14 +163,8 @@ class ContextCollector:
     def _package_dir(self, package: str) -> Path:
         return self.discovery.locator.backend_dir.joinpath(*package.split('.'))
 
-    @staticmethod
-    def _app_config(package: str) -> AppConfig:
-        return next(config for config in apps.get_app_configs() if config.name == package)
-
     def _collect_unit(self, unit: Unit) -> None:
-        app_config = self._app_config(unit.package)
-        model_count = self._collect_models(app_config.get_models(), unit.group)
-        model_count += self._collect_mapped_models(unit.package, unit.label, unit.group)
+        model_count = self._collect_mapped_models(unit.package, unit.label, unit.group)
         if not unit.is_context:
             self._collect_platform_services(unit)
             return
@@ -193,7 +176,7 @@ class ContextCollector:
         self.discovery.builder.add_group(
             Group(
                 id=unit.label,
-                label=str(app_config.verbose_name),
+                label=unit.label.replace('_', ' ').title(),
                 kind=GroupKind.BOUNDED_CONTEXT,
                 status=status,
             )
@@ -208,7 +191,7 @@ class ContextCollector:
                 group=unit.label,
                 description=services.docstring if services else None,
                 confidence=Confidence.VERIFIED,
-                source=self.discovery.locator.backend_ref(self._package_dir(unit.package) / 'apps.py'),
+                source=self.discovery.locator.backend_ref(self._package_dir(unit.package) / '__init__.py'),
                 metadata={
                     'package': unit.package,
                     'status': status.value,
@@ -354,83 +337,8 @@ class ContextCollector:
 
     # Models ----------------------------------------------------------------------------------
 
-    def _collect_models(self, unit_models: Iterable[type[models.Model]], group: str) -> int:
-        count = 0
-        for model in unit_models:
-            count += 1
-            self._collect_model(model, group)
-        return count
-
-    def _collect_model(self, model: type[models.Model], group: str) -> None:
-        node_id = model_id(model._meta.app_label, model.__name__)
-        analysis = self.discovery.index.module(model.__module__)
-        class_info = analysis.classes.get(model.__name__) if analysis else None
-        schema, _, table_name = str(model._meta.db_table).rpartition(SCHEMA_TABLE_SEPARATOR)
-        fields: list[JsonValue] = []
-        soft_links: list[JsonValue] = []
-        for model_field in model._meta.get_fields():
-            if not isinstance(model_field, models.Field):
-                continue
-            description: JsonObject = {
-                'name': model_field.name,
-                'type': model_field.get_internal_type(),
-                'primaryKey': bool(model_field.primary_key),
-                'nullable': bool(model_field.null),
-                'relation': None,
-            }
-            related = model_field.related_model
-            if model_field.is_relation and isinstance(related, type) and issubclass(related, models.Model):
-                description['relation'] = _relation(model_field)
-                description['target'] = str(related._meta.label)
-                self.discovery.builder.add_edge(
-                    Edge(
-                        source=node_id,
-                        target=model_id(related._meta.app_label, related.__name__),
-                        type=EdgeType.RELATES_TO,
-                        label=f'{model_field.name} ({_relation(model_field)})',
-                        confidence=Confidence.VERIFIED,
-                    )
-                )
-            help_text = str(model_field.help_text)
-            if SOFT_LINK_MARKER in help_text.lower():
-                soft_links.append({'field': model_field.name, 'note': help_text})
-                self._add_soft_link_edges(node_id, help_text, model._meta.app_label)
-            fields.append(description)
-        self.discovery.builder.add_node(
-            Node(
-                id=node_id,
-                type=NodeType.MODEL,
-                layer=Layer.DATA,
-                label=model.__name__,
-                group=group,
-                description=class_info.docstring if class_info else None,
-                confidence=Confidence.VERIFIED,
-                source=(
-                    self.discovery.locator.backend_ref(analysis.path, class_info.line, model.__name__)
-                    if analysis and class_info
-                    else None
-                ),
-                metadata={
-                    'schema': schema or None,
-                    'table': table_name,
-                    'fields': fields,
-                    'softLinks': soft_links,
-                },
-            )
-        )
-        self.discovery.register(f'{model.__module__}.{model.__name__}', node_id)
-        self.discovery.builder.add_edge(
-            Edge(
-                source=node_id,
-                target=database_id(router.db_for_write(model) or 'default'),
-                type=EdgeType.STORED_IN,
-                label=schema or table_name,
-                confidence=Confidence.VERIFIED,
-            )
-        )
-
     def _collect_mapped_models(self, package: str, label: str, group: str) -> int:
-        """SQLAlchemy models of a context ported to FastAPI (ADR 0015)."""
+        """SQLAlchemy models declared in the package (ADR 0015)."""
         mappers = sorted(
             (
                 mapper
@@ -500,7 +408,6 @@ class ContextCollector:
                     'table': table_name,
                     'fields': fields,
                     'softLinks': soft_links,
-                    'orm': 'sqlalchemy',
                 },
             )
         )

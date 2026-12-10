@@ -1,1 +1,1 @@
-"""Bounded contexts. Each context is a Django app that exposes only `services.py` to others."""
+"""Bounded contexts. Each context is a package that exposes only `services.py` to others."""

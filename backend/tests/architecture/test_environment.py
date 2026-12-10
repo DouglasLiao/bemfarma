@@ -47,7 +47,9 @@ def test_missing_or_blank_required_variables_prevent_startup(
         ('JWT_ACCESS_TOKEN_TTL_SECONDS', '0'),
         ('LOG_LEVEL', 'VERBOSE'),
         ('TRANSITIONS_BACKEND', 'go'),
-        ('DJANGO_DEBUG', 'maybe'),
+        ('APP_DEBUG', 'maybe'),
+        ('DOCS_DIAGRAM_ACCESS', 'public'),
+        ('ACCOUNTS_AUTH_THROTTLE_RATE', '10/fortnight'),
     ],
 )
 def test_invalid_values_prevent_startup(environment: pytest.MonkeyPatch, name: str, value: str) -> None:

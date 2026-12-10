@@ -4,7 +4,7 @@ BACKEND_RUN = $(COMPOSE) run --rm backend
 BACKEND_RUN_ISOLATED = $(COMPOSE) run --rm --no-deps backend
 FRONTEND_RUN_ISOLATED = $(COMPOSE) run --rm --no-deps frontend
 # The architecture graph reads the whole repository (compose.yaml, frontend/), mounted read-only.
-DOCS_DIAGRAM_RUN = $(COMPOSE) run --rm --no-deps -v "$(CURDIR):/repo:ro" backend python manage.py build_architecture_graph --repo-root /repo
+DOCS_DIAGRAM_RUN = $(COMPOSE) run --rm --no-deps -v "$(CURDIR):/repo:ro" backend python -m config.cli build-architecture-graph --repo-root /repo
 
 .DEFAULT_GOAL := help
 
@@ -36,33 +36,24 @@ logs: ## Follow logs (optionally: make logs s=backend)
 	$(COMPOSE) logs -f $(s)
 
 .PHONY: migrate
-migrate: ## Apply database migrations (Django for unported contexts, then Alembic; ADR 0015)
-	$(BACKEND_RUN) python manage.py migrate
+migrate: ## Apply the Alembic revisions of every context (ADR 0015)
 	$(BACKEND_RUN) python -m config.migrate
 
-.PHONY: createsuperuser
-createsuperuser: ## Create a local staff superuser interactively (Django admin, /docs-diagram)
-	$(BACKEND_RUN) python manage.py createsuperuser
+.PHONY: staff-user
+staff-user: ## Create a staff account for /docs-diagram: make staff-user email=you@example.com name="Your Name"
+	$(BACKEND_RUN) python -m config.cli create-staff-user --email "$(email)" --full-name "$(name)"
 
 .PHONY: kafka-topics
 kafka-topics: ## Create the Kafka topics of the declared event contracts (idempotent)
-	$(BACKEND_RUN) python manage.py ensure_kafka_topics
+	$(BACKEND_RUN) python -m config.cli ensure-kafka-topics
 
 .PHONY: revision
-revision: ## Autogenerate an Alembic revision for a ported context: make revision context=inventory m="add x"
+revision: ## Autogenerate an Alembic revision for a context: make revision context=inventory m="add x"
 	$(BACKEND_RUN) alembic revision --autogenerate --head=$(context)@head -m "$(m)"
 
-.PHONY: makemigrations
-makemigrations: ## Create migrations (optionally: make makemigrations app=inventory)
-	$(BACKEND_RUN) python manage.py makemigrations $(app)
-
 .PHONY: backend-shell
-backend-shell: ## Open a Django shell
-	$(BACKEND_RUN) python manage.py shell
-
-.PHONY: backend-check
-backend-check: ## Run Django system checks
-	$(BACKEND_RUN_ISOLATED) python manage.py check
+backend-shell: ## Open a Python shell in the backend container
+	$(BACKEND_RUN) python
 
 .PHONY: backend-lint
 backend-lint: ## Lint and check formatting of the backend (ruff)
@@ -120,4 +111,4 @@ typecheck: backend-typecheck frontend-typecheck ## Type-check backend and fronte
 test: backend-test ## Run all tests
 
 .PHONY: ci
-ci: lint typecheck import-contracts backend-check docs-diagram-check test ## Run the checks expected in CI, sequentially
+ci: lint typecheck import-contracts docs-diagram-check test ## Run the checks expected in CI, sequentially

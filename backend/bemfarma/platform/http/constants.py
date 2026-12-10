@@ -40,3 +40,9 @@ HTTP_STATUS_CODES: dict[int, str] = {
     status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: codes.UNSUPPORTED_MEDIA_TYPE,
     status.HTTP_429_TOO_MANY_REQUESTS: codes.THROTTLED,
 }
+
+# Rate limiting (`bemfarma.platform.http.rate_limit`): `<count>/<period>`, period by first letter.
+RATE_PERIOD_SECONDS: dict[str, int] = {'s': 1, 'm': 60, 'h': 3600, 'd': 86400}
+RATE_LIMIT_KEY_PREFIX = 'rate-limit'
+RETRY_AFTER_HEADER = 'Retry-After'
+UNKNOWN_CLIENT = 'unknown'

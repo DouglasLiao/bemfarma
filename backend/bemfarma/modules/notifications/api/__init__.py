@@ -1,1 +1,1 @@
-"""HTTP adapter of the notifications context (thin DRF layer)."""
+"""HTTP adapter of the notifications context (thin FastAPI layer)."""
