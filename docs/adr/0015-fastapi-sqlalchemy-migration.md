@@ -68,6 +68,10 @@ PyJWT, Celery/beat, confluent-kafka, Redis, pandas imports, Money, logging, and 
   one database with Django and another with Alembic and diffing `pg_dump --schema-only`.
   Existing local databases are stamped (`alembic stamp`) instead of recreated.
 - Django migrations are deleted only in the final cleanup step.
+- Migration file names end with their creation timestamp in UTC:
+  `<revision>_<slug>_<YYYYMMDDHHMMSS>.py`, configured through `file_template` in `alembic.ini`
+  (`%%(rev)s_%%(slug)s_%%(year)d%%(month).2d%%(day).2d%%(hour).2d%%(minute).2d%%(second).2d`,
+  with `timezone = UTC`).
 
 ### 3. HTTP: FastAPI routers, Pydantic schemas, same envelope
 
