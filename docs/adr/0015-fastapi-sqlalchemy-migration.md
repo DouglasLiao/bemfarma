@@ -1,6 +1,6 @@
 # ADR 0015: Migrate the backend from Django/DRF to FastAPI and SQLAlchemy
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-10
 - Would amend: [ADR 0002](0002-modular-monolith-lightweight-cqrs.md) (stack), [ADR 0013](0013-module-owned-schemas-and-soft-links.md) (migrations and test flush), [ADR 0009](0009-python-go-feature-flags-kustomize.md) (settings validation)
 - Related: [ADR 0004](0004-transactions-outbox-idempotency.md), [ADR 0005](0005-inventory-fefo-concurrency.md), [ADR 0012](0012-modular-persistence-kafka-events.md)
@@ -198,4 +198,4 @@ discovery behind two functions so only they change in step 6.
 
 ## Implementation status
 
-Proposed. Nothing implemented. Requires the owner's approval before step 1 starts.
+Accepted on 2026-12-10. Nothing implemented yet; step 1 starts on the `migration/fastapi` integration branch.

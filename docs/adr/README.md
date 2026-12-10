@@ -19,7 +19,7 @@ Review date: 2026-12-10, America/Sao_Paulo.
 | [0011](0011-engineering-frontend-security-guidelines.md) | Engineering, feature-based frontend, and security guidelines | Accepted |
 | [0012](0012-modular-persistence-kafka-events.md) | Modular persistence and Kafka event synchronization | Accepted |
 | [0013](0013-module-owned-schemas-and-soft-links.md) | Module-owned schemas and cross-context soft links | Accepted |
-| [0015](0015-fastapi-sqlalchemy-migration.md) | Migrate the backend from Django/DRF to FastAPI and SQLAlchemy | Proposed |
+| [0015](0015-fastapi-sqlalchemy-migration.md) | Migrate the backend from Django/DRF to FastAPI and SQLAlchemy | Accepted |
 
 ## Presentation
 
