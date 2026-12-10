@@ -22,4 +22,4 @@ The state restriction is a project rule, not a claim of a universal tax prohibit
 
 ## Implementation status
 
-The scope is approved and documented; mocked assessment and test data are not implemented.
+The catalog context stores PMC reference data per product and state with a named source and half-open effective periods, rejects overlapping periods, and exposes `get_applicable_pmc`. Accounts validates the address state (UF) and CEP. Delivery-state eligibility, PMC enforcement in pricing/checkout, and mocked medication policies are not implemented.

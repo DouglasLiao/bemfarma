@@ -40,6 +40,10 @@ Django quotes as `"<context>"."<table>"` (see `bemfarma/modules/inventory/models
 flush only sees tables on the search path, so `conftest.py` truncates context schemas after
 transactional tests. Keep index names within Django's 30-character limit.
 
+`AUTH_USER_MODEL` is `accounts.User` (UUID id, email login, CPF stored as digits and exposed only
+masked). A database migrated before this model existed must be recreated: `docker compose down -v`,
+then `make up` and `make migrate`. This deletes local data.
+
 Contexts: accounts, catalog, inventory, pricing, ordering, prescriptions, payments, fulfillment,
 compliance, notifications. Add pure policy modules, ports, or adapters only when a concrete rule or
 boundary needs them.
