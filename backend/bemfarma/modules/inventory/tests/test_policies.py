@@ -10,9 +10,7 @@ from bemfarma.modules.inventory.policies import (
     allocate_fefo,
     consolidate_quantities,
 )
-
-SKU_A = uuid.UUID('00000000-0000-0000-0000-00000000000a')
-SKU_B = uuid.UUID('00000000-0000-0000-0000-00000000000b')
+from bemfarma.modules.inventory.tests.constants import SKU_A, SKU_B
 
 
 def test_consolidation_sums_lines_per_sku_in_lock_order() -> None:

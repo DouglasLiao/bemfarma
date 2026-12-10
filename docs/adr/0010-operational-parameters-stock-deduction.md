@@ -22,4 +22,4 @@ Deduction timing affects on_hand semantics and accounting for paid goods still i
 
 ## Implementation status
 
-None of these parameters is implemented; this ADR status does not imply additional approval.
+Two proposals are implemented as configurable defaults, without implying approval: the reservation TTL (`INVENTORY_RESERVATION_TTL_SECONDS`, default 900) and physical deduction of `quantity_on_hand` and `quantity_reserved` in `consume_reservation`. Rx allocation retention, the PMC block, the expiry margin, and partial-cancellation allocation are not implemented.

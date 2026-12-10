@@ -53,6 +53,26 @@ def env_list(name: str) -> list[str]:
     return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
 
 
+LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').strip().upper()
+if LOG_LEVEL not in {'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'}:
+    raise ImproperlyConfigured(f'LOG_LEVEL must be a standard logging level, got {LOG_LEVEL!r}.')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'json': {'()': 'bemfarma.platform.logging.JsonFormatter'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'json'},
+    },
+    'root': {'handlers': ['console'], 'level': LOG_LEVEL},
+    'loggers': {
+        'django': {'handlers': ['console'], 'level': LOG_LEVEL, 'propagate': False},
+        'bemfarma': {'handlers': ['console'], 'level': LOG_LEVEL, 'propagate': False},
+    },
+}
+
 SECRET_KEY = require_env('DJANGO_SECRET_KEY')
 DEBUG = env_flag('DJANGO_DEBUG', default=False)
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
@@ -147,8 +167,21 @@ REDIS_URL = require_env('REDIS_URL')
 CELERY_BROKER_URL = REDIS_URL
 CELERY_TASK_ALWAYS_EAGER = False
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 
 KAFKA_BOOTSTRAP_SERVERS = require_env('KAFKA_BOOTSTRAP_SERVERS')
 
 # Inventory reservation TTL. 15 minutes is the proposed study default (ADR 0010), not a Pix requirement.
 INVENTORY_RESERVATION_TTL = timedelta(seconds=env_positive_int('INVENTORY_RESERVATION_TTL_SECONDS', 900))
+
+# How often Celery beat runs the inventory expiration task.
+INVENTORY_EXPIRATION_INTERVAL = timedelta(
+    seconds=env_positive_int('INVENTORY_EXPIRATION_INTERVAL_SECONDS', 60)
+)
+
+CELERY_BEAT_SCHEDULE = {
+    'inventory-expire-reservations': {
+        'task': 'inventory.expire_reservations',
+        'schedule': INVENTORY_EXPIRATION_INTERVAL,
+    },
+}
