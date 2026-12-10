@@ -3,6 +3,8 @@
 import logging
 import time
 
+from sqlalchemy.orm import Session
+
 from bemfarma.platform.messaging.constants import (
     DEFAULT_MAX_HANDLER_ATTEMPTS,
     DEFAULT_RETRY_BACKOFF_SECONDS,
@@ -18,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 def consume_record(
+    session: Session,
     *,
     consumer: str,
     topic: str,
@@ -44,7 +47,7 @@ def consume_record(
     reason = ''
     for attempt in range(1, max_attempts + 1):
         try:
-            applied = apply_once(consumer=consumer, envelope=envelope, handler=handler)
+            applied = apply_once(session, consumer=consumer, envelope=envelope, handler=handler)
         except Exception as error:  # noqa: BLE001 - every handler failure is retried, then dead-lettered
             reason = repr(error)[:MAX_ERROR_LENGTH]
             logger.warning(

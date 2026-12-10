@@ -1,22 +1,23 @@
-"""Bounded contexts, shared kernel, platform apps, public services, use cases, policies, models."""
+"""Bounded contexts, shared kernel, platform packages, public services, use cases, policies, models."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from django.apps import AppConfig, apps
-from django.db import models, router
+from sqlalchemy import Table
+from sqlalchemy.orm import Mapper
 
 from bemfarma.architecture.constants import (
     COMMANDS_FILE,
     CONTEXT_SKIPPED_DIRS,
+    DEFAULT_DATABASE_ALIAS,
     KAFKA_CLIENT_PACKAGES,
+    MANY_TO_ONE,
     PLATFORM_GROUP,
     PLATFORM_PACKAGE,
     PLATFORM_SKIPPED_MODULES,
     POLICIES_FILE,
     QUERIES_FILE,
-    SCHEMA_TABLE_SEPARATOR,
     SERVICES_FILE,
     SHARED_GROUP,
     SHARED_PACKAGE,
@@ -43,6 +44,7 @@ from bemfarma.architecture.discovery import (
 )
 from bemfarma.architecture.python_ast import FunctionInfo, ModuleAnalysis
 from bemfarma.architecture.schema import Edge, Group, JsonObject, JsonValue, Node, SourceRef
+from config.model_registry import registry as sqlalchemy_registry
 
 USE_CASE_FILES: tuple[tuple[str, UseCaseKind], ...] = (
     (COMMANDS_FILE, UseCaseKind.COMMAND),
@@ -56,7 +58,7 @@ MODEL_ACCESS_BY_KIND = {
 
 @dataclass(frozen=True)
 class Unit:
-    """A Django app the graph describes: a bounded context or a platform app."""
+    """A package the graph describes: a bounded context or a platform package."""
 
     package: str
     label: str
@@ -81,12 +83,11 @@ def _signature(info: FunctionInfo) -> list[JsonValue]:
     return [argument.arg for argument in [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs]]
 
 
-def _relation(model_field: 'models.Field[object, object]') -> str:
-    if model_field.many_to_many:
-        return 'many-to-many'
-    if model_field.one_to_one:
-        return 'one-to-one'
-    return 'many-to-one'
+def _mapped_class_for(table: object) -> type | None:
+    for mapper in sqlalchemy_registry.mappers:
+        if mapper.local_table is table:
+            return mapper.class_
+    return None
 
 
 def _imports_kafka_client(analysis: ModuleAnalysis) -> bool:
@@ -162,13 +163,8 @@ class ContextCollector:
     def _package_dir(self, package: str) -> Path:
         return self.discovery.locator.backend_dir.joinpath(*package.split('.'))
 
-    @staticmethod
-    def _app_config(package: str) -> AppConfig:
-        return next(config for config in apps.get_app_configs() if config.name == package)
-
     def _collect_unit(self, unit: Unit) -> None:
-        app_config = self._app_config(unit.package)
-        model_count = self._collect_models(app_config.get_models(), unit.group)
+        model_count = self._collect_mapped_models(unit.package, unit.label, unit.group)
         if not unit.is_context:
             self._collect_platform_services(unit)
             return
@@ -180,7 +176,7 @@ class ContextCollector:
         self.discovery.builder.add_group(
             Group(
                 id=unit.label,
-                label=str(app_config.verbose_name),
+                label=unit.label.replace('_', ' ').title(),
                 kind=GroupKind.BOUNDED_CONTEXT,
                 status=status,
             )
@@ -195,7 +191,7 @@ class ContextCollector:
                 group=unit.label,
                 description=services.docstring if services else None,
                 confidence=Confidence.VERIFIED,
-                source=self.discovery.locator.backend_ref(self._package_dir(unit.package) / 'apps.py'),
+                source=self.discovery.locator.backend_ref(self._package_dir(unit.package) / '__init__.py'),
                 metadata={
                     'package': unit.package,
                     'status': status.value,
@@ -341,47 +337,57 @@ class ContextCollector:
 
     # Models ----------------------------------------------------------------------------------
 
-    def _collect_models(self, unit_models: Iterable[type[models.Model]], group: str) -> int:
-        count = 0
-        for model in unit_models:
-            count += 1
-            self._collect_model(model, group)
-        return count
+    def _collect_mapped_models(self, package: str, label: str, group: str) -> int:
+        """SQLAlchemy models declared in the package (ADR 0015)."""
+        mappers = sorted(
+            (
+                mapper
+                for mapper in sqlalchemy_registry.mappers
+                if mapper.class_.__module__.startswith(f'{package}.')
+            ),
+            key=lambda mapper: mapper.class_.__name__,
+        )
+        for mapper in mappers:
+            self._collect_mapped_model(mapper, label, group)
+        return len(mappers)
 
-    def _collect_model(self, model: type[models.Model], group: str) -> None:
-        node_id = model_id(model._meta.app_label, model.__name__)
+    def _collect_mapped_model(self, mapper: Mapper[object], label: str, group: str) -> None:
+        model = mapper.class_
+        node_id = model_id(label, model.__name__)
         analysis = self.discovery.index.module(model.__module__)
         class_info = analysis.classes.get(model.__name__) if analysis else None
-        schema, _, table_name = str(model._meta.db_table).rpartition(SCHEMA_TABLE_SEPARATOR)
+        table = mapper.local_table
+        schema = table.schema if isinstance(table, Table) else None
+        table_name = table.name if isinstance(table, Table) else model.__name__
         fields: list[JsonValue] = []
         soft_links: list[JsonValue] = []
-        for model_field in model._meta.get_fields():
-            if not isinstance(model_field, models.Field):
-                continue
+        for column in mapper.columns:
             description: JsonObject = {
-                'name': model_field.name,
-                'type': model_field.get_internal_type(),
-                'primaryKey': bool(model_field.primary_key),
-                'nullable': bool(model_field.null),
+                'name': column.key,
+                'type': type(column.type).__name__,
+                'primaryKey': bool(column.primary_key),
+                'nullable': bool(column.nullable),
                 'relation': None,
             }
-            related = model_field.related_model
-            if model_field.is_relation and isinstance(related, type) and issubclass(related, models.Model):
-                description['relation'] = _relation(model_field)
-                description['target'] = str(related._meta.label)
+            for foreign_key in column.foreign_keys:
+                target = _mapped_class_for(foreign_key.column.table)
+                if target is None:
+                    continue
+                description['relation'] = MANY_TO_ONE
+                description['target'] = f'{label}.{target.__name__}'
                 self.discovery.builder.add_edge(
                     Edge(
                         source=node_id,
-                        target=model_id(related._meta.app_label, related.__name__),
+                        target=model_id(label, target.__name__),
                         type=EdgeType.RELATES_TO,
-                        label=f'{model_field.name} ({_relation(model_field)})',
+                        label=f'{column.key} ({MANY_TO_ONE})',
                         confidence=Confidence.VERIFIED,
                     )
                 )
-            help_text = str(model_field.help_text)
-            if SOFT_LINK_MARKER in help_text.lower():
-                soft_links.append({'field': model_field.name, 'note': help_text})
-                self._add_soft_link_edges(node_id, help_text, model._meta.app_label)
+            note = column.doc or ''
+            if SOFT_LINK_MARKER in note.lower():
+                soft_links.append({'field': column.key, 'note': note})
+                self._add_soft_link_edges(node_id, note, label)
             fields.append(description)
         self.discovery.builder.add_node(
             Node(
@@ -398,7 +404,7 @@ class ContextCollector:
                     else None
                 ),
                 metadata={
-                    'schema': schema or None,
+                    'schema': schema,
                     'table': table_name,
                     'fields': fields,
                     'softLinks': soft_links,
@@ -409,7 +415,7 @@ class ContextCollector:
         self.discovery.builder.add_edge(
             Edge(
                 source=node_id,
-                target=database_id(router.db_for_write(model) or 'default'),
+                target=database_id(DEFAULT_DATABASE_ALIAS),
                 type=EdgeType.STORED_IN,
                 label=schema or table_name,
                 confidence=Confidence.VERIFIED,

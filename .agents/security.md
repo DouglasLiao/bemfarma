@@ -5,7 +5,7 @@
 - Identify the actor, untrusted input, resource, and permission before adding an endpoint/command. Deny by default and apply least privilege.
 - Authenticate and authorize every protected server read/mutation, including lists, downloads, Server Actions, and user-triggered jobs. A UUID is not access control.
 - Scope resources to the authorized user before returning details. Store ownership does not automatically grant pharmacist permissions; assessment is mocked, but roles and permissions must be explicit.
-- Allowlist writable serializer/DTO fields. Never treat client-supplied ownership, roles, approval status, final prices, or reserved quantities as authoritative.
+- Allowlist writable schema/DTO fields. Never treat client-supplied ownership, roles, approval status, final prices, or reserved quantities as authoritative.
 
 ## Identity, browser, and transport
 

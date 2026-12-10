@@ -8,6 +8,7 @@ from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
 from confluent_kafka.admin import AdminClient
 from confluent_kafka.cimpl import NewTopic
 
+from bemfarma.platform.database import SessionFactory
 from bemfarma.platform.messaging.constants import (
     DEAD_LETTER_SUFFIX,
     DEFAULT_CONSUMER_POLL_SECONDS,
@@ -83,6 +84,7 @@ class KafkaEventPublisher:
 
 
 def run_consumer(
+    session_factory: SessionFactory,
     *,
     consumer_name: str,
     topics: Sequence[str],
@@ -93,7 +95,10 @@ def run_consumer(
     max_attempts: int = DEFAULT_MAX_HANDLER_ATTEMPTS,
     poll_seconds: float = DEFAULT_CONSUMER_POLL_SECONDS,
 ) -> None:
-    """Consume `topics` as group `consumer_name`, committing each offset after it is handled."""
+    """Consume `topics` as group `consumer_name`, committing each offset after it is handled.
+
+    Each record gets its own session, so a failed record never leaves state behind for the next.
+    """
     consumer = Consumer(
         {
             'bootstrap.servers': bootstrap_servers,
@@ -116,15 +121,17 @@ def run_consumer(
                     extra={'consumer': consumer_name, 'error': str(kafka_error)},
                 )
                 continue
-            consume_record(
-                consumer=consumer_name,
-                topic=message.topic() or '',
-                key=message.key(),
-                value=message.value(),
-                handler=handler,
-                dead_letters=dead_letters,
-                max_attempts=max_attempts,
-            )
+            with session_factory() as session:
+                consume_record(
+                    session,
+                    consumer=consumer_name,
+                    topic=message.topic() or '',
+                    key=message.key(),
+                    value=message.value(),
+                    handler=handler,
+                    dead_letters=dead_letters,
+                    max_attempts=max_attempts,
+                )
             consumer.commit(message=message, asynchronous=False)
     finally:
         consumer.close()

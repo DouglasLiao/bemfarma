@@ -26,9 +26,9 @@ def normalize_product(product: ProductInput) -> dict[str, str | bool]:
         raise InvalidProductError(f'Missing product fields: {", ".join(missing)}.')
     if not is_valid_ean13(str(fields['ean'])):
         raise InvalidProductError('EAN must be a valid 13-digit code.')
-    if fields['label_classification'] not in LabelClassification.values:
+    if fields['label_classification'] not in LabelClassification:
         raise InvalidProductError(f'Unknown label classification: {fields["label_classification"]!r}.')
-    if fields['product_type'] not in ProductType.values:
+    if fields['product_type'] not in ProductType:
         raise InvalidProductError(f'Unknown product type: {fields["product_type"]!r}.')
     return fields
 
@@ -38,7 +38,7 @@ def validate_pmc(
 ) -> str:
     """Validate a PMC entry and return the normalized state (UF)."""
     normalized_state = state.strip().upper()
-    if normalized_state not in BrazilianState.values:
+    if normalized_state not in BrazilianState:
         raise InvalidPmcError(f'Unknown state (UF): {state!r}.')
     if isinstance(max_price_cents, bool) or max_price_cents <= 0:
         raise InvalidPmcError('PMC must be a positive amount of cents.')

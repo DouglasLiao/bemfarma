@@ -37,7 +37,7 @@ The development environment is defined in `compose.yaml` and the root `Makefile`
 | --- | --- |
 | Documentation | Local links and consistency with the handoff/ADRs |
 | Frontend | Lint, types, relevant tests; build when composition/configuration changes |
-| Backend | Django checks, migrations for model changes, import contracts, and relevant tests |
+| Backend | Alembic revisions for model changes, import contracts, and relevant tests |
 | Inventory/payments | PostgreSQL integration, concurrency/idempotency, and financial invariants |
 | Kustomize | Local overlay rendering and inspection of generated resources |
 

@@ -2,10 +2,9 @@
 
 import uuid
 
-from django.utils import timezone
-
 from bemfarma.platform.messaging.contracts import DomainEvent, EventEnvelope
 from bemfarma.platform.messaging.tests.constants import TEST_EVENT_TYPE
+from bemfarma.platform.persistence import utc_now
 
 
 def domain_event(aggregate_id: uuid.UUID | None = None) -> DomainEvent:
@@ -24,6 +23,6 @@ def envelope() -> EventEnvelope:
         event_type=event.event_type,
         version=event.version,
         aggregate_id=event.aggregate_id,
-        occurred_at=timezone.now(),
+        occurred_at=utc_now(),
         payload=event.payload,
     )

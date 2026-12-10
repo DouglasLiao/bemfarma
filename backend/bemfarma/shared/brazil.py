@@ -1,9 +1,9 @@
 """Brazilian identifiers and states shared by several contexts."""
 
-from django.db import models
+from enum import StrEnum
 
 
-class BrazilianState(models.TextChoices):
+class BrazilianState(StrEnum):
     """Federative units (UF) by their official two-letter acronyms."""
 
     AC = 'AC'

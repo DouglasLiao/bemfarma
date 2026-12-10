@@ -16,5 +16,5 @@ When creating the Deployment, reference `bemfarma-feature-flags` using
 The application must reject unimplemented backends at startup.
 
 The flag will select an implementation through the module's public contract.
-Go requires a separate process and will not share Django's transaction.
+Go requires a separate process and will not share the Python backend's transaction.
 Transaction and activation constraints are documented in section 12 of the handoff.

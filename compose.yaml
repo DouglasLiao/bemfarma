@@ -17,18 +17,20 @@ x-backend: &backend
       condition: service_healthy
 
 services:
+  # FastAPI application (ADR 0015), reloaded on source changes.
   backend:
     <<: *backend
+    command: ["uvicorn", "--factory", "config.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
     ports:
       - "${BACKEND_PORT:-8000}:8000"
 
   worker:
     <<: *backend
-    command: ["celery", "-A", "config", "worker", "--loglevel=INFO"]
+    command: ["celery", "-A", "config.celery", "worker", "--loglevel=INFO"]
 
   beat:
     <<: *backend
-    command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    command: ["celery", "-A", "config.celery", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
 
   frontend:
     build:

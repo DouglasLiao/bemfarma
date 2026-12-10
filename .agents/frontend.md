@@ -49,7 +49,7 @@ src/
 
 - Prefer Server Components for composition and server reads. Restrict `use client` to interactive islands and separate server-only modules from browser code.
 - Never pass secrets, tokens, or complete models through props. Use minimal DTOs; each Server Action/Route Handler validates identity, authorization, and input.
-- Django owns business rules. Next.js may adapt the experience and transport requests without reimplementing financial confirmation or definitive authorization.
+- The backend owns business rules. Next.js may adapt the experience and transport requests without reimplementing financial confirmation or definitive authorization.
 - Distinguish remote state from local UI state. If a remote-cache library is adopted, use a consistent strategy per feature with invalidation after mutations.
 - Do not share private-data caches across users. Make authentication context and caching policy explicit; do not assume a Next version's defaults.
 - Client validation improves UX, but prices, state eligibility, shipping, prescriptions, availability, and totals must be recalculated/validated by the backend. Handle stock conflicts and expiration in the UI.

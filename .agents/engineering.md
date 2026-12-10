@@ -4,7 +4,7 @@
 
 - Apply the single responsibility principle, high cohesion, explicit dependencies, and composition. Use SOLID to address concrete needs; avoid unused interfaces and layers.
 - Prefer simplicity, small functions with intention-revealing names, and explicit return values. Do not deduplicate similar code when it represents rules that evolve independently.
-- Separate pure policies, persistence, and integrations. Do not hide writes inside queries, serializers, properties, or Django signals.
+- Separate pure policies, persistence, and integrations. Do not hide writes inside queries, schemas, properties, or ORM event hooks.
 - Each context owns its models, migrations, and logical database schema. `services.py` exposes commands, queries, and DTOs; do not return lazy QuerySets or models to another context.
 - Use UUID soft links for cross-context references. Do not create physical foreign keys, joins, or ORM relationships across schemas; validate references through the owning context's public contract, as defined in ADR 0013.
 - Avoid generic `utils` or `helpers` files that accumulate unrelated rules. Name code after its domain; share it only after identifying a stable contract.

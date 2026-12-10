@@ -1,15 +1,16 @@
 """Synthetic values for architecture graph tests."""
 
-STAFF_EMAIL = 'staff@example.test'
-CUSTOMER_EMAIL = 'customer@example.test'
-TEST_PASSWORD = 'synthetic-password-123'
+STAFF_EMAIL = 'staff@example.com'
+CUSTOMER_EMAIL = 'customer@example.com'
+TEST_PASSWORD = 'synthetic-Passw0rd-2027'
+STAFF_NAME = 'Synthetic Staff'
 FAKE_SECRET = 'synthetic-secret-value-42'
 
 DATA_URL = '/docs-diagram/data.json'
 METADATA_URL = '/docs-diagram/metadata'
 
 CATALOG_LIST_PATH = '/api/v1/catalog/products/'
-CATALOG_DETAIL_PATH = '/api/v1/catalog/products/<uuid:product_id>/'
+CATALOG_DETAIL_PATH = '/api/v1/catalog/products/{product_id}/'
 
 COMPOSE_YAML = """\
 x-backend: &backend
@@ -28,10 +29,10 @@ services:
     <<: *backend
   worker:
     <<: *backend
-    command: ["celery", "-A", "config", "worker", "--loglevel=INFO"]
+    command: ["celery", "-A", "config.celery", "worker", "--loglevel=INFO"]
   beat:
     <<: *backend
-    command: ["celery", "-A", "config", "beat", "--loglevel=INFO"]
+    command: ["celery", "-A", "config.celery", "beat", "--loglevel=INFO"]
   frontend:
     build:
       context: ./frontend

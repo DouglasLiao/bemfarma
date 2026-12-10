@@ -25,7 +25,7 @@ payment, prescription, or regulatory system.
 
 The intended stack is:
 
-- **Backend:** Python, Django, Django REST Framework, and PostgreSQL.
+- **Backend:** Python, FastAPI, Pydantic, SQLAlchemy, Alembic, and PostgreSQL (ADR 0015).
 - **Frontend:** Next.js, React, TypeScript, and Tailwind CSS.
 - **Background work and messaging:** Celery with Redis, plus Kafka for committed domain events.
 - **Data preparation:** pandas for CSV-based study datasets and import workflows.
@@ -50,7 +50,7 @@ actionable. Do not use real personal data, prescriptions, or credentials in fixt
 ## Project status
 
 The repository contains architecture guidance, decision records, a Kustomize study configuration, and
-the application scaffold: a Django backend with bounded-context apps and import contracts, a Next.js
+the application scaffold: a FastAPI backend with bounded-context packages and import contracts, a Next.js
 frontend wired to the design tokens and localization layer, synthetic CSV samples, a Docker Compose
 development environment, and the root Makefile. Implemented so far: accounts with JWT authentication,
 catalog, the inventory FEFO reservation lifecycle with PostgreSQL concurrency tests, coded HTTP
@@ -60,13 +60,13 @@ consumer inbox. The CSV import pipeline and the remaining contexts are not imple
 ## Repository layout
 
 ```text
-backend/            Django modular monolith (see backend/README.md)
+backend/            FastAPI modular monolith (see backend/README.md)
 frontend/           Next.js feature-based frontend and design tokens (see frontend/README.md)
 data/               synthetic CSV datasets for pandas workflows (see data/README.md)
 deploy/kustomize/   Kustomize study configuration
 docs/adr/           architecture decision records
 .agents/            development guidelines referenced by AGENTS.md
-compose.yaml        local services: backend, worker, frontend, PostgreSQL, Redis, Kafka
+compose.yaml        local services: backend, worker, beat, frontend, PostgreSQL, Redis, Kafka
 Makefile            canonical command interface
 ```
 
@@ -77,10 +77,10 @@ Docker and the Makefile are the only supported workflow. Run `make help` to list
 ```sh
 make setup   # create .env from .env.example and build images
 make up      # start backend (:8000), frontend (:3000), worker, PostgreSQL, Redis, and Kafka
-make migrate # apply database migrations
+make migrate # apply the Alembic revisions of every context
 make kafka-topics  # create the Kafka topics of the declared event contracts (idempotent)
 make docs-diagram  # regenerate the architecture graph (required in every pull request)
-make ci      # lint, type checks, import contracts, Django checks, graph freshness, and tests
+make ci      # lint, type checks, import contracts, graph freshness, and tests
 ```
 
 ## Project documents

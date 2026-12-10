@@ -5,118 +5,90 @@ addresses only through UUID soft links (ADR 0013).
 """
 
 import uuid
+from datetime import datetime
 
-from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
-from django.db import models
+from sqlalchemy import ForeignKey, Index, String, text
+from sqlalchemy.orm import Mapped, mapped_column
 
-from bemfarma.platform.persistence import TimestampedModel
-from bemfarma.shared.brazil import BrazilianState
-
-
-def schema_table(table: str) -> str:
-    """Return a db_table value that PostgreSQL resolves inside the accounts schema."""
-    return f'accounts"."{table}'
+from bemfarma.modules.accounts.constants import SCHEMA
+from bemfarma.platform.persistence import Base, TimestampedMixin
 
 
-class UserManager(BaseUserManager['User']):
-    def create_user(self, email: str, password: str | None = None, *, full_name: str = '') -> 'User':
-        user = self.model(email=self.normalize_email(email).lower(), full_name=full_name)
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
-
-    def create_superuser(self, email: str, password: str | None = None, *, full_name: str = '') -> 'User':
-        user = self.model(
-            email=self.normalize_email(email).lower(),
-            full_name=full_name,
-            is_staff=True,
-            is_superuser=True,
-        )
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
-
-
-class User(AbstractBaseUser, TimestampedModel):
+class User(TimestampedMixin, Base):
     """Authenticated person: customers and store staff. Login is by email.
 
-    Django's group/permission tables are not linked: they live outside the accounts schema
-    (ADR 0013). Until explicit roles exist, only active superusers hold admin permissions.
+    Until explicit roles exist, `is_staff` grants the staff tools (such as /docs-diagram).
     """
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    email = models.EmailField(unique=True)
-    full_name = models.CharField(max_length=150)
-    cpf = models.CharField(
-        max_length=11, blank=True, help_text='Digits only; empty for staff. Sensitive data.'
+    __tablename__ = 'user'
+    __table_args__ = (
+        Index('accounts_user_cpf_uq', 'cpf', unique=True, postgresql_where=text("NOT (cpf = '')")),
+        Index('user_email_54dc62b2_like', 'email', postgresql_ops={'email': 'varchar_pattern_ops'}),
+        {'schema': SCHEMA},
     )
-    is_active = models.BooleanField(default=True)
-    is_staff = models.BooleanField(default=False)
-    is_superuser = models.BooleanField(default=False)
 
-    objects = UserManager()
-
-    USERNAME_FIELD = 'email'
-    EMAIL_FIELD = 'email'
-    REQUIRED_FIELDS = []
-
-    class Meta:
-        db_table = schema_table('user')
-        constraints = [
-            models.UniqueConstraint(fields=['cpf'], condition=~models.Q(cpf=''), name='accounts_user_cpf_uq'),
-        ]
-
-    def __str__(self) -> str:
-        return str(self.id)
-
-    def has_perm(self, perm: str, obj: object | None = None) -> bool:
-        return self.is_active and self.is_superuser
-
-    def has_module_perms(self, app_label: str) -> bool:
-        return self.is_active and self.is_superuser
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password: Mapped[str] = mapped_column(String(128), doc='Argon2 hash (or a legacy Django PBKDF2 hash).')
+    last_login: Mapped[datetime | None]
+    full_name: Mapped[str] = mapped_column(String(150))
+    cpf: Mapped[str] = mapped_column(String(11), doc='Digits only; empty for staff. Sensitive data.')
+    is_active: Mapped[bool] = mapped_column(default=True)
+    is_staff: Mapped[bool] = mapped_column(default=False)
+    is_superuser: Mapped[bool] = mapped_column(default=False)
 
 
-class Address(TimestampedModel):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name='addresses')
-    recipient_name = models.CharField(max_length=150)
-    postal_code = models.CharField(max_length=8, help_text='CEP, digits only.')
-    street = models.CharField(max_length=200)
-    number = models.CharField(max_length=20)
-    complement = models.CharField(max_length=100, blank=True)
-    district = models.CharField(max_length=100)
-    city = models.CharField(max_length=100)
-    state = models.CharField(max_length=2, choices=BrazilianState.choices)
-    is_default = models.BooleanField(default=False)
+class Address(TimestampedMixin, Base):
+    __tablename__ = 'address'
+    __table_args__ = (
+        Index('accounts_address_one_default_uq', 'user_id', unique=True, postgresql_where=text('is_default')),
+        Index('address_user_id_c030de7d', 'user_id'),
+        {'schema': SCHEMA},
+    )
 
-    class Meta:
-        db_table = schema_table('address')
-        constraints = [
-            models.UniqueConstraint(
-                fields=['user'], condition=models.Q(is_default=True), name='accounts_address_one_default_uq'
-            ),
-        ]
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            f'{SCHEMA}.user.id',
+            name='address_user_id_c030de7d_fk_user_id',
+            deferrable=True,
+            initially='DEFERRED',
+        )
+    )
+    recipient_name: Mapped[str] = mapped_column(String(150))
+    postal_code: Mapped[str] = mapped_column(String(8), doc='CEP, digits only.')
+    street: Mapped[str] = mapped_column(String(200))
+    number: Mapped[str] = mapped_column(String(20))
+    complement: Mapped[str] = mapped_column(String(100), default='')
+    district: Mapped[str] = mapped_column(String(100))
+    city: Mapped[str] = mapped_column(String(100))
+    state: Mapped[str] = mapped_column(String(2), doc='A BrazilianState (UF) value.')
+    is_default: Mapped[bool] = mapped_column(default=False)
 
-    def __str__(self) -> str:
-        return str(self.id)
 
-
-class RefreshToken(TimestampedModel):
+class RefreshToken(TimestampedMixin, Base):
     """Server-side state of one issued refresh token (its `jti`).
 
     Tokens rotate: each refresh revokes the presented token and issues a new one in the same
     family. Presenting a revoked token again means it leaked, so the whole family is revoked.
     """
 
-    id = models.UUIDField(primary_key=True, editable=False, help_text="The token's `jti` claim.")
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='refresh_tokens')
-    family_id = models.UUIDField()
-    expires_at = models.DateTimeField()
-    revoked_at = models.DateTimeField(null=True, blank=True)
+    __tablename__ = 'refresh_token'
+    __table_args__ = (
+        Index('accounts_refresh_family_idx', 'family_id'),
+        Index('refresh_token_user_id_1d7a63ac', 'user_id'),
+        {'schema': SCHEMA},
+    )
 
-    class Meta:
-        db_table = schema_table('refresh_token')
-        indexes = [models.Index(fields=['family_id'], name='accounts_refresh_family_idx')]
-
-    def __str__(self) -> str:
-        return str(self.id)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, doc="The token's `jti` claim.")
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            f'{SCHEMA}.user.id',
+            name='refresh_token_user_id_1d7a63ac_fk_user_id',
+            deferrable=True,
+            initially='DEFERRED',
+        )
+    )
+    family_id: Mapped[uuid.UUID]
+    expires_at: Mapped[datetime]
+    revoked_at: Mapped[datetime | None]

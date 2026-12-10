@@ -2,24 +2,24 @@
 
 Lock protocol shared by every command that touches reserved stock:
 
-1. Lock the reservation row (`select_for_update`) when the command acts on an existing reservation.
+1. Lock the reservation row (`FOR UPDATE`) when the command acts on an existing reservation.
 2. Lock the affected batches in one query ordered by `(sku_id, expires_at, id)`.
 
 `reserve` creates its reservation only after locking batches and never locks an existing
 reservation, so no command waits for a reservation while holding batch locks.
+
+Every command runs in `atomic(session)`: its own transaction, or a savepoint inside the caller's.
 """
 
 import logging
 import uuid
 from collections.abc import Sequence
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
-from django.conf import settings
-from django.db import transaction
-from django.db.models import F
-from django.utils import timezone
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
 
-from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE
+from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE, ReservationStatus
 from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
 from bemfarma.modules.inventory.events import reservation_event
 from bemfarma.modules.inventory.exceptions import (
@@ -29,25 +29,27 @@ from bemfarma.modules.inventory.exceptions import (
     ReservationNotActiveError,
     ReservationNotFoundError,
 )
-from bemfarma.modules.inventory.models import (
-    Reservation,
-    ReservationAllocation,
-    ReservationStatus,
-    StockItem,
-)
+from bemfarma.modules.inventory.models import Reservation, ReservationAllocation, StockItem
 from bemfarma.modules.inventory.policies import (
     BatchAllocation,
     BatchAvailability,
     allocate_fefo,
     consolidate_quantities,
 )
+from bemfarma.platform.database import affected_rows, atomic
 from bemfarma.platform.messaging.outbox import record_event
+from bemfarma.platform.persistence import utc_now
 
 logger = logging.getLogger(__name__)
 
 
 def reserve(
-    *, order_id: uuid.UUID, lines: Sequence[ReservationRequestLine], minimum_expiry_date: date
+    session: Session,
+    *,
+    order_id: uuid.UUID,
+    lines: Sequence[ReservationRequestLine],
+    minimum_expiry_date: date,
+    reservation_ttl: timedelta,
 ) -> ReservationDTO:
     """Reserve every requested line from eligible batches using FEFO, or nothing at all.
 
@@ -57,13 +59,17 @@ def reserve(
     protects each increment as well. A shortage in any line rolls back all allocations.
     """
     quantities = consolidate_quantities(lines)
-    now = timezone.now()
+    now = utc_now()
 
-    with transaction.atomic():
+    with atomic(session):
         locked_batches = list(
-            StockItem.objects.select_for_update()
-            .filter(sku_id__in=list(quantities), expires_at__gt=minimum_expiry_date)
-            .order_by('sku_id', 'expires_at', 'id')
+            session.scalars(
+                select(StockItem)
+                .where(StockItem.sku_id.in_(list(quantities)), StockItem.expires_at > minimum_expiry_date)
+                .order_by(StockItem.sku_id, StockItem.expires_at, StockItem.id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
         )
 
         allocations: list[BatchAllocation] = []
@@ -88,20 +94,37 @@ def reserve(
                 raise
 
         for allocation in allocations:
-            updated_rows = StockItem.objects.filter(
-                id=allocation.stock_item_id,
-                expires_at__gt=minimum_expiry_date,
-                quantity_on_hand__gte=F('quantity_reserved') + allocation.quantity,
-            ).update(quantity_reserved=F('quantity_reserved') + allocation.quantity, updated_at=now)
+            updated_rows = affected_rows(
+                session.execute(
+                    update(StockItem)
+                    .where(
+                        StockItem.id == allocation.stock_item_id,
+                        StockItem.expires_at > minimum_expiry_date,
+                        StockItem.quantity_on_hand >= StockItem.quantity_reserved + allocation.quantity,
+                    )
+                    .values(
+                        quantity_reserved=StockItem.quantity_reserved + allocation.quantity, updated_at=now
+                    )
+                    .execution_options(synchronize_session=False)
+                )
+            )
             if updated_rows != 1:
                 raise _guard_failed('reservation', allocation.stock_item_id)
 
-        reservation = Reservation.objects.create(
-            order_id=order_id, expires_at=now + settings.INVENTORY_RESERVATION_TTL
+        reservation = Reservation(
+            id=uuid.uuid4(),
+            order_id=order_id,
+            status=ReservationStatus.ACTIVE,
+            expires_at=now + reservation_ttl,
+            created_at=now,
+            updated_at=now,
         )
-        ReservationAllocation.objects.bulk_create(
+        session.add(reservation)
+        session.flush()
+        session.add_all(
             ReservationAllocation(
-                reservation=reservation,
+                id=uuid.uuid4(),
+                reservation_id=reservation.id,
                 stock_item_id=allocation.stock_item_id,
                 sku_id=allocation.sku_id,
                 quantity=allocation.quantity,
@@ -113,12 +136,13 @@ def reserve(
             for allocation in allocations
         )
         record_event(
+            session,
             reservation_event(
                 reservation_id=reservation.id,
                 order_id=order_id,
                 status=ReservationStatus.ACTIVE,
                 allocations=allocation_dtos,
-            )
+            ),
         )
 
     logger.info(
@@ -138,49 +162,56 @@ def reserve(
     )
 
 
-def release_reservation(*, reservation_id: uuid.UUID) -> ReservationDTO:
+def release_reservation(session: Session, *, reservation_id: uuid.UUID) -> ReservationDTO:
     """Return the reserved quantities to their batches (for example, order cancellation)."""
-    with transaction.atomic():
-        reservation = _lock_active_reservation(reservation_id)
-        allocations = _lock_allocated_batches(reservation)
-        _return_reserved_stock(allocations, timezone.now())
-        return _finish(reservation, allocations, ReservationStatus.RELEASED)
+    with atomic(session):
+        reservation = _lock_active_reservation(session, reservation_id)
+        allocations = _lock_allocated_batches(session, reservation)
+        _return_reserved_stock(session, allocations, utc_now())
+        return _finish(session, reservation, allocations, ReservationStatus.RELEASED)
 
 
-def consume_reservation(*, reservation_id: uuid.UUID) -> ReservationDTO:
+def consume_reservation(session: Session, *, reservation_id: uuid.UUID) -> ReservationDTO:
     """Turn the reservation into a sale after provider-confirmed payment.
 
     Physically deducts stock: `quantity_on_hand` and `quantity_reserved` both decrease by the
     allocated quantity (proposed default in ADR 0010). An elapsed TTL is checked here as well,
     so consumption never depends on the expiration worker running on time.
     """
-    with transaction.atomic():
-        reservation = _lock_active_reservation(reservation_id)
-        now = timezone.now()
+    with atomic(session):
+        reservation = _lock_active_reservation(session, reservation_id)
+        now = utc_now()
         if reservation.expires_at <= now:
             logger.info(
                 'inventory.reservation_consume_rejected_expired',
                 extra={'reservation_id': str(reservation_id)},
             )
             raise ReservationExpiredError(reservation_id)
-        allocations = _lock_allocated_batches(reservation)
+        allocations = _lock_allocated_batches(session, reservation)
         for allocation in allocations:
-            updated_rows = StockItem.objects.filter(
-                id=allocation.stock_item_id,
-                quantity_reserved__gte=allocation.quantity,
-                quantity_on_hand__gte=allocation.quantity,
-            ).update(
-                quantity_on_hand=F('quantity_on_hand') - allocation.quantity,
-                quantity_reserved=F('quantity_reserved') - allocation.quantity,
-                updated_at=now,
+            updated_rows = affected_rows(
+                session.execute(
+                    update(StockItem)
+                    .where(
+                        StockItem.id == allocation.stock_item_id,
+                        StockItem.quantity_reserved >= allocation.quantity,
+                        StockItem.quantity_on_hand >= allocation.quantity,
+                    )
+                    .values(
+                        quantity_on_hand=StockItem.quantity_on_hand - allocation.quantity,
+                        quantity_reserved=StockItem.quantity_reserved - allocation.quantity,
+                        updated_at=now,
+                    )
+                    .execution_options(synchronize_session=False)
+                )
             )
             if updated_rows != 1:
                 raise _guard_failed('consumption', allocation.stock_item_id)
-        return _finish(reservation, allocations, ReservationStatus.CONSUMED)
+        return _finish(session, reservation, allocations, ReservationStatus.CONSUMED)
 
 
 def expire_reservations(
-    *, now: datetime | None = None, batch_size: int = DEFAULT_EXPIRATION_BATCH_SIZE
+    session: Session, *, now: datetime | None = None, batch_size: int = DEFAULT_EXPIRATION_BATCH_SIZE
 ) -> int:
     """Expire up to `batch_size` active reservations whose TTL elapsed; return how many.
 
@@ -188,29 +219,36 @@ def expire_reservations(
     concurrent workers share the backlog and skip reservations that a consume or release
     command is handling right now; that command re-checks state after acquiring the lock.
     """
-    cutoff = now or timezone.now()
+    cutoff = now or utc_now()
     expired = 0
     for _ in range(batch_size):
-        with transaction.atomic():
-            reservation = (
-                Reservation.objects.select_for_update(skip_locked=True)
-                .filter(status=ReservationStatus.ACTIVE, expires_at__lte=cutoff)
-                .order_by('expires_at', 'id')
-                .first()
-            )
+        with atomic(session):
+            reservation = session.scalars(
+                select(Reservation)
+                .where(Reservation.status == ReservationStatus.ACTIVE, Reservation.expires_at <= cutoff)
+                .order_by(Reservation.expires_at, Reservation.id)
+                .limit(1)
+                .with_for_update(skip_locked=True)
+                .execution_options(populate_existing=True)
+            ).first()
             if reservation is None:
                 break
-            allocations = _lock_allocated_batches(reservation)
-            _return_reserved_stock(allocations, cutoff)
-            _finish(reservation, allocations, ReservationStatus.EXPIRED)
+            allocations = _lock_allocated_batches(session, reservation)
+            _return_reserved_stock(session, allocations, cutoff)
+            _finish(session, reservation, allocations, ReservationStatus.EXPIRED)
         expired += 1
     if expired:
         logger.info('inventory.reservations_expired', extra={'expired_count': expired})
     return expired
 
 
-def _lock_active_reservation(reservation_id: uuid.UUID) -> Reservation:
-    reservation = Reservation.objects.select_for_update().filter(id=reservation_id).first()
+def _lock_active_reservation(session: Session, reservation_id: uuid.UUID) -> Reservation:
+    reservation = session.scalars(
+        select(Reservation)
+        .where(Reservation.id == reservation_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).first()
     if reservation is None:
         raise ReservationNotFoundError(reservation_id)
     if reservation.status != ReservationStatus.ACTIVE:
@@ -218,21 +256,38 @@ def _lock_active_reservation(reservation_id: uuid.UUID) -> Reservation:
     return reservation
 
 
-def _lock_allocated_batches(reservation: Reservation) -> list[ReservationAllocation]:
-    allocations = list(ReservationAllocation.objects.filter(reservation=reservation).order_by('id'))
-    list(
-        StockItem.objects.select_for_update()
-        .filter(id__in=[allocation.stock_item_id for allocation in allocations])
-        .order_by('sku_id', 'expires_at', 'id')
+def _lock_allocated_batches(session: Session, reservation: Reservation) -> list[ReservationAllocation]:
+    allocations = list(
+        session.scalars(
+            select(ReservationAllocation)
+            .where(ReservationAllocation.reservation_id == reservation.id)
+            .order_by(ReservationAllocation.id)
+        )
     )
+    session.execute(
+        select(StockItem.id)
+        .where(StockItem.id.in_([allocation.stock_item_id for allocation in allocations]))
+        .order_by(StockItem.sku_id, StockItem.expires_at, StockItem.id)
+        .with_for_update()
+    ).all()
     return allocations
 
 
-def _return_reserved_stock(allocations: Sequence[ReservationAllocation], now: datetime) -> None:
+def _return_reserved_stock(
+    session: Session, allocations: Sequence[ReservationAllocation], now: datetime
+) -> None:
     for allocation in allocations:
-        updated_rows = StockItem.objects.filter(
-            id=allocation.stock_item_id, quantity_reserved__gte=allocation.quantity
-        ).update(quantity_reserved=F('quantity_reserved') - allocation.quantity, updated_at=now)
+        updated_rows = affected_rows(
+            session.execute(
+                update(StockItem)
+                .where(
+                    StockItem.id == allocation.stock_item_id,
+                    StockItem.quantity_reserved >= allocation.quantity,
+                )
+                .values(quantity_reserved=StockItem.quantity_reserved - allocation.quantity, updated_at=now)
+                .execution_options(synchronize_session=False)
+            )
+        )
         if updated_rows != 1:
             raise _guard_failed('release', allocation.stock_item_id)
 
@@ -246,11 +301,19 @@ def _guard_failed(operation: str, stock_item_id: uuid.UUID) -> ConcurrentStockCh
 
 
 def _finish(
-    reservation: Reservation, allocations: Sequence[ReservationAllocation], status: ReservationStatus
+    session: Session,
+    reservation: Reservation,
+    allocations: Sequence[ReservationAllocation],
+    status: ReservationStatus,
 ) -> ReservationDTO:
     """Apply the terminal transition and record its event; runs inside the caller's transaction."""
-    updated_rows = Reservation.objects.filter(id=reservation.id, status=ReservationStatus.ACTIVE).update(
-        status=status, updated_at=timezone.now()
+    updated_rows = affected_rows(
+        session.execute(
+            update(Reservation)
+            .where(Reservation.id == reservation.id, Reservation.status == ReservationStatus.ACTIVE)
+            .values(status=status, updated_at=utc_now())
+            .execution_options(synchronize_session=False)
+        )
     )
     if updated_rows != 1:
         raise ReservationNotActiveError(reservation.id, reservation.status)
@@ -259,12 +322,13 @@ def _finish(
         for allocation in allocations
     )
     record_event(
+        session,
         reservation_event(
             reservation_id=reservation.id,
             order_id=reservation.order_id,
             status=status,
             allocations=allocation_dtos,
-        )
+        ),
     )
     logger.info(
         'inventory.reservation_transitioned',

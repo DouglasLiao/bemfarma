@@ -1,1 +1,1 @@
-"""HTTP adapter of the catalog context (thin DRF layer)."""
+"""HTTP adapter of the catalog context (thin FastAPI layer)."""

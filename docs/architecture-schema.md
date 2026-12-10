@@ -34,16 +34,16 @@ not `1`.
   "path": "/api/v1/catalog/products/",
   "confidence": "verified",
   "source": { "file": "backend/bemfarma/modules/catalog/api/urls.py", "line": 8, "symbol": null },
-  "metadata": { "permissionClasses": ["AllowAny"], "successCodes": ["success.catalog_products_listed"] },
+  "metadata": { "public": true, "successCodes": ["success.catalog_products_listed"] },
   "layout": { "column": 1, "row": 0 }
 }
 ```
 
 - `id` is stable and readable: `<kind>:<qualified name>`. Ids never contain filesystem paths.
-- `method` and `path` are set only for endpoints; `method` is `ANY` for the Django admin mount.
+- `method` and `path` are set only for endpoints.
 - `source.file` is relative to the repository root. Absolute paths are rejected by validation.
-- `metadata` holds type-specific facts (endpoint permissions, path and query parameters, serializers,
-  response codes; model table and fields; task names; schedule setting names; container images and
+- `metadata` holds type-specific facts (endpoint authentication and rate limiting, path and query parameters,
+  request and response schemas, response codes; model table and fields; task names; schedule setting names; container images and
   build contexts; implementation status). Values are plain JSON, never HTML.
 - `layout` is a suggested column and row; the frontend compacts rows after filtering.
 

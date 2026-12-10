@@ -7,14 +7,16 @@ import type { GraphResult } from '../api/fetchArchitectureGraph'
 
 export type GraphState = { status: 'loading' } | GraphResult
 
-/** Load the graph once per attempt; `retry` starts a new attempt after an error. */
-export function useArchitectureGraph(): { state: GraphState, retry: () => void } {
+/**
+ * Load the graph once per attempt and access token; `retry` starts a new attempt after an error.
+ */
+export function useArchitectureGraph(accessToken: string | null): { state: GraphState, retry: () => void } {
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<GraphState>({ status: 'loading' })
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchArchitectureGraph(controller.signal)
+    fetchArchitectureGraph(accessToken, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
           setState(result)
@@ -26,7 +28,7 @@ export function useArchitectureGraph(): { state: GraphState, retry: () => void }
         }
       })
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, accessToken])
 
   const retry = useCallback(() => {
     setState({ status: 'loading' })

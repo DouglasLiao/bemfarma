@@ -1,25 +1,27 @@
-"""HTTP routes from Django's URL resolver, linked to their DRF handlers and use cases."""
+"""HTTP routes of the FastAPI application, linked to their handlers, dependencies, and use cases."""
 
 import ast
+import importlib
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from types import FunctionType
 
-from django.conf import settings
-from django.urls import URLPattern, URLResolver, get_resolver
+from fastapi import FastAPI, routing
+from fastapi.dependencies.models import Dependant
+from pydantic import BaseModel
 
 from bemfarma.architecture.constants import (
-    ADMIN_APP_NAME,
-    ANY_METHOD,
+    ACCESS_TOKEN_DEPENDENCY,
+    APPLICATION_PACKAGES,
     ERROR_CODE_ATTRIBUTE,
-    ERROR_RESPONSE_HELPER,
-    HTTP_METHODS,
+    ERROR_PREFIX,
     PATH_PARAMETER_PATTERN,
     PLATFORM_CODES_MODULE,
     PROJECT_GROUP,
-    PUBLIC_PERMISSION,
-    QUERY_PARAMS_ATTRIBUTE,
-    SERIALIZER_SUFFIX,
-    SUCCESS_RESPONSE_HELPER,
+    RATE_LIMIT_DEPENDENCY,
+    SCHEMA_SUFFIX,
+    SUCCESS_PREFIX,
+    VALIDATION_ERROR_CODE,
     Confidence,
     EdgeType,
     GroupKind,
@@ -31,59 +33,112 @@ from bemfarma.architecture.discovery import Discovery, endpoint_id, group_for_mo
 from bemfarma.architecture.python_ast import FunctionInfo, ModuleAnalysis
 from bemfarma.architecture.schema import Edge, Group, JsonObject, JsonValue, Node, SourceRef
 
-AUTHENTICATED_ERROR_CODES = ('NOT_AUTHENTICATED', 'FORBIDDEN')
-VALIDATION_ERROR_CODE = 'VALIDATION_FAILED'
-VALIDATION_METHOD = 'is_valid'
+FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
+Callee = FunctionType
 
 
 @dataclass(frozen=True)
 class RouteEntry:
-    route: str
-    urlconf: str
-    declared_pattern: str
-    namespace: str | None
-    pattern: URLPattern | URLResolver
+    """One HTTP route as the application serves it, with every dependency it resolves."""
+
+    path: str
+    methods: tuple[str, ...]
+    name: str | None
+    endpoint: Callee
+    dependencies: tuple[Callee, ...]
+    query_parameters: tuple[tuple[str, str], ...]
+    body_model: type[BaseModel] | None
 
 
-def _walk(
-    patterns: list[URLPattern | URLResolver], prefix: str, urlconf: str, namespace: str | None
-) -> Iterator[RouteEntry]:
-    for pattern in patterns:
-        declared = str(pattern.pattern)
-        route = f'{prefix}{declared}'
-        if isinstance(pattern, URLResolver) and pattern.app_name != ADMIN_APP_NAME:
-            nested_conf = str(getattr(pattern.urlconf_module, '__name__', urlconf))
-            nested_namespace = ':'.join(part for part in (namespace, pattern.namespace) if part) or None
-            yield from _walk(list(pattern.url_patterns), route, nested_conf, nested_namespace)
-        else:
-            yield RouteEntry(
-                route=f'/{route}',
-                urlconf=urlconf,
-                declared_pattern=declared,
-                namespace=namespace,
-                pattern=pattern,
+@dataclass
+class RouteCodes:
+    success: set[str] = field(default_factory=set)
+    error: set[str] = field(default_factory=set)
+
+
+def qualified_name(function: Callee) -> str:
+    return f'{function.__module__}.{function.__qualname__}'
+
+
+def type_label(annotation: object) -> str:
+    if isinstance(annotation, type):
+        return annotation.__name__
+    return str(annotation).replace('typing.', '')
+
+
+def model_fields(model: type[BaseModel]) -> list[JsonValue]:
+    return [{'name': name, 'type': type_label(info.annotation)} for name, info in model.model_fields.items()]
+
+
+def _walk_dependencies(dependant: Dependant) -> Iterator[Dependant]:
+    for dependency in dependant.dependencies:
+        yield dependency
+        yield from _walk_dependencies(dependency)
+
+
+def _application_callable(call: object) -> Callee | None:
+    if isinstance(call, FunctionType) and call.__module__.startswith(APPLICATION_PACKAGES):
+        return call
+    return None
+
+
+def application_routes(app: FastAPI) -> list[RouteEntry]:
+    """API routes in registration order; documentation routes and mounts are not part of the graph."""
+    entries: list[RouteEntry] = []
+    for context in routing.iter_route_contexts(app.routes):
+        endpoint = context.endpoint
+        if not isinstance(context.original_route, routing.APIRoute) or not isinstance(endpoint, FunctionType):
+            continue
+        dependant = context.dependant
+        if not isinstance(dependant, Dependant):
+            continue
+        dependencies: list[Callee] = []
+        query_parameters: list[tuple[str, str]] = []
+        for dependency in [dependant, *_walk_dependencies(dependant)]:
+            query_parameters.extend(
+                (parameter.name, type_label(parameter.field_info.annotation))
+                for parameter in dependency.query_params
             )
+            call = _application_callable(dependency.call) if dependency is not dependant else None
+            if call is not None and call not in dependencies:
+                dependencies.append(call)
+        body = context.body_field
+        body_annotation = body.field_info.annotation if body is not None else None
+        body_model = (
+            body_annotation
+            if isinstance(body_annotation, type) and issubclass(body_annotation, BaseModel)
+            else None
+        )
+        entries.append(
+            RouteEntry(
+                path=str(context.path_format),
+                methods=tuple(sorted(context.methods or ())),
+                name=context.name,
+                endpoint=endpoint,
+                dependencies=tuple(dependencies),
+                query_parameters=tuple(dict.fromkeys(query_parameters)),
+                body_model=body_model,
+            )
+        )
+    return entries
 
 
-def _declaration_line(analysis: ModuleAnalysis | None, declared_pattern: str) -> int | None:
-    """Line of the `path('<pattern>', ...)` call that declares a route."""
-    if analysis is None:
-        return None
+def _function_node(analysis: ModuleAnalysis, function: Callee) -> FunctionNode | None:
+    """The definition of `function` in its module's tree, including nested ones (closures)."""
+    first_line = function.__code__.co_firstlineno
     for node in ast.walk(analysis.tree):
-        if isinstance(node, ast.Call) and node.args:
-            first = node.args[0]
-            if isinstance(first, ast.Constant) and first.value == declared_pattern:
-                return node.lineno
-            if isinstance(first, ast.JoinedStr) and declared_pattern.endswith(
-                ''.join(str(part.value) for part in first.values if isinstance(part, ast.Constant))
-            ):
-                return node.lineno
+        if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) or node.name != function.__name__:
+            continue
+        lines = {node.lineno, *(decorator.lineno for decorator in node.decorator_list)}
+        if first_line in lines:
+            return node
     return None
 
 
 class RouteCollector:
-    def __init__(self, discovery: Discovery) -> None:
+    def __init__(self, discovery: Discovery, app: FastAPI) -> None:
         self.discovery = discovery
+        self.app = app
 
     def collect(self) -> None:
         self.discovery.builder.add_group(
@@ -94,149 +149,206 @@ class RouteCollector:
                 status=ImplementationStatus.IMPLEMENTED,
             )
         )
-        root = str(settings.ROOT_URLCONF)
-        resolver = get_resolver()
-        for entry in _walk(list(resolver.url_patterns), '', root, None):
-            if isinstance(entry.pattern, URLResolver):
-                self._add_admin(entry)
-            else:
-                self._add_route(entry, entry.pattern)
+        for entry in application_routes(self.app):
+            self._add_route(entry)
 
-    def _source(self, entry: RouteEntry) -> SourceRef | None:
-        analysis = self.discovery.index.module(entry.urlconf)
-        if analysis is None:
-            return None
-        line = _declaration_line(analysis, entry.declared_pattern)
-        return self.discovery.locator.backend_ref(analysis.path, line)
+    def _analysis(self, function: Callee) -> ModuleAnalysis | None:
+        return self.discovery.index.module(function.__module__)
 
-    def _add_admin(self, entry: RouteEntry) -> None:
-        self.discovery.builder.add_node(
-            Node(
-                id=endpoint_id(ANY_METHOD, entry.route),
-                type=NodeType.ENDPOINT,
-                layer=Layer.API,
-                label=f'{ANY_METHOD} {entry.route}',
-                group=PROJECT_GROUP,
-                description='Django admin site (session login, staff only).',
-                method=ANY_METHOD,
-                path=entry.route,
-                confidence=Confidence.VERIFIED,
-                source=self._source(entry),
-                metadata={'framework': 'django.contrib.admin', 'authentication': ['staff session']},
-            )
+    def _add_route(self, entry: RouteEntry) -> None:
+        endpoint = entry.endpoint
+        analysis = self._analysis(endpoint)
+        info = analysis.functions.get(endpoint.__name__) if analysis else None
+        group = group_for_module(endpoint.__module__)
+        handler = handler_id(group, endpoint.__name__)
+        dependency_names = [qualified_name(dependency) for dependency in entry.dependencies]
+        public = ACCESS_TOKEN_DEPENDENCY not in dependency_names
+        handler_source = (
+            self.discovery.locator.backend_ref(analysis.path, info.line, info.name)
+            if analysis and info
+            else None
         )
-
-    def _add_route(self, entry: RouteEntry, pattern: URLPattern) -> None:
-        callback = pattern.callback
-        view_class = getattr(callback, 'view_class', None)
-        source = self._source(entry)
-        route_name = self._route_name(entry, pattern)
-        path_parameters: list[JsonValue] = [
-            {'name': match['name'], 'converter': match['converter'] or 'str'}
-            for match in PATH_PARAMETER_PATTERN.finditer(entry.route)
-        ]
-        if not isinstance(view_class, type):
-            self._add_function_route(entry, callback, source, route_name, path_parameters)
-            return
-        module_name = view_class.__module__
-        group = group_for_module(module_name)
-        analysis = self.discovery.index.module(module_name)
-        class_info = analysis.classes.get(view_class.__name__) if analysis else None
-        permissions: list[JsonValue] = [
-            permission.__name__ for permission in getattr(view_class, 'permission_classes', ())
-        ]
-        public = PUBLIC_PERMISSION in permissions
-        methods = [method for method in HTTP_METHODS if hasattr(view_class, method.lower())]
-        handler = handler_id(group, view_class.__name__)
         self.discovery.builder.add_node(
             Node(
                 id=handler,
                 type=NodeType.HANDLER,
                 layer=Layer.API,
-                label=view_class.__name__,
+                label=endpoint.__name__,
                 group=group,
-                description=class_info.docstring if class_info else None,
+                description=info.docstring if info else None,
                 confidence=Confidence.VERIFIED,
-                source=(
-                    self.discovery.locator.backend_ref(analysis.path, class_info.line, view_class.__name__)
-                    if analysis and class_info
-                    else None
-                ),
-                metadata={'methods': list[JsonValue](methods), 'permissionClasses': permissions},
+                source=handler_source,
+                metadata={
+                    'methods': list[JsonValue](entry.methods),
+                    'dependencies': list[JsonValue](sorted(set(dependency_names))),
+                },
             )
         )
-        for method in methods:
-            method_info = class_info.methods.get(method.lower()) if class_info else None
-            details = self._method_details(analysis, method_info, public) if analysis else {}
-            node_id = endpoint_id(method, entry.route)
+        codes = self._route_codes(entry)
+        details: JsonObject = {
+            'routeName': entry.name,
+            'handler': f'{endpoint.__module__}.{endpoint.__qualname__}',
+            'public': public,
+            'authentication': [] if public else ['bearer'],
+            'rateLimited': RATE_LIMIT_DEPENDENCY in dependency_names,
+            'pathParameters': [
+                {'name': match['name'], 'converter': match['converter'] or 'str'}
+                for match in PATH_PARAMETER_PATTERN.finditer(self._declared_path(entry))
+            ],
+            'queryParameters': [{'name': name, 'type': kind} for name, kind in entry.query_parameters],
+            'requestSchema': (
+                {'name': entry.body_model.__name__, 'fields': model_fields(entry.body_model)}
+                if entry.body_model
+                else None
+            ),
+            'responseSchemas': self._response_schemas(entry, analysis, info),
+            'successCodes': list[JsonValue](sorted(codes.success)),
+            'errorCodes': list[JsonValue](sorted(codes.error)),
+        }
+        for method in entry.methods:
+            node_id = endpoint_id(method, entry.path)
             self.discovery.builder.add_node(
                 Node(
                     id=node_id,
                     type=NodeType.ENDPOINT,
                     layer=Layer.API,
-                    label=f'{method} {entry.route}',
+                    label=f'{method} {entry.path}',
                     group=group,
-                    description=class_info.docstring if class_info else None,
+                    description=info.docstring if info else None,
                     method=method,
-                    path=entry.route,
+                    path=entry.path,
                     confidence=Confidence.VERIFIED,
-                    source=source,
-                    metadata={
-                        'routeName': route_name,
-                        'handler': f'{view_class.__name__}.{method.lower()}',
-                        'permissionClasses': permissions,
-                        'public': public,
-                        'pathParameters': path_parameters,
-                        **details,
-                    },
+                    source=self._declaration(analysis, info),
+                    metadata=details,
                 )
             )
             self.discovery.builder.add_edge(
                 Edge(source=node_id, target=handler, type=EdgeType.ROUTES_TO, confidence=Confidence.VERIFIED)
             )
-            if analysis and method_info:
-                self._link_handler(handler, analysis, method_info)
+        if analysis and info:
+            self._link_handler(handler, analysis, info, entry)
+
+    def _declared_path(self, entry: RouteEntry) -> str:
+        """The path with its converters (`{product_id:uuid}`), as the route declares it."""
+        for context in routing.iter_route_contexts(self.app.routes):
+            if context.endpoint is entry.endpoint and context.path:
+                return str(context.path)
+        return entry.path
+
+    def _declaration(self, analysis: ModuleAnalysis | None, info: FunctionInfo | None) -> SourceRef | None:
+        """The route decorator (`@router.get(...)`) that registers the handler."""
+        if analysis is None or info is None:
+            return None
+        decorators = info.node.decorator_list
+        line = decorators[0].lineno if decorators else info.line
+        return self.discovery.locator.backend_ref(analysis.path, line)
+
+    # Response codes ----------------------------------------------------------------------------
+
+    def _route_codes(self, entry: RouteEntry) -> RouteCodes:
+        codes = RouteCodes()
+        for function in (entry.endpoint, *entry.dependencies):
+            analysis = self._analysis(function)
+            node = _function_node(analysis, function) if analysis else None
+            if analysis and node:
+                self._collect_codes(analysis, node, codes, set())
+        if entry.query_parameters or entry.body_model is not None:
+            validation = self.discovery.index.string_constant(
+                f'{PLATFORM_CODES_MODULE}.{VALIDATION_ERROR_CODE}'
+            )
+            if validation:
+                codes.error.add(validation)
+        return codes
+
+    def _collect_codes(
+        self, analysis: ModuleAnalysis, node: FunctionNode, codes: RouteCodes, visited: set[str]
+    ) -> None:
+        """Codes a function names: constants it references and `code` of the exceptions it catches.
+
+        Helpers of the same module that it calls (such as `rejected_token()`) are followed.
+        """
+        if node.name in visited:
+            return
+        visited.add(node.name)
+        index = self.discovery.index
+        for child in ast.walk(node):
+            if isinstance(child, ast.ExceptHandler) and child.type is not None:
+                exception = analysis.qualify_expression(child.type)
+                self._add_code(
+                    codes, index.string_constant(f'{exception}.{ERROR_CODE_ATTRIBUTE}') if exception else None
+                )
+            elif isinstance(child, ast.Name | ast.Attribute) and isinstance(child.ctx, ast.Load):
+                qualified = analysis.qualify_expression(child)
+                self._add_code(codes, index.string_constant(qualified) if qualified else None)
+            if isinstance(child, ast.Call) and isinstance(child.func, ast.Name):
+                helper = analysis.functions.get(child.func.id)
+                if helper is not None:
+                    self._collect_codes(analysis, helper.node, codes, visited)
 
     @staticmethod
-    def _route_name(entry: RouteEntry, pattern: URLPattern) -> str | None:
-        if not pattern.name:
+    def _add_code(codes: RouteCodes, code: str | None) -> None:
+        if code is None:
+            return
+        if code.startswith(SUCCESS_PREFIX):
+            codes.success.add(code)
+        elif code.startswith(ERROR_PREFIX):
+            codes.error.add(code)
+
+    # Schemas -----------------------------------------------------------------------------------
+
+    def _response_schemas(
+        self, entry: RouteEntry, analysis: ModuleAnalysis | None, info: FunctionInfo | None
+    ) -> list[JsonValue]:
+        """Pydantic models the handler builds for its response (`ProductSchema.model_validate(...)`)."""
+        if analysis is None or info is None:
+            return []
+        schemas: list[JsonValue] = []
+        seen: set[str] = set()
+        for child in ast.walk(info.node):
+            if not isinstance(child, ast.Name) or not child.id.endswith(SCHEMA_SUFFIX) or child.id in seen:
+                continue
+            seen.add(child.id)
+            model = self._model_class(analysis.qualify(child.id))
+            if model is not None and model is not entry.body_model:
+                schemas.append({'name': model.__name__, 'fields': model_fields(model)})
+        return schemas
+
+    @staticmethod
+    def _model_class(qualified: str | None) -> type[BaseModel] | None:
+        if not qualified or '.' not in qualified:
             return None
-        return f'{entry.namespace}:{pattern.name}' if entry.namespace else pattern.name
+        module_name, _, name = qualified.rpartition('.')
+        candidate: object = getattr(importlib.import_module(module_name), name, None)
+        if isinstance(candidate, type) and issubclass(candidate, BaseModel):
+            return candidate
+        return None
 
-    def _add_function_route(
-        self,
-        entry: RouteEntry,
-        callback: object,
-        source: SourceRef | None,
-        route_name: str | None,
-        path_parameters: list[JsonValue],
+    # Calls -------------------------------------------------------------------------------------
+
+    def _link_handler(
+        self, handler: str, analysis: ModuleAnalysis, info: FunctionInfo, entry: RouteEntry
     ) -> None:
-        module_name = str(getattr(callback, '__module__', ''))
-        qualified_name = str(getattr(callback, '__qualname__', type(callback).__name__))
-        self.discovery.builder.add_node(
-            Node(
-                id=endpoint_id(ANY_METHOD, entry.route),
-                type=NodeType.ENDPOINT,
-                layer=Layer.API,
-                label=f'{ANY_METHOD} {entry.route}',
-                group=group_for_module(module_name),
-                description=None,
-                method=ANY_METHOD,
-                path=entry.route,
-                confidence=Confidence.INFERRED,
-                source=source,
-                metadata={
-                    'routeName': route_name,
-                    'handler': f'{module_name}.{qualified_name}',
-                    'pathParameters': path_parameters,
-                    'note': 'Function-based view: accepted HTTP methods are not declared statically.',
-                },
+        """Use cases the handler reaches, directly or through the services its dependencies provide."""
+        index = self.discovery.index
+        terminals = self.discovery.symbols.keys()
+        reached = index.trace_calls(analysis, info, terminals)
+        for dependency in entry.dependencies:
+            dependency_analysis = self._analysis(dependency)
+            dependency_info = (
+                dependency_analysis.functions.get(dependency.__name__) if dependency_analysis else None
             )
-        )
-
-    def _link_handler(self, handler: str, analysis: ModuleAnalysis, method_info: FunctionInfo) -> None:
-        reached = self.discovery.index.trace_calls(analysis, method_info, self.discovery.symbols.keys())
-        evidence = self.discovery.locator.backend_ref(analysis.path, method_info.line, method_info.name)
+            if dependency_analysis is None or dependency_info is None:
+                continue
+            provided = index.trace_calls(
+                dependency_analysis,
+                dependency_info,
+                terminals,
+                attribute_calls=info.attribute_calls,
+                direct=False,
+            )
+            for symbol, direct in provided.items():
+                reached[symbol] = reached.get(symbol, False) or direct
+        evidence = self.discovery.locator.backend_ref(analysis.path, info.line, info.name)
         for symbol in sorted(self.discovery.callable_symbols(reached)):
             confidence = Confidence.VERIFIED if reached[symbol] else Confidence.INFERRED
             self.discovery.builder.add_edge(
@@ -248,67 +360,3 @@ class RouteCollector:
                     evidence=evidence,
                 )
             )
-
-    def _method_details(
-        self, analysis: ModuleAnalysis, method_info: FunctionInfo | None, public: bool
-    ) -> JsonObject:
-        """Response codes and serializers declared in one handler method."""
-        if method_info is None:
-            return {}
-        index = self.discovery.index
-        success_codes: set[str] = set()
-        error_codes: set[str] = set()
-        query_parameters: list[JsonValue] = []
-        response_serializers: list[JsonValue] = []
-        seen_serializers: set[str] = set()
-        for node in ast.walk(method_info.node):
-            if isinstance(node, ast.ExceptHandler) and node.type is not None:
-                exception = analysis.qualify_expression(node.type)
-                code = index.string_constant(f'{exception}.{ERROR_CODE_ATTRIBUTE}') if exception else None
-                if code:
-                    error_codes.add(code)
-            if not isinstance(node, ast.Call):
-                continue
-            callee = analysis.qualify_expression(node.func) or ''
-            if isinstance(node.func, ast.Attribute) and node.func.attr == VALIDATION_METHOD:
-                code = index.string_constant(f'{PLATFORM_CODES_MODULE}.{VALIDATION_ERROR_CODE}')
-                if code:
-                    error_codes.add(code)
-            helper = callee.rsplit('.', 1)[-1]
-            if helper in (SUCCESS_RESPONSE_HELPER, ERROR_RESPONSE_HELPER) and node.args:
-                constant = analysis.qualify_expression(node.args[0])
-                code = index.string_constant(constant) if constant else None
-                if code:
-                    (success_codes if helper == SUCCESS_RESPONSE_HELPER else error_codes).add(code)
-            if helper.endswith(SERIALIZER_SUFFIX) and helper not in seen_serializers:
-                seen_serializers.add(helper)
-                class_info = index.class_info(callee)
-                fields: list[JsonValue] = [
-                    {'name': name, 'type': field_type}
-                    for name, field_type in (class_info.declared_fields if class_info else [])
-                ]
-                reads_query = reads_query_params(node)
-                if reads_query:
-                    query_parameters.extend(fields)
-                else:
-                    response_serializers.append({'name': helper, 'fields': fields})
-        if not public:
-            for name in AUTHENTICATED_ERROR_CODES:
-                code = index.string_constant(f'{PLATFORM_CODES_MODULE}.{name}')
-                if code:
-                    error_codes.add(code)
-        return {
-            'queryParameters': query_parameters,
-            'responseSerializers': response_serializers,
-            'successCodes': list[JsonValue](sorted(success_codes)),
-            'errorCodes': list[JsonValue](sorted(error_codes)),
-        }
-
-
-def reads_query_params(call: ast.Call) -> bool:
-    """True when a serializer is built from `request.query_params`."""
-    for keyword in call.keywords:
-        value = keyword.value
-        if isinstance(value, ast.Attribute) and value.attr == QUERY_PARAMS_ATTRIBUTE:
-            return True
-    return False

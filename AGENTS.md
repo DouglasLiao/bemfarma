@@ -22,7 +22,7 @@ This file is the entry point for project instructions. Documents under `.agents/
 - Prohibit `Any`/`any` and inline imports. Python imports belong at module scope; resolve cycles through explicit contracts and dependency direction.
 - Validate authorization and invariants on the server. Never trust the frontend for prices, inventory, state eligibility, identity, prescriptions, or payment confirmation.
 - Never commit secrets, real personal data, real prescriptions, or credentials. Use synthetic fixtures.
-- Python is the initial backend. The Go flag is preparation; do not activate missing implementations or share Django transactions through RPC.
+- Python is the initial backend. The Go flag is preparation; do not activate missing implementations or share database transactions through RPC.
 
 ## Working process
 

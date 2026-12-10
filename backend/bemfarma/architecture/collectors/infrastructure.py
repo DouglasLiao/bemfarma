@@ -1,21 +1,19 @@
 """Databases, the Celery broker, and Docker Compose services.
 
-Only engines, URL schemes, image names, and service topology are read. Environment values,
+Only database drivers, URL schemes, image names, and service topology are read. Environment values,
 hosts, ports, and credentials never enter the graph.
 """
 
 import ast
+import importlib
 import re
-import sys
 from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import yaml
-from django.conf import settings
 
 from bemfarma.architecture.constants import (
-    AUTODISCOVER_CALL,
     CELERY_APP_MODULE,
     CELERY_BEAT_COMMAND,
     CELERY_COMMAND,
@@ -25,9 +23,10 @@ from bemfarma.architecture.constants import (
     INFRASTRUCTURE_GROUP,
     KAFKA_CLIENT_PACKAGES,
     KAFKA_IMAGE_PREFIX,
-    POSTGRES_ENGINE,
+    POSTGRES_DRIVER_PREFIX,
     POSTGRES_IMAGE_PREFIX,
     REDIS_IMAGE_PREFIX,
+    TASK_INCLUDE_KEYWORD,
     Confidence,
     EdgeType,
     GroupKind,
@@ -48,13 +47,16 @@ from bemfarma.architecture.python_ast import ModuleAnalysis
 from bemfarma.architecture.schema import Edge, Group, JsonObject, JsonValue, Node, SourceRef
 from bemfarma.platform.messaging.constants import DEAD_LETTER_SUFFIX
 from bemfarma.platform.messaging.contracts import topic_for
+from config.environment import get_settings
 
-SETTINGS_MODULE = 'config.settings'
+SETTINGS_MODULE = 'config.environment'
+CONSTANTS_MODULE = 'config.constants'
+DATABASE_DRIVER_CONSTANT = 'config.environment.DATABASE_DRIVER'
 BACKEND_PACKAGE_DIR = 'bemfarma'
-KAFKA_SETTING = 'KAFKA_BOOTSTRAP_SERVERS'
-BROKER_SETTING = 'CELERY_BROKER_URL'
-DATABASES_SETTING = 'DATABASES'
-ENGINE_KEY = 'ENGINE'
+KAFKA_SETTING = 'kafka_bootstrap_servers'
+BROKER_SETTING = 'redis_url'
+DATABASE_SETTING = 'postgres_host'
+DATABASE_ALIAS = 'default'
 
 
 class ComposeService:
@@ -94,11 +96,12 @@ class ComposeService:
         return bool(self.image and self.image.startswith(prefix))
 
 
-def _setting_line(discovery: Discovery, name: str) -> SourceRef | None:
-    analysis = discovery.index.module(SETTINGS_MODULE)
+def _setting_line(discovery: Discovery, name: str, module: str = SETTINGS_MODULE) -> SourceRef | None:
+    """Where a settings field (or a module constant) is declared."""
+    analysis = discovery.index.module(module)
     if analysis is None:
         return None
-    for node in analysis.tree.body:
+    for node in ast.walk(analysis.tree):
         if isinstance(node, ast.Assign | ast.AnnAssign):
             targets: Sequence[ast.expr] = node.targets if isinstance(node, ast.Assign) else [node.target]
             if has_target_named(targets, name):
@@ -136,13 +139,13 @@ class InfrastructureCollector:
         self._link_kafka_clients(services)
         self._collect_events(services)
 
-    # Django settings -------------------------------------------------------------------------
+    # Settings ------------------------------------------------------------------------------
 
     def _collect_databases(self) -> dict[str, str]:
         engines: dict[str, str] = {}
-        source = _setting_line(self.discovery, DATABASES_SETTING)
-        for alias in sorted(settings.DATABASES):
-            engine = str(settings.DATABASES[alias].get(ENGINE_KEY, ''))
+        source = _setting_line(self.discovery, DATABASE_SETTING)
+        for alias in (DATABASE_ALIAS,):
+            engine = self.discovery.index.string_constant(DATABASE_DRIVER_CONSTANT) or ''
             engines[alias] = engine
             schemas = sorted(
                 {
@@ -151,7 +154,7 @@ class InfrastructureCollector:
                     if node.type == NodeType.MODEL and node.metadata.get('schema')
                 }
             )
-            label = 'PostgreSQL' if engine == POSTGRES_ENGINE else engine.rsplit('.', 1)[-1]
+            label = 'PostgreSQL' if engine.startswith(POSTGRES_DRIVER_PREFIX) else engine
             self.discovery.builder.add_node(
                 Node(
                     id=database_id(alias),
@@ -159,7 +162,7 @@ class InfrastructureCollector:
                     layer=Layer.DATA,
                     label=f'{label} ({alias})',
                     group=INFRASTRUCTURE_GROUP,
-                    description='Django database connection.',
+                    description='SQLAlchemy engine of the API, workers, and migrations.',
                     confidence=Confidence.VERIFIED,
                     source=source,
                     metadata={'alias': alias, 'engine': engine, 'schemas': list[JsonValue](schemas)},
@@ -168,10 +171,9 @@ class InfrastructureCollector:
         return engines
 
     def _collect_broker(self) -> str | None:
-        broker_url = getattr(settings, BROKER_SETTING, None)
-        if not isinstance(broker_url, str) or not broker_url:
+        scheme = urlsplit(get_settings().redis_url).scheme
+        if not scheme:
             return None
-        scheme = urlsplit(broker_url).scheme
         self.discovery.builder.add_node(
             Node(
                 id=CELERY_BROKER_ID,
@@ -226,7 +228,7 @@ class InfrastructureCollector:
         if service.image_starts_with(KAFKA_IMAGE_PREFIX):
             status = ImplementationStatus.IN_USE if kafka_used else ImplementationStatus.CONFIGURED_UNUSED
             metadata['status'] = status.value
-            metadata['setting'] = KAFKA_SETTING if hasattr(settings, KAFKA_SETTING) else None
+            metadata['setting'] = KAFKA_SETTING.upper()
             if not kafka_used:
                 description = (
                     'Configured in Compose and settings; no Kafka client is imported by the backend.'
@@ -269,13 +271,13 @@ class InfrastructureCollector:
                 )
             if service.image_starts_with(POSTGRES_IMAGE_PREFIX):
                 for alias, engine in engines.items():
-                    if engine == POSTGRES_ENGINE:
+                    if engine.startswith(POSTGRES_DRIVER_PREFIX):
                         builder.add_edge(
                             Edge(
                                 source=database_id(alias),
                                 target=source,
                                 type=EdgeType.CONNECTS_TO,
-                                label='engine matches image',
+                                label='driver matches image',
                                 confidence=Confidence.INFERRED,
                             )
                         )
@@ -353,19 +355,19 @@ class InfrastructureCollector:
                 )
 
     def _collect_events(self, services: list[ComposeService]) -> None:
-        """Event contracts from settings, attributed to the context whose constants declare them."""
-        settings_module = sys.modules.get(SETTINGS_MODULE)
-        analysis = self.discovery.index.module(SETTINGS_MODULE)
-        if settings_module is None or analysis is None:
+        """Event contracts of the assembly, attributed to the context whose constants declare them."""
+        constants_module = importlib.import_module(CONSTANTS_MODULE)
+        analysis = self.discovery.index.module(CONSTANTS_MODULE)
+        if analysis is None:
             return
-        source = _setting_line(self.discovery, EVENT_CONTRACTS_SETTING)
+        source = _setting_line(self.discovery, EVENT_CONTRACTS_SETTING, CONSTANTS_MODULE)
         kafka_containers = [
             container_id(service.name)
             for service in services
             if service.image_starts_with(KAFKA_IMAGE_PREFIX)
         ]
         for local_name, qualified in self._event_contract_sources(analysis):
-            contracts = getattr(settings_module, local_name, ())
+            contracts = getattr(constants_module, local_name, ())
             publisher = context_label(qualified)
             for event_type, version in contracts:
                 node_id = event_id(str(event_type), int(version))
@@ -429,14 +431,13 @@ class InfrastructureCollector:
         return found
 
     def _celery_autodiscovers(self) -> SourceRef | None:
+        """Where the Celery app lists its task modules (`Celery(..., include=[...])`)."""
         analysis = self.discovery.index.module(CELERY_APP_MODULE)
         if analysis is None:
             return None
         for node in ast.walk(analysis.tree):
-            if (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr == AUTODISCOVER_CALL
-            ):
-                return self.discovery.locator.backend_ref(analysis.path, node.lineno, AUTODISCOVER_CALL)
+            if isinstance(node, ast.keyword) and node.arg == TASK_INCLUDE_KEYWORD:
+                return self.discovery.locator.backend_ref(
+                    analysis.path, node.value.lineno, TASK_INCLUDE_KEYWORD
+                )
         return None

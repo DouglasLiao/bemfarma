@@ -10,18 +10,18 @@ between them. It is generated from the source code, not drawn by hand. The decis
 
 ```text
 backend/  frontend/  compose.yaml
-        │  static analysis (ast + Django registries, no code paths executed)
+        │  static analysis (ast + FastAPI routes + SQLAlchemy mappers, no code paths executed)
         ▼
 make docs-diagram ──► backend/generated/architecture.json   (versioned in git)
         │
         ▼
-Django: GET /docs-diagram/data.json, GET /docs-diagram/metadata   (staff only)
+FastAPI: GET /docs-diagram/data.json, GET /docs-diagram/metadata   (staff bearer token)
         │  same-origin rewrite in frontend/next.config.ts
         ▼
 Next.js: /docs-diagram  (React Flow canvas)
 ```
 
-- **Generator:** the `build_architecture_graph` management command in
+- **Generator:** `python -m config.cli build-architecture-graph`, implemented in
   `backend/bemfarma/architecture/`. See [discovery](architecture-discovery.md).
 - **Data:** `backend/generated/architecture.json`, schema 1.0. See [schema](architecture-schema.md).
 - **API:** `bemfarma/architecture/api/` serves the JSON in the standard response envelope.
@@ -32,13 +32,15 @@ Next.js: /docs-diagram  (React Flow canvas)
 ## Opening the explorer
 
 1. Start the environment: `make up` and `make migrate`.
-2. Create a staff user if you do not have one: `make createsuperuser`.
-3. Sign in to the Django admin at `http://localhost:8000/admin/`.
-4. Open `http://localhost:3000/docs-diagram`.
+2. Create a staff user if you do not have one:
+   `make staff-user email=you@example.com name="Your Name"` (asks for the password).
+3. Open `http://localhost:3000/docs-diagram` and sign in with the staff account.
 
-The page reads its data through the Next.js server, which forwards the request to Django with the
-session cookie. Anonymous visitors and non-staff users see an access message instead of the graph.
-The explorer is available only when `DJANGO_DEBUG=true`, unless `DOCS_DIAGRAM_ACCESS` says otherwise;
+The page signs in through `/api/v1/accounts/auth/login/` and reads its data through the Next.js
+server, which forwards the request and the bearer token to the backend. The access token stays in the
+page's memory, so reloading asks for the credentials again. Non-staff users see an access message
+instead of the graph. The explorer is available only when `APP_DEBUG=true`, unless
+`DOCS_DIAGRAM_ACCESS` says otherwise;
 see [security](architecture-security.md).
 
 ## Using the explorer
@@ -47,8 +49,8 @@ see [security](architecture-security.md).
 - **Filters** hide or show layers, node types, HTTP methods, confidence levels, and groups
   (bounded contexts, platform, shared kernel, frontend, infrastructure).
 - **Selection** highlights the node's direct relationships and dims the rest. The details panel shows
-  the node's description, source file and line, metadata (for endpoints: permissions, parameters,
-  serializers, and response codes), and its incoming and outgoing relationships; each relationship
+  the node's description, source file and line, metadata (for endpoints: authentication, rate
+  limiting, parameters, schemas, and response codes), and its incoming and outgoing relationships; each relationship
   links to the other node.
 - **Legend** explains colors, line styles, and confidence levels. Dashed edges are inferred.
 - **Canvas controls:** zoom, fit view, reset (clears selection and filters and fits the whole graph),

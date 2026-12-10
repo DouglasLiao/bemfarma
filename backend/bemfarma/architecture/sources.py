@@ -11,7 +11,7 @@ class RepositoryLayoutError(ValueError):
 
 
 class SourceLocator:
-    """Resolves paths for the backend (where Django runs) and the rest of the repository.
+    """Resolves paths for the backend (where the generator runs) and the rest of the repository.
 
     Inside the backend container the backend lives at /app and the read-only repository at /repo,
     so Python files are located through the backend directory and reported as `backend/...`.

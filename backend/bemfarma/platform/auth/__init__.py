@@ -1,1 +1,1 @@
-"""JWT issuing, verification, and the DRF authentication class (ADR 0011)."""
+"""JWT issuing and verification, and the FastAPI bearer dependency (ADR 0011)."""

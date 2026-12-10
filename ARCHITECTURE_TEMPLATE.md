@@ -563,7 +563,7 @@ equivalentes pedem um `registry.py` + `strategy.py` (padrão Strategy) para sele
 10. `facade.py` se outro módulo precisar ler deste (com `from_db`).
 11. `tasks.py` + consumidor Kafka e inbox se consumir eventos; producer publica apenas via outbox.
 12. Registrar em `main.py`: `app.include_router(<module>_router, prefix=settings.API_V1_STR)`.
-13. Migration (`make makemigrations m="..."` → `make migrate`).
+13. Migration (`make revision context=<context> m="..."` → `make migrate`).
 14. Testes unitários do `services.py` com repositório mockado (a interface existe para isso).
 15. Novas chaves `error.*`/`success.*` adicionadas ao dicionário i18n do frontend.
 

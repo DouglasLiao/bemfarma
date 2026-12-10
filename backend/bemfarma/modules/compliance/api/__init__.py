@@ -1,1 +1,1 @@
-"""HTTP adapter of the compliance context (thin DRF layer)."""
+"""HTTP adapter of the compliance context (thin FastAPI layer)."""

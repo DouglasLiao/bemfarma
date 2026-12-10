@@ -9,6 +9,7 @@
   },
   "success": {
     "done": "Operação concluída.",
+    "platform_healthy": "Serviço disponível.",
     "catalog_products_listed": "Produtos carregados.",
     "catalog_product_retrieved": "Produto carregado.",
     "accounts_customer_registered": "Conta criada com sucesso.",
@@ -43,6 +44,7 @@
     "validation_max_value": "Valor acima do permitido.",
     "validation_min_value": "Valor abaixo do permitido.",
     "validation_max_length": "Texto acima do tamanho permitido.",
+    "validation_min_length": "Texto abaixo do tamanho mínimo.",
     "validation_blank": "Campo obrigatório.",
     "not_authenticated": "Entre na sua conta para continuar.",
     "authentication_failed": "Não foi possível confirmar sua identidade.",
@@ -53,6 +55,7 @@
     "throttled": "Muitas tentativas. Aguarde um pouco e tente novamente.",
     "request_failed": "Não foi possível concluir a solicitação.",
     "internal": "Ocorreu um erro inesperado. Tente novamente mais tarde.",
+    "service_unavailable": "Serviço temporariamente indisponível. Tente novamente em instantes.",
     "docs_diagram_unavailable": "O mapa de arquitetura ainda não foi gerado ou está ilegível. Rode make docs-diagram."
   },
   "docsDiagram": {
@@ -64,7 +67,12 @@
     "empty": "O grafo não tem nós para exibir.",
     "noVisibleNodes": "Nenhum nó corresponde aos filtros atuais.",
     "retry": "Tentar novamente",
-    "loginHint": "Entre pelo /admin do backend com uma conta da equipe e recarregue esta página.",
+    "loginHint": "Entre com uma conta da equipe para ver o mapa. A sessão dura até você recarregar a página.",
+    "signInTitle": "Entrar como equipe",
+    "signInEmail": "E-mail",
+    "signInPassword": "Senha",
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
     "searchLabel": "Buscar no grafo",
     "searchPlaceholder": "Nome, rota, arquivo…",
     "searchResults": "Resultados da busca",

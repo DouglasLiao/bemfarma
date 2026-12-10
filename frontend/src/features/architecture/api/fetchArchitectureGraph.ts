@@ -1,7 +1,7 @@
 import { isRecord, parseGraph } from '../model/parseGraph'
 import type { ArchitectureGraph } from '../model/types'
 
-/** Proxied to Django by next.config.ts so the session cookie authorizes the request. */
+/** Proxied to the backend by next.config.ts; the staff access token authorizes the request. */
 export const ARCHITECTURE_DATA_PATH = '/docs-diagram/data.json'
 
 export const UNAVAILABLE_CODE = 'error.docs_diagram_unavailable'
@@ -19,12 +19,18 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function fetchArchitectureGraph(signal: AbortSignal): Promise<GraphResult> {
+export async function fetchArchitectureGraph(
+  accessToken: string | null,
+  signal: AbortSignal
+): Promise<GraphResult> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`
+  }
   let response: Response
   try {
     response = await fetch(ARCHITECTURE_DATA_PATH, {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
+      headers,
       cache: 'no-store',
       signal
     })
