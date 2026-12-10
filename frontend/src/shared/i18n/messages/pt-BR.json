@@ -11,15 +11,15 @@
     "done": "Operação concluída.",
     "catalog_products_listed": "Produtos carregados.",
     "catalog_product_retrieved": "Produto carregado.",
-    "docs_diagram_retrieved": "Mapa de arquitetura carregado.",
-    "docs_diagram_metadata_retrieved": "Metadados da arquitetura carregados."
     "accounts_customer_registered": "Conta criada com sucesso.",
     "accounts_logged_in": "Você entrou na sua conta.",
     "accounts_session_refreshed": "Sessão renovada.",
     "accounts_logged_out": "Você saiu da sua conta.",
     "accounts_profile_retrieved": "Perfil carregado.",
     "accounts_addresses_listed": "Endereços carregados.",
-    "accounts_address_added": "Endereço adicionado."
+    "accounts_address_added": "Endereço adicionado.",
+    "docs_diagram_retrieved": "Mapa de arquitetura carregado.",
+    "docs_diagram_metadata_retrieved": "Metadados da arquitetura carregados."
   },
   "error": {
     "catalog_product_not_found": "Produto não encontrado.",

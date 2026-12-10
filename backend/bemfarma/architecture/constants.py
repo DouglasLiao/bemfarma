@@ -210,8 +210,15 @@ SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r'(?i)(password|passwd|secret_key|api_key|token)\s*[=:]\s*[^\s",]{4,}'),
 )
 MINIMUM_SECRET_LENGTH = 6
-SECRET_SETTING_NAMES = ('SECRET_KEY', 'CELERY_BROKER_URL', 'REDIS_URL', 'KAFKA_BOOTSTRAP_SERVERS')
+SECRET_SETTING_NAMES = (
+    'SECRET_KEY',
+    'JWT_SIGNING_KEY',
+    'CELERY_BROKER_URL',
+    'REDIS_URL',
+    'KAFKA_BOOTSTRAP_SERVERS',
+)
 SECRET_DATABASE_KEYS = ('PASSWORD',)
+SECRET_CACHE_KEYS = ('LOCATION',)
 
 LIMITATIONS: tuple[str, ...] = (
     'Discovery is static: Python sources are parsed with ast, and Django registries (URLs, models, '
