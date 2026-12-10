@@ -7,9 +7,16 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 
-from bemfarma.platform.messaging.constants import SCHEMA as MESSAGING_SCHEMA
+from config.constants import ALEMBIC_OWNED_BRANCHES
 
-MODULE_SCHEMAS = [context.rsplit('.', 1)[1] for context in settings.BEMFARMA_CONTEXTS] + [MESSAGING_SCHEMA]
+pytest_plugins = ['tests.sqlalchemy_fixtures']
+
+# Schemas that Django still migrates; the ported ones live in the SQLAlchemy test database.
+MODULE_SCHEMAS = [
+    context.rsplit('.', 1)[1]
+    for context in settings.BEMFARMA_CONTEXTS
+    if context.rsplit('.', 1)[1] not in ALEMBIC_OWNED_BRANCHES
+]
 
 
 def uses_transactional_db(request: pytest.FixtureRequest) -> bool:

@@ -6,11 +6,15 @@ from pathlib import Path
 
 from django.apps import AppConfig, apps
 from django.db import models, router
+from sqlalchemy import Table
+from sqlalchemy.orm import Mapper
 
 from bemfarma.architecture.constants import (
     COMMANDS_FILE,
     CONTEXT_SKIPPED_DIRS,
+    DEFAULT_DATABASE_ALIAS,
     KAFKA_CLIENT_PACKAGES,
+    MANY_TO_ONE,
     PLATFORM_GROUP,
     PLATFORM_PACKAGE,
     PLATFORM_SKIPPED_MODULES,
@@ -43,6 +47,7 @@ from bemfarma.architecture.discovery import (
 )
 from bemfarma.architecture.python_ast import FunctionInfo, ModuleAnalysis
 from bemfarma.architecture.schema import Edge, Group, JsonObject, JsonValue, Node, SourceRef
+from config.model_registry import registry as sqlalchemy_registry
 
 USE_CASE_FILES: tuple[tuple[str, UseCaseKind], ...] = (
     (COMMANDS_FILE, UseCaseKind.COMMAND),
@@ -81,12 +86,19 @@ def _signature(info: FunctionInfo) -> list[JsonValue]:
     return [argument.arg for argument in [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs]]
 
 
+def _mapped_class_for(table: object) -> type | None:
+    for mapper in sqlalchemy_registry.mappers:
+        if mapper.local_table is table:
+            return mapper.class_
+    return None
+
+
 def _relation(model_field: 'models.Field[object, object]') -> str:
     if model_field.many_to_many:
         return 'many-to-many'
     if model_field.one_to_one:
         return 'one-to-one'
-    return 'many-to-one'
+    return MANY_TO_ONE
 
 
 def _imports_kafka_client(analysis: ModuleAnalysis) -> bool:
@@ -169,6 +181,7 @@ class ContextCollector:
     def _collect_unit(self, unit: Unit) -> None:
         app_config = self._app_config(unit.package)
         model_count = self._collect_models(app_config.get_models(), unit.group)
+        model_count += self._collect_mapped_models(unit.package, unit.label, unit.group)
         if not unit.is_context:
             self._collect_platform_services(unit)
             return
@@ -410,6 +423,92 @@ class ContextCollector:
             Edge(
                 source=node_id,
                 target=database_id(router.db_for_write(model) or 'default'),
+                type=EdgeType.STORED_IN,
+                label=schema or table_name,
+                confidence=Confidence.VERIFIED,
+            )
+        )
+
+    def _collect_mapped_models(self, package: str, label: str, group: str) -> int:
+        """SQLAlchemy models of a context ported to FastAPI (ADR 0015)."""
+        mappers = sorted(
+            (
+                mapper
+                for mapper in sqlalchemy_registry.mappers
+                if mapper.class_.__module__.startswith(f'{package}.')
+            ),
+            key=lambda mapper: mapper.class_.__name__,
+        )
+        for mapper in mappers:
+            self._collect_mapped_model(mapper, label, group)
+        return len(mappers)
+
+    def _collect_mapped_model(self, mapper: Mapper[object], label: str, group: str) -> None:
+        model = mapper.class_
+        node_id = model_id(label, model.__name__)
+        analysis = self.discovery.index.module(model.__module__)
+        class_info = analysis.classes.get(model.__name__) if analysis else None
+        table = mapper.local_table
+        schema = table.schema if isinstance(table, Table) else None
+        table_name = table.name if isinstance(table, Table) else model.__name__
+        fields: list[JsonValue] = []
+        soft_links: list[JsonValue] = []
+        for column in mapper.columns:
+            description: JsonObject = {
+                'name': column.key,
+                'type': type(column.type).__name__,
+                'primaryKey': bool(column.primary_key),
+                'nullable': bool(column.nullable),
+                'relation': None,
+            }
+            for foreign_key in column.foreign_keys:
+                target = _mapped_class_for(foreign_key.column.table)
+                if target is None:
+                    continue
+                description['relation'] = MANY_TO_ONE
+                description['target'] = f'{label}.{target.__name__}'
+                self.discovery.builder.add_edge(
+                    Edge(
+                        source=node_id,
+                        target=model_id(label, target.__name__),
+                        type=EdgeType.RELATES_TO,
+                        label=f'{column.key} ({MANY_TO_ONE})',
+                        confidence=Confidence.VERIFIED,
+                    )
+                )
+            note = column.doc or ''
+            if SOFT_LINK_MARKER in note.lower():
+                soft_links.append({'field': column.key, 'note': note})
+                self._add_soft_link_edges(node_id, note, label)
+            fields.append(description)
+        self.discovery.builder.add_node(
+            Node(
+                id=node_id,
+                type=NodeType.MODEL,
+                layer=Layer.DATA,
+                label=model.__name__,
+                group=group,
+                description=class_info.docstring if class_info else None,
+                confidence=Confidence.VERIFIED,
+                source=(
+                    self.discovery.locator.backend_ref(analysis.path, class_info.line, model.__name__)
+                    if analysis and class_info
+                    else None
+                ),
+                metadata={
+                    'schema': schema,
+                    'table': table_name,
+                    'fields': fields,
+                    'softLinks': soft_links,
+                    'orm': 'sqlalchemy',
+                },
+            )
+        )
+        self.discovery.register(f'{model.__module__}.{model.__name__}', node_id)
+        self.discovery.builder.add_edge(
+            Edge(
+                source=node_id,
+                target=database_id(DEFAULT_DATABASE_ALIAS),
                 type=EdgeType.STORED_IN,
                 label=schema or table_name,
                 confidence=Confidence.VERIFIED,

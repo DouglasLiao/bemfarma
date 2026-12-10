@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from bemfarma.platform.database import atomic
 from bemfarma.platform.http import codes
 from bemfarma.platform.http.dependencies import get_session
 from bemfarma.platform.http.exceptions import HttpError
@@ -22,7 +23,8 @@ router = APIRouter()
 @router.get('/health/')
 def health(session: Annotated[Session, Depends(get_session)]) -> JSONResponse:
     try:
-        session.execute(text('SELECT 1'))
+        with atomic(session):
+            session.execute(text('SELECT 1'))
     except SQLAlchemyError as error:
         logger.warning('platform.health_database_unavailable', extra={'error_type': type(error).__name__})
         raise HttpError(status.HTTP_503_SERVICE_UNAVAILABLE, codes.SERVICE_UNAVAILABLE) from error

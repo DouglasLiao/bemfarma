@@ -5,6 +5,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from sqlalchemy.orm import Session
+
 from bemfarma.platform.messaging.contracts import EventEnvelope
 
 
@@ -30,4 +32,5 @@ class DeadLetterPublisher(Protocol):
         ...
 
 
-type EventHandler = Callable[[EventEnvelope], None]
+# Applies one event's local effects with the session whose transaction also holds the inbox row.
+type EventHandler = Callable[[Session, EventEnvelope], None]

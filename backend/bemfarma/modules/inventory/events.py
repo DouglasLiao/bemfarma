@@ -9,9 +9,9 @@ from bemfarma.modules.inventory.constants import (
     EVENT_RESERVATION_EXPIRED,
     EVENT_RESERVATION_RELEASED,
     EVENT_VERSION,
+    ReservationStatus,
 )
 from bemfarma.modules.inventory.dtos import AllocationDTO
-from bemfarma.modules.inventory.models import ReservationStatus
 from bemfarma.platform.messaging.contracts import DomainEvent, JsonValue
 
 EVENT_TYPE_BY_STATUS = {

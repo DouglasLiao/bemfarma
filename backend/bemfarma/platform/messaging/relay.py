@@ -3,9 +3,10 @@
 import logging
 from dataclasses import dataclass
 
-from django.db import connection, transaction
-from django.utils import timezone
+from sqlalchemy import select, text, update
+from sqlalchemy.orm import Session
 
+from bemfarma.platform.database import affected_rows, atomic
 from bemfarma.platform.messaging.constants import (
     DEFAULT_MAX_PUBLISH_ATTEMPTS,
     DEFAULT_RELAY_BATCH_SIZE,
@@ -16,6 +17,7 @@ from bemfarma.platform.messaging.constants import (
 from bemfarma.platform.messaging.contracts import EventEnvelope
 from bemfarma.platform.messaging.models import OutboxEvent
 from bemfarma.platform.messaging.ports import EventPublisher
+from bemfarma.platform.persistence import utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +31,7 @@ class RelayResult:
 
 
 def relay_outbox(
+    session: Session,
     publisher: EventPublisher,
     *,
     batch_size: int = DEFAULT_RELAY_BATCH_SIZE,
@@ -41,20 +44,27 @@ def relay_outbox(
     between republishes them, so consumers must deduplicate (inbox). An event that fails
     `max_attempts` times is marked dead and stays in the table for inspection and replay.
     """
-    with transaction.atomic():
-        with connection.cursor() as cursor:
-            cursor.execute('SELECT pg_try_advisory_xact_lock(%s)', [RELAY_ADVISORY_LOCK_KEY])
-            acquired = cursor.fetchone()
-        if acquired is None or not acquired[0]:
+    with atomic(session):
+        acquired = session.execute(
+            text('SELECT pg_try_advisory_xact_lock(:key)'), {'key': RELAY_ADVISORY_LOCK_KEY}
+        ).scalar_one()
+        if not acquired:
             logger.info('messaging.relay_skipped_lock_held')
             return RelayResult(skipped=True)
 
-        rows = list(OutboxEvent.objects.filter(status=OutboxStatus.PENDING).order_by('id')[:batch_size])
+        rows = list(
+            session.scalars(
+                select(OutboxEvent)
+                .where(OutboxEvent.status == OutboxStatus.PENDING)
+                .order_by(OutboxEvent.id)
+                .limit(batch_size)
+            )
+        )
         if not rows:
             return RelayResult()
 
         reports = {report.event_id: report for report in publisher.publish([_envelope(row) for row in rows])}
-        now = timezone.now()
+        now = utc_now()
         published = failed = dead = 0
         for row in rows:
             row.attempts += 1
@@ -88,7 +98,6 @@ def relay_outbox(
                         'attempts': row.attempts,
                     },
                 )
-        OutboxEvent.objects.bulk_update(rows, ['status', 'attempts', 'last_error', 'published_at'])
 
     result = RelayResult(published=published, failed=failed, dead=dead)
     logger.info(
@@ -98,11 +107,16 @@ def relay_outbox(
     return result
 
 
-def requeue_dead_events() -> int:
+def requeue_dead_events(session: Session) -> int:
     """Replay: put dead events back in the queue with a fresh attempt budget; return how many."""
-    requeued = OutboxEvent.objects.filter(status=OutboxStatus.DEAD).update(
-        status=OutboxStatus.PENDING, attempts=0
-    )
+    with atomic(session):
+        requeued = affected_rows(
+            session.execute(
+                update(OutboxEvent)
+                .where(OutboxEvent.status == OutboxStatus.DEAD)
+                .values(status=OutboxStatus.PENDING, attempts=0)
+            )
+        )
     logger.info('messaging.dead_events_requeued', extra={'requeued': requeued})
     return requeued
 
