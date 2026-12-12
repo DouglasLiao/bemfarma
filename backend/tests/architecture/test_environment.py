@@ -49,6 +49,7 @@ def test_missing_or_blank_required_variables_prevent_startup(
         ('TRANSITIONS_BACKEND', 'go'),
         ('APP_DEBUG', 'maybe'),
         ('DOCS_DIAGRAM_ACCESS', 'public'),
+        ('PHARMACY_STATE', 'XX'),
         ('ACCOUNTS_AUTH_THROTTLE_RATE', '10/fortnight'),
     ],
 )

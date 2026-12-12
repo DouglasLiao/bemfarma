@@ -27,7 +27,7 @@ CONTEXT_PACKAGES = (
 PLATFORM_PACKAGES = ('bemfarma.platform.messaging',)
 
 # Alembic branches, one per schema with tables (ADR 0013); `migrate` upgrades them in this order.
-ALEMBIC_BRANCHES = ('messaging', 'accounts', 'catalog', 'inventory')
+ALEMBIC_BRANCHES = ('messaging', 'accounts', 'catalog', 'inventory', 'pricing')
 MIGRATED_SCHEMAS = frozenset(ALEMBIC_BRANCHES)
 ALEMBIC_CONFIG_FILE = 'alembic.ini'
 

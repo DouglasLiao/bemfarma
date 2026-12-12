@@ -100,7 +100,7 @@
       "id": "pricing",
       "label": "Pricing",
       "kind": "bounded_context",
-      "status": "scaffold",
+      "status": "implemented",
       "description": null
     },
     {
@@ -401,6 +401,33 @@
       }
     },
     {
+      "id": "command:inventory.adjust_stock",
+      "type": "use_case",
+      "layer": "application",
+      "label": "adjust_stock",
+      "group": "inventory",
+      "description": "Correct one batch's on-hand quantity (loss, damage, count) with an audited ADJUSTMENT movement.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 368,
+        "symbol": "adjust_stock"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "adjustment"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 16
+      }
+    },
+    {
       "id": "command:inventory.consume_reservation",
       "type": "use_case",
       "layer": "application",
@@ -412,7 +439,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 174,
+        "line": 181,
         "symbol": "consume_reservation"
       },
       "metadata": {
@@ -424,7 +451,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 16
+        "row": 17
       }
     },
     {
@@ -439,7 +466,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 213,
+        "line": 220,
         "symbol": "expire_reservations"
       },
       "metadata": {
@@ -452,7 +479,34 @@
       },
       "layout": {
         "column": 4,
-        "row": 17
+        "row": 18
+      }
+    },
+    {
+      "id": "command:inventory.receive_stock",
+      "type": "use_case",
+      "layer": "application",
+      "label": "receive_stock",
+      "group": "inventory",
+      "description": "Add a received batch, or units to a known batch, and record an audited RECEIPT movement.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 357,
+        "symbol": "receive_stock"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "receipt"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 23
       }
     },
     {
@@ -467,7 +521,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 165,
+        "line": 172,
         "symbol": "release_reservation"
       },
       "metadata": {
@@ -479,7 +533,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 19
+        "row": 24
       }
     },
     {
@@ -494,7 +548,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       },
       "metadata": {
@@ -509,7 +563,115 @@
       },
       "layout": {
         "column": 4,
-        "row": 20
+        "row": 25
+      }
+    },
+    {
+      "id": "command:pricing.create_coupon",
+      "type": "use_case",
+      "layer": "application",
+      "label": "create_coupon",
+      "group": "pricing",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/commands.py",
+        "line": 29,
+        "symbol": "create_coupon"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "coupon"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 26
+      }
+    },
+    {
+      "id": "command:pricing.create_promotion",
+      "type": "use_case",
+      "layer": "application",
+      "label": "create_promotion",
+      "group": "pricing",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/commands.py",
+        "line": 25,
+        "symbol": "create_promotion"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "promotion"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 27
+      }
+    },
+    {
+      "id": "command:pricing.record_medication_policy",
+      "type": "use_case",
+      "layer": "application",
+      "label": "record_medication_policy",
+      "group": "pricing",
+      "description": "Store the next version of a medication's mocked policy; earlier versions stay for snapshots.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/commands.py",
+        "line": 33,
+        "symbol": "record_medication_policy"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "policy"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 30
+      }
+    },
+    {
+      "id": "command:pricing.set_product_price",
+      "type": "use_case",
+      "layer": "application",
+      "label": "set_product_price",
+      "group": "pricing",
+      "description": "Record a base or club price period; periods of the same tier must not overlap.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/commands.py",
+        "line": 17,
+        "symbol": "set_product_price"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "price"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 31
       }
     },
     {
@@ -722,7 +884,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/config/environment.py",
-        "line": 45,
+        "line": 46,
         "symbol": "postgres_host"
       },
       "metadata": {
@@ -732,7 +894,8 @@
           "accounts",
           "catalog",
           "inventory",
-          "messaging"
+          "messaging",
+          "pricing"
         ]
       },
       "layout": {
@@ -1149,7 +1312,259 @@
       },
       "layout": {
         "column": 1,
+        "row": 21
+      }
+    },
+    {
+      "id": "endpoint:GET /api/v1/inventory/batches/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /api/v1/inventory/batches/",
+      "group": "inventory",
+      "description": null,
+      "method": "GET",
+      "path": "/api/v1/inventory/batches/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 123,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "inventory:batch-list",
+        "handler": "bemfarma.modules.inventory.api.routes.list_batches",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "sku_id",
+            "type": "uuid.UUID | None"
+          },
+          {
+            "name": "limit",
+            "type": "int"
+          },
+          {
+            "name": "offset",
+            "type": "int"
+          }
+        ],
+        "requestSchema": null,
+        "responseSchemas": [
+          {
+            "name": "StockBatchPageSchema",
+            "fields": [
+              {
+                "name": "count",
+                "type": "int"
+              },
+              {
+                "name": "limit",
+                "type": "int"
+              },
+              {
+                "name": "offset",
+                "type": "int"
+              },
+              {
+                "name": "results",
+                "type": "list[bemfarma.modules.inventory.api.schemas.StockBatchSchema]"
+              }
+            ]
+          },
+          {
+            "name": "StockBatchSchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "sku_id",
+                "type": "UUID"
+              },
+              {
+                "name": "batch_code",
+                "type": "str"
+              },
+              {
+                "name": "expires_at",
+                "type": "date"
+              },
+              {
+                "name": "quantity_on_hand",
+                "type": "int"
+              },
+              {
+                "name": "quantity_reserved",
+                "type": "int"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.inventory_batches_listed"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.forbidden",
+          "error.not_authenticated",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 10
+      }
+    },
+    {
+      "id": "endpoint:GET /api/v1/inventory/skus/{sku_id}/availability/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /api/v1/inventory/skus/{sku_id}/availability/",
+      "group": "inventory",
+      "description": null,
+      "method": "GET",
+      "path": "/api/v1/inventory/skus/{sku_id}/availability/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 142,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "inventory:sku-availability",
+        "handler": "bemfarma.modules.inventory.api.routes.get_sku_availability",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [
+          {
+            "name": "sku_id",
+            "converter": "uuid"
+          }
+        ],
+        "queryParameters": [
+          {
+            "name": "delivery_date",
+            "type": "date"
+          }
+        ],
+        "requestSchema": null,
+        "responseSchemas": [
+          {
+            "name": "SkuAvailabilitySchema",
+            "fields": [
+              {
+                "name": "sku_id",
+                "type": "UUID"
+              },
+              {
+                "name": "minimum_expiry_date",
+                "type": "date"
+              },
+              {
+                "name": "available",
+                "type": "int"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.inventory_availability_retrieved"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.forbidden",
+          "error.not_authenticated",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
         "row": 11
+      }
+    },
+    {
+      "id": "endpoint:GET /api/v1/pricing/products/{product_id}/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "GET /api/v1/pricing/products/{product_id}/",
+      "group": "pricing",
+      "description": "Public storefront price in the pharmacy's state. Checkout re-prices through a quote.",
+      "method": "GET",
+      "path": "/api/v1/pricing/products/{product_id}/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 108,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "pricing:public-price",
+        "handler": "bemfarma.modules.pricing.api.routes.get_public_price",
+        "public": true,
+        "authentication": [],
+        "rateLimited": false,
+        "pathParameters": [
+          {
+            "name": "product_id",
+            "converter": "uuid"
+          }
+        ],
+        "queryParameters": [],
+        "requestSchema": null,
+        "responseSchemas": [
+          {
+            "name": "PublicPriceSchema",
+            "fields": [
+              {
+                "name": "product_id",
+                "type": "UUID"
+              },
+              {
+                "name": "state",
+                "type": "str"
+              },
+              {
+                "name": "priced_on",
+                "type": "date"
+              },
+              {
+                "name": "base_price",
+                "type": "MoneySchema"
+              },
+              {
+                "name": "club_price",
+                "type": "bemfarma.modules.pricing.api.schemas.MoneySchema | None"
+              },
+              {
+                "name": "pmc",
+                "type": "bemfarma.modules.pricing.api.schemas.MoneySchema | None"
+              },
+              {
+                "name": "price",
+                "type": "MoneySchema"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.pricing_public_price_retrieved"
+        ],
+        "errorCodes": [
+          "error.pricing_pmc_required"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 15
       }
     },
     {
@@ -1192,7 +1607,7 @@
       },
       "layout": {
         "column": 1,
-        "row": 12
+        "row": 22
       }
     },
     {
@@ -1235,7 +1650,7 @@
       },
       "layout": {
         "column": 1,
-        "row": 13
+        "row": 23
       }
     },
     {
@@ -1636,6 +2051,768 @@
       }
     },
     {
+      "id": "endpoint:POST /api/v1/inventory/batches/{stock_item_id}/adjustments/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/inventory/batches/{stock_item_id}/adjustments/",
+      "group": "inventory",
+      "description": null,
+      "method": "POST",
+      "path": "/api/v1/inventory/batches/{stock_item_id}/adjustments/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 92,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "inventory:stock-adjustment",
+        "handler": "bemfarma.modules.inventory.api.routes.adjust_stock",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [
+          {
+            "name": "stock_item_id",
+            "converter": "uuid"
+          }
+        ],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "StockAdjustmentSchema",
+          "fields": [
+            {
+              "name": "quantity_delta",
+              "type": "int"
+            },
+            {
+              "name": "reason",
+              "type": "AdjustmentReason"
+            },
+            {
+              "name": "idempotency_key",
+              "type": "UUID"
+            },
+            {
+              "name": "note",
+              "type": "str"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "StockMovementSchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "stock_item_id",
+                "type": "UUID"
+              },
+              {
+                "name": "sku_id",
+                "type": "UUID"
+              },
+              {
+                "name": "kind",
+                "type": "str"
+              },
+              {
+                "name": "quantity_delta",
+                "type": "int"
+              },
+              {
+                "name": "reason",
+                "type": "str | None"
+              },
+              {
+                "name": "note",
+                "type": "str"
+              },
+              {
+                "name": "actor_id",
+                "type": "uuid.UUID | None"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.inventory_stock_adjusted"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.forbidden",
+          "error.inventory_invalid_stock_adjustment",
+          "error.inventory_stock_item_not_found",
+          "error.not_authenticated",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 12
+      }
+    },
+    {
+      "id": "endpoint:POST /api/v1/inventory/receipts/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/inventory/receipts/",
+      "group": "inventory",
+      "description": null,
+      "method": "POST",
+      "path": "/api/v1/inventory/receipts/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 65,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "inventory:stock-receipt",
+        "handler": "bemfarma.modules.inventory.api.routes.receive_stock",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "StockReceiptSchema",
+          "fields": [
+            {
+              "name": "sku_id",
+              "type": "UUID"
+            },
+            {
+              "name": "batch_code",
+              "type": "str"
+            },
+            {
+              "name": "expires_at",
+              "type": "date"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            },
+            {
+              "name": "idempotency_key",
+              "type": "UUID"
+            },
+            {
+              "name": "note",
+              "type": "str"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "StockMovementSchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "stock_item_id",
+                "type": "UUID"
+              },
+              {
+                "name": "sku_id",
+                "type": "UUID"
+              },
+              {
+                "name": "kind",
+                "type": "str"
+              },
+              {
+                "name": "quantity_delta",
+                "type": "int"
+              },
+              {
+                "name": "reason",
+                "type": "str | None"
+              },
+              {
+                "name": "note",
+                "type": "str"
+              },
+              {
+                "name": "actor_id",
+                "type": "uuid.UUID | None"
+              },
+              {
+                "name": "created_at",
+                "type": "datetime"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.inventory_stock_received"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.forbidden",
+          "error.inventory_duplicate_stock_movement",
+          "error.inventory_invalid_stock_receipt",
+          "error.not_authenticated",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 13
+      }
+    },
+    {
+      "id": "endpoint:POST /api/v1/pricing/coupons/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/pricing/coupons/",
+      "group": "pricing",
+      "description": null,
+      "method": "POST",
+      "path": "/api/v1/pricing/coupons/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 205,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "pricing:coupon-create",
+        "handler": "bemfarma.modules.pricing.api.routes.create_coupon",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "CouponInputSchema",
+          "fields": [
+            {
+              "name": "code",
+              "type": "str"
+            },
+            {
+              "name": "discount_kind",
+              "type": "DiscountKind"
+            },
+            {
+              "name": "discount_value",
+              "type": "int"
+            },
+            {
+              "name": "stackable",
+              "type": "bool"
+            },
+            {
+              "name": "max_redemptions",
+              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+            },
+            {
+              "name": "effective_from",
+              "type": "date"
+            },
+            {
+              "name": "effective_to",
+              "type": "datetime.date | None"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "CouponSchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "code",
+                "type": "str"
+              },
+              {
+                "name": "discount_kind",
+                "type": "str"
+              },
+              {
+                "name": "discount_value",
+                "type": "int"
+              },
+              {
+                "name": "stackable",
+                "type": "bool"
+              },
+              {
+                "name": "max_redemptions",
+                "type": "int | None"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              },
+              {
+                "name": "effective_from",
+                "type": "date"
+              },
+              {
+                "name": "effective_to",
+                "type": "datetime.date | None"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.pricing_coupon_created"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.forbidden",
+          "error.not_authenticated",
+          "error.pricing_duplicate_coupon",
+          "error.pricing_invalid_coupon",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 16
+      }
+    },
+    {
+      "id": "endpoint:POST /api/v1/pricing/medication-policies/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/pricing/medication-policies/",
+      "group": "pricing",
+      "description": null,
+      "method": "POST",
+      "path": "/api/v1/pricing/medication-policies/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 230,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "pricing:medication-policy-create",
+        "handler": "bemfarma.modules.pricing.api.routes.record_medication_policy",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "MedicationPolicyInputSchema",
+          "fields": [
+            {
+              "name": "product_id",
+              "type": "UUID"
+            },
+            {
+              "name": "requires_pmc",
+              "type": "bool"
+            },
+            {
+              "name": "max_units_per_cpf",
+              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+            },
+            {
+              "name": "window_days",
+              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+            },
+            {
+              "name": "source",
+              "type": "str"
+            },
+            {
+              "name": "effective_from",
+              "type": "date"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "MedicationPolicySchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "product_id",
+                "type": "UUID"
+              },
+              {
+                "name": "version",
+                "type": "int"
+              },
+              {
+                "name": "requires_pmc",
+                "type": "bool"
+              },
+              {
+                "name": "max_units_per_cpf",
+                "type": "int | None"
+              },
+              {
+                "name": "window_days",
+                "type": "int | None"
+              },
+              {
+                "name": "source",
+                "type": "str"
+              },
+              {
+                "name": "effective_from",
+                "type": "date"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.pricing_medication_policy_recorded"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.catalog_product_not_found",
+          "error.forbidden",
+          "error.not_authenticated",
+          "error.pricing_invalid_medication_policy",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 17
+      }
+    },
+    {
+      "id": "endpoint:POST /api/v1/pricing/prices/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/pricing/prices/",
+      "group": "pricing",
+      "description": null,
+      "method": "POST",
+      "path": "/api/v1/pricing/prices/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 148,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "pricing:product-price",
+        "handler": "bemfarma.modules.pricing.api.routes.set_product_price",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "ProductPriceInputSchema",
+          "fields": [
+            {
+              "name": "product_id",
+              "type": "UUID"
+            },
+            {
+              "name": "tier",
+              "type": "PriceTier"
+            },
+            {
+              "name": "price_cents",
+              "type": "int"
+            },
+            {
+              "name": "effective_from",
+              "type": "date"
+            },
+            {
+              "name": "effective_to",
+              "type": "datetime.date | None"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "ProductPriceSchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "product_id",
+                "type": "UUID"
+              },
+              {
+                "name": "tier",
+                "type": "str"
+              },
+              {
+                "name": "price",
+                "type": "MoneySchema"
+              },
+              {
+                "name": "effective_from",
+                "type": "date"
+              },
+              {
+                "name": "effective_to",
+                "type": "datetime.date | None"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.pricing_product_price_set"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.catalog_product_not_found",
+          "error.forbidden",
+          "error.not_authenticated",
+          "error.pricing_invalid_product_price",
+          "error.pricing_overlapping_price_period",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 18
+      }
+    },
+    {
+      "id": "endpoint:POST /api/v1/pricing/promotions/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/pricing/promotions/",
+      "group": "pricing",
+      "description": null,
+      "method": "POST",
+      "path": "/api/v1/pricing/promotions/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 176,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "pricing:promotion-create",
+        "handler": "bemfarma.modules.pricing.api.routes.create_promotion",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "PromotionInputSchema",
+          "fields": [
+            {
+              "name": "name",
+              "type": "str"
+            },
+            {
+              "name": "product_id",
+              "type": "UUID"
+            },
+            {
+              "name": "discount_kind",
+              "type": "DiscountKind"
+            },
+            {
+              "name": "discount_value",
+              "type": "int"
+            },
+            {
+              "name": "stackable",
+              "type": "bool"
+            },
+            {
+              "name": "effective_from",
+              "type": "date"
+            },
+            {
+              "name": "effective_to",
+              "type": "datetime.date | None"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "PromotionSchema",
+            "fields": [
+              {
+                "name": "id",
+                "type": "UUID"
+              },
+              {
+                "name": "name",
+                "type": "str"
+              },
+              {
+                "name": "product_id",
+                "type": "UUID"
+              },
+              {
+                "name": "discount_kind",
+                "type": "str"
+              },
+              {
+                "name": "discount_value",
+                "type": "int"
+              },
+              {
+                "name": "stackable",
+                "type": "bool"
+              },
+              {
+                "name": "is_active",
+                "type": "bool"
+              },
+              {
+                "name": "effective_from",
+                "type": "date"
+              },
+              {
+                "name": "effective_to",
+                "type": "datetime.date | None"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.pricing_promotion_created"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.catalog_product_not_found",
+          "error.forbidden",
+          "error.not_authenticated",
+          "error.pricing_invalid_promotion",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 19
+      }
+    },
+    {
+      "id": "endpoint:POST /api/v1/pricing/quotes/",
+      "type": "endpoint",
+      "layer": "api",
+      "label": "POST /api/v1/pricing/quotes/",
+      "group": "pricing",
+      "description": "Price items for one of the customer's stored addresses; re-quote whenever the address changes.",
+      "method": "POST",
+      "path": "/api/v1/pricing/quotes/",
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 125,
+        "symbol": null
+      },
+      "metadata": {
+        "routeName": "pricing:quote",
+        "handler": "bemfarma.modules.pricing.api.routes.create_quote",
+        "public": false,
+        "authentication": [
+          "bearer"
+        ],
+        "rateLimited": false,
+        "pathParameters": [],
+        "queryParameters": [],
+        "requestSchema": {
+          "name": "QuoteRequestSchema",
+          "fields": [
+            {
+              "name": "address_id",
+              "type": "UUID"
+            },
+            {
+              "name": "lines",
+              "type": "list[bemfarma.modules.pricing.api.schemas.QuoteLineRequestSchema]"
+            },
+            {
+              "name": "coupon_code",
+              "type": "Optional[Annotated[str, FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=32)])]]"
+            }
+          ]
+        },
+        "responseSchemas": [
+          {
+            "name": "PriceQuoteSchema",
+            "fields": [
+              {
+                "name": "state",
+                "type": "str"
+              },
+              {
+                "name": "priced_on",
+                "type": "date"
+              },
+              {
+                "name": "coupon_code",
+                "type": "str | None"
+              },
+              {
+                "name": "lines",
+                "type": "list[bemfarma.modules.pricing.api.schemas.QuoteLineSchema]"
+              },
+              {
+                "name": "subtotal",
+                "type": "MoneySchema"
+              },
+              {
+                "name": "discount_total",
+                "type": "MoneySchema"
+              },
+              {
+                "name": "total",
+                "type": "MoneySchema"
+              }
+            ]
+          }
+        ],
+        "successCodes": [
+          "success.pricing_quote_created"
+        ],
+        "errorCodes": [
+          "error.auth_token_invalid",
+          "error.not_authenticated",
+          "error.pricing_invalid_quote_request",
+          "error.validation_failed"
+        ]
+      },
+      "layout": {
+        "column": 1,
+        "row": 20
+      }
+    },
+    {
       "id": "event:inventory.reservation_consumed.v1",
       "type": "event",
       "layer": "domain",
@@ -1659,7 +2836,7 @@
       },
       "layout": {
         "column": 6,
-        "row": 10
+        "row": 11
       }
     },
     {
@@ -1686,7 +2863,7 @@
       },
       "layout": {
         "column": 6,
-        "row": 11
+        "row": 12
       }
     },
     {
@@ -1713,7 +2890,7 @@
       },
       "layout": {
         "column": 6,
-        "row": 12
+        "row": 13
       }
     },
     {
@@ -1740,7 +2917,61 @@
       },
       "layout": {
         "column": 6,
-        "row": 13
+        "row": 14
+      }
+    },
+    {
+      "id": "event:inventory.stock_adjusted.v1",
+      "type": "event",
+      "layer": "domain",
+      "label": "inventory.stock_adjusted v1",
+      "group": "inventory",
+      "description": "Versioned domain event published through the transactional outbox.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/constants.py",
+        "line": 47,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      },
+      "metadata": {
+        "eventType": "inventory.stock_adjusted",
+        "version": 1,
+        "topic": "bemfarma.inventory.stock_adjusted.v1",
+        "deadLetterTopic": "bemfarma.inventory.stock_adjusted.v1.dlq",
+        "declaredIn": "bemfarma.modules.inventory.constants.PUBLISHED_EVENTS"
+      },
+      "layout": {
+        "column": 6,
+        "row": 15
+      }
+    },
+    {
+      "id": "event:inventory.stock_received.v1",
+      "type": "event",
+      "layer": "domain",
+      "label": "inventory.stock_received v1",
+      "group": "inventory",
+      "description": "Versioned domain event published through the transactional outbox.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/config/constants.py",
+        "line": 47,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      },
+      "metadata": {
+        "eventType": "inventory.stock_received",
+        "version": 1,
+        "topic": "bemfarma.inventory.stock_received.v1",
+        "deadLetterTopic": "bemfarma.inventory.stock_received.v1.dlq",
+        "declaredIn": "bemfarma.modules.inventory.constants.PUBLISHED_EVENTS"
+      },
+      "layout": {
+        "column": 6,
+        "row": 16
       }
     },
     {
@@ -2022,6 +3253,325 @@
       }
     },
     {
+      "id": "handler:inventory.adjust_stock",
+      "type": "handler",
+      "layer": "api",
+      "label": "adjust_stock",
+      "group": "inventory",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 93,
+        "symbol": "adjust_stock"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.inventory.api.routes.current_staff_id",
+          "bemfarma.modules.inventory.api.routes.inventory_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 10
+      }
+    },
+    {
+      "id": "handler:inventory.get_sku_availability",
+      "type": "handler",
+      "layer": "api",
+      "label": "get_sku_availability",
+      "group": "inventory",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 143,
+        "symbol": "get_sku_availability"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "dependencies": [
+          "bemfarma.modules.inventory.api.routes.current_staff_id",
+          "bemfarma.modules.inventory.api.routes.inventory_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 11
+      }
+    },
+    {
+      "id": "handler:inventory.list_batches",
+      "type": "handler",
+      "layer": "api",
+      "label": "list_batches",
+      "group": "inventory",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 124,
+        "symbol": "list_batches"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "dependencies": [
+          "bemfarma.modules.inventory.api.routes.current_staff_id",
+          "bemfarma.modules.inventory.api.routes.inventory_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 13
+      }
+    },
+    {
+      "id": "handler:inventory.receive_stock",
+      "type": "handler",
+      "layer": "api",
+      "label": "receive_stock",
+      "group": "inventory",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 66,
+        "symbol": "receive_stock"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.inventory.api.routes.current_staff_id",
+          "bemfarma.modules.inventory.api.routes.inventory_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 14
+      }
+    },
+    {
+      "id": "handler:pricing.create_coupon",
+      "type": "handler",
+      "layer": "api",
+      "label": "create_coupon",
+      "group": "pricing",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 206,
+        "symbol": "create_coupon"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.pricing.api.routes.current_staff_id",
+          "bemfarma.modules.pricing.api.routes.pricing_staff_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 15
+      }
+    },
+    {
+      "id": "handler:pricing.create_promotion",
+      "type": "handler",
+      "layer": "api",
+      "label": "create_promotion",
+      "group": "pricing",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 177,
+        "symbol": "create_promotion"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.pricing.api.routes.current_staff_id",
+          "bemfarma.modules.pricing.api.routes.pricing_staff_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 16
+      }
+    },
+    {
+      "id": "handler:pricing.create_quote",
+      "type": "handler",
+      "layer": "api",
+      "label": "create_quote",
+      "group": "pricing",
+      "description": "Price items for one of the customer's stored addresses; re-quote whenever the address changes.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 126,
+        "symbol": "create_quote"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.pricing.api.routes.current_customer_id",
+          "bemfarma.modules.pricing.api.routes.get_pharmacy_state",
+          "bemfarma.modules.pricing.api.routes.pricing_query_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 17
+      }
+    },
+    {
+      "id": "handler:pricing.get_public_price",
+      "type": "handler",
+      "layer": "api",
+      "label": "get_public_price",
+      "group": "pricing",
+      "description": "Public storefront price in the pharmacy's state. Checkout re-prices through a quote.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 109,
+        "symbol": "get_public_price"
+      },
+      "metadata": {
+        "methods": [
+          "GET"
+        ],
+        "dependencies": [
+          "bemfarma.modules.pricing.api.routes.get_pharmacy_state",
+          "bemfarma.modules.pricing.api.routes.pricing_query_service",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 18
+      }
+    },
+    {
+      "id": "handler:pricing.record_medication_policy",
+      "type": "handler",
+      "layer": "api",
+      "label": "record_medication_policy",
+      "group": "pricing",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 231,
+        "symbol": "record_medication_policy"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.pricing.api.routes.current_staff_id",
+          "bemfarma.modules.pricing.api.routes.pricing_staff_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 19
+      }
+    },
+    {
+      "id": "handler:pricing.set_product_price",
+      "type": "handler",
+      "layer": "api",
+      "label": "set_product_price",
+      "group": "pricing",
+      "description": null,
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 149,
+        "symbol": "set_product_price"
+      },
+      "metadata": {
+        "methods": [
+          "POST"
+        ],
+        "dependencies": [
+          "bemfarma.modules.pricing.api.routes.current_staff_id",
+          "bemfarma.modules.pricing.api.routes.pricing_staff_service",
+          "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.http.dependencies.get_session"
+        ]
+      },
+      "layout": {
+        "column": 2,
+        "row": 20
+      }
+    },
+    {
       "id": "handler:project.architecture_graph",
       "type": "handler",
       "layer": "api",
@@ -2051,7 +3601,7 @@
       },
       "layout": {
         "column": 2,
-        "row": 11
+        "row": 21
       }
     },
     {
@@ -2084,7 +3634,7 @@
       },
       "layout": {
         "column": 2,
-        "row": 12
+        "row": 22
       }
     },
     {
@@ -2112,7 +3662,7 @@
       },
       "layout": {
         "column": 2,
-        "row": 13
+        "row": 23
       }
     },
     {
@@ -2650,7 +4200,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 42,
+        "line": 47,
         "symbol": "Reservation"
       },
       "metadata": {
@@ -2724,7 +4274,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 60,
+        "line": 65,
         "symbol": "ReservationAllocation"
       },
       "metadata": {
@@ -2788,7 +4338,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 17,
+        "line": 22,
         "symbol": "StockItem"
       },
       "metadata": {
@@ -2862,6 +4412,109 @@
       "layout": {
         "column": 6,
         "row": 9
+      }
+    },
+    {
+      "id": "model:inventory.StockMovement",
+      "type": "model",
+      "layer": "data",
+      "label": "StockMovement",
+      "group": "inventory",
+      "description": "Append-only audit record of one change to a batch's on-hand quantity (Phase 1).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/models.py",
+        "line": 99,
+        "symbol": "StockMovement"
+      },
+      "metadata": {
+        "schema": "inventory",
+        "table": "stock_movement",
+        "fields": [
+          {
+            "name": "id",
+            "type": "Uuid",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "stock_item_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": "many-to-one",
+            "target": "inventory.StockItem"
+          },
+          {
+            "name": "sku_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "kind",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "quantity_delta",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "reason",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "note",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "actor_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "reference_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": [
+          {
+            "field": "actor_id",
+            "note": "Soft link to the staff user (accounts); empty for system movements."
+          }
+        ]
+      },
+      "layout": {
+        "column": 6,
+        "row": 10
       }
     },
     {
@@ -3028,6 +4681,409 @@
       "layout": {
         "column": 6,
         "row": 1
+      }
+    },
+    {
+      "id": "model:pricing.Coupon",
+      "type": "model",
+      "layer": "data",
+      "label": "Coupon",
+      "group": "pricing",
+      "description": "Customer-entered discount code. Redemption accounting belongs to checkout (Phase 3).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/models.py",
+        "line": 68,
+        "symbol": "Coupon"
+      },
+      "metadata": {
+        "schema": "pricing",
+        "table": "coupon",
+        "fields": [
+          {
+            "name": "id",
+            "type": "Uuid",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "code",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "discount_kind",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "discount_value",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "stackable",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "max_redemptions",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "is_active",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_from",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_to",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": []
+      },
+      "layout": {
+        "column": 6,
+        "row": 17
+      }
+    },
+    {
+      "id": "model:pricing.MedicationPolicy",
+      "type": "model",
+      "layer": "data",
+      "label": "MedicationPolicy",
+      "group": "pricing",
+      "description": "Versioned, mocked sales policy of one medication (ADR 0008).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/models.py",
+        "line": 95,
+        "symbol": "MedicationPolicy"
+      },
+      "metadata": {
+        "schema": "pricing",
+        "table": "medication_policy",
+        "fields": [
+          {
+            "name": "id",
+            "type": "Uuid",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "product_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "version",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "requires_pmc",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "max_units_per_cpf",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "window_days",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "source",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_from",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": [
+          {
+            "field": "product_id",
+            "note": "Soft link to the catalog product."
+          }
+        ]
+      },
+      "layout": {
+        "column": 6,
+        "row": 18
+      }
+    },
+    {
+      "id": "model:pricing.ProductPrice",
+      "type": "model",
+      "layer": "data",
+      "label": "ProductPrice",
+      "group": "pricing",
+      "description": "Base or club price of one product over an effective period.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/models.py",
+        "line": 23,
+        "symbol": "ProductPrice"
+      },
+      "metadata": {
+        "schema": "pricing",
+        "table": "product_price",
+        "fields": [
+          {
+            "name": "id",
+            "type": "Uuid",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "product_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "tier",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "price_cents",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_from",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_to",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": [
+          {
+            "field": "product_id",
+            "note": "Soft link to the catalog product."
+          }
+        ]
+      },
+      "layout": {
+        "column": 6,
+        "row": 19
+      }
+    },
+    {
+      "id": "model:pricing.Promotion",
+      "type": "model",
+      "layer": "data",
+      "label": "Promotion",
+      "group": "pricing",
+      "description": "Automatic discount on one product over an effective period.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/models.py",
+        "line": 44,
+        "symbol": "Promotion"
+      },
+      "metadata": {
+        "schema": "pricing",
+        "table": "promotion",
+        "fields": [
+          {
+            "name": "id",
+            "type": "Uuid",
+            "primaryKey": true,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "name",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "product_id",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "discount_kind",
+            "type": "String",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "discount_value",
+            "type": "Integer",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "stackable",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "is_active",
+            "type": "Boolean",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_from",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "effective_to",
+            "type": "Date",
+            "primaryKey": false,
+            "nullable": true,
+            "relation": null
+          },
+          {
+            "name": "created_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
+            "name": "updated_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          }
+        ],
+        "softLinks": [
+          {
+            "field": "product_id",
+            "note": "Soft link to the catalog product."
+          }
+        ]
+      },
+      "layout": {
+        "column": 6,
+        "row": 20
       }
     },
     {
@@ -3353,23 +5409,41 @@
       "metadata": {
         "package": "bemfarma.modules.inventory",
         "status": "implemented",
-        "useCases": 5,
+        "useCases": 10,
         "policies": 2,
-        "models": 3,
+        "models": 4,
         "publicSymbols": [
+          "AdjustmentBelowReservedError",
+          "AdjustmentReason",
           "AllocationDTO",
           "ConcurrentStockChangeError",
+          "DuplicateStockMovementError",
           "InsufficientStockError",
           "InvalidReservationRequestError",
+          "InvalidStockAdjustmentError",
+          "InvalidStockReceiptError",
           "InventoryError",
           "ReservationDTO",
           "ReservationExpiredError",
           "ReservationNotActiveError",
           "ReservationNotFoundError",
           "ReservationRequestLine",
+          "SkuAvailabilityDTO",
+          "StockAdjustmentInput",
+          "StockBatchDTO",
+          "StockBatchPage",
+          "StockItemNotFoundError",
+          "StockMovementDTO",
+          "StockMovementKind",
+          "StockReceiptInput",
+          "adjust_stock",
           "consume_reservation",
           "expire_reservations",
           "get_available_quantity",
+          "get_sku_availability",
+          "list_batches",
+          "list_movements",
+          "receive_stock",
           "release_reservation",
           "reserve"
         ]
@@ -3669,11 +5743,38 @@
       },
       "metadata": {
         "package": "bemfarma.modules.pricing",
-        "status": "scaffold",
-        "useCases": 0,
-        "policies": 0,
-        "models": 0,
-        "publicSymbols": []
+        "status": "implemented",
+        "useCases": 6,
+        "policies": 3,
+        "models": 4,
+        "publicSymbols": [
+          "CouponDTO",
+          "CouponInput",
+          "CouponNotApplicableError",
+          "DeliveryStateNotEligibleError",
+          "DiscountKind",
+          "InvalidQuoteRequestError",
+          "MedicationPolicyDTO",
+          "MedicationPolicyInput",
+          "PmcRequiredError",
+          "PriceNotFoundError",
+          "PriceQuoteDTO",
+          "PriceTier",
+          "PricingError",
+          "ProductPriceDTO",
+          "ProductPriceInput",
+          "PromotionDTO",
+          "PromotionInput",
+          "PublicPriceDTO",
+          "QuoteLineDTO",
+          "QuoteLineInput",
+          "create_coupon",
+          "create_promotion",
+          "get_public_price",
+          "quote",
+          "record_medication_policy",
+          "set_product_price"
+        ]
       },
       "layout": {
         "column": 9,
@@ -3981,6 +6082,84 @@
       }
     },
     {
+      "id": "policy:pricing.apply_discounts",
+      "type": "policy",
+      "layer": "domain",
+      "label": "apply_discounts",
+      "group": "pricing",
+      "description": "Unit discount after stacking rules: the best non-stackable discount, or all stackable ones.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/policies.py",
+        "line": 34,
+        "symbol": "apply_discounts"
+      },
+      "metadata": {
+        "parameters": [
+          "unit_price",
+          "discounts"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 7
+      }
+    },
+    {
+      "id": "policy:pricing.cap_at_pmc",
+      "type": "policy",
+      "layer": "domain",
+      "label": "cap_at_pmc",
+      "group": "pricing",
+      "description": "The unit price never exceeds the PMC in force; without a PMC the price is unchanged.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/policies.py",
+        "line": 26,
+        "symbol": "cap_at_pmc"
+      },
+      "metadata": {
+        "parameters": [
+          "unit_price",
+          "pmc"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 8
+      }
+    },
+    {
+      "id": "policy:pricing.ensure_delivery_state",
+      "type": "policy",
+      "layer": "domain",
+      "label": "ensure_delivery_state",
+      "group": "pricing",
+      "description": "Raise `DeliveryStateNotEligibleError` unless `state` is the pharmacy's state (ADR 0008).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/policies.py",
+        "line": 18,
+        "symbol": "ensure_delivery_state"
+      },
+      "metadata": {
+        "parameters": [
+          "state",
+          "pharmacy_state"
+        ]
+      },
+      "layout": {
+        "column": 5,
+        "row": 9
+      }
+    },
+    {
       "id": "query:accounts.get_address",
       "type": "use_case",
       "layer": "application",
@@ -4213,7 +6392,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/queries.py",
-        "line": 13,
+        "line": 14,
         "symbol": "get_available_quantity"
       },
       "metadata": {
@@ -4226,7 +6405,152 @@
       },
       "layout": {
         "column": 4,
-        "row": 18
+        "row": 19
+      }
+    },
+    {
+      "id": "query:inventory.get_sku_availability",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_sku_availability",
+      "group": "inventory",
+      "description": "Units available for one SKU, excluding batches that expire by `delivery_date` plus the margin.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/queries.py",
+        "line": 36,
+        "symbol": "get_sku_availability"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "sku_id",
+          "delivery_date"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 20
+      }
+    },
+    {
+      "id": "query:inventory.list_batches",
+      "type": "use_case",
+      "layer": "application",
+      "label": "list_batches",
+      "group": "inventory",
+      "description": "Batches ordered by `(sku_id, expires_at, id)`, optionally for one SKU (staff listing).",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/queries.py",
+        "line": 28,
+        "symbol": "list_batches"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "sku_id",
+          "limit",
+          "offset"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 21
+      }
+    },
+    {
+      "id": "query:inventory.list_movements",
+      "type": "use_case",
+      "layer": "application",
+      "label": "list_movements",
+      "group": "inventory",
+      "description": "Audit trail of one batch, newest first.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/inventory/queries.py",
+        "line": 45,
+        "symbol": "list_movements"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "stock_item_id"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 22
+      }
+    },
+    {
+      "id": "query:pricing.get_public_price",
+      "type": "use_case",
+      "layer": "application",
+      "label": "get_public_price",
+      "group": "pricing",
+      "description": "Storefront price in the pharmacy's state: base price capped by the PMC, plus the club price.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/queries.py",
+        "line": 12,
+        "symbol": "get_public_price"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "product_id",
+          "pharmacy_state",
+          "on_date"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 28
+      }
+    },
+    {
+      "id": "query:pricing.quote",
+      "type": "use_case",
+      "layer": "application",
+      "label": "quote",
+      "group": "pricing",
+      "description": "Price items for a delivery state that the caller derived from a server-validated address.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/queries.py",
+        "line": 22,
+        "symbol": "quote"
+      },
+      "metadata": {
+        "kind": "query",
+        "parameters": [
+          "session",
+          "lines",
+          "state",
+          "pharmacy_state",
+          "on_date",
+          "coupon_code",
+          "club_member"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 29
       }
     },
     {
@@ -4241,7 +6565,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/config/environment.py",
-        "line": 51,
+        "line": 52,
         "symbol": "redis_url"
       },
       "metadata": {
@@ -4275,7 +6599,7 @@
       },
       "layout": {
         "column": 1,
-        "row": 10
+        "row": 14
       }
     },
     {
@@ -4412,19 +6736,37 @@
       },
       "metadata": {
         "exports": [
+          "AdjustmentBelowReservedError",
+          "AdjustmentReason",
           "AllocationDTO",
           "ConcurrentStockChangeError",
+          "DuplicateStockMovementError",
           "InsufficientStockError",
           "InvalidReservationRequestError",
+          "InvalidStockAdjustmentError",
+          "InvalidStockReceiptError",
           "InventoryError",
           "ReservationDTO",
           "ReservationExpiredError",
           "ReservationNotActiveError",
           "ReservationNotFoundError",
           "ReservationRequestLine",
+          "SkuAvailabilityDTO",
+          "StockAdjustmentInput",
+          "StockBatchDTO",
+          "StockBatchPage",
+          "StockItemNotFoundError",
+          "StockMovementDTO",
+          "StockMovementKind",
+          "StockReceiptInput",
+          "adjust_stock",
           "consume_reservation",
           "expire_reservations",
           "get_available_quantity",
+          "get_sku_availability",
+          "list_batches",
+          "list_movements",
+          "receive_stock",
           "release_reservation",
           "reserve"
         ]
@@ -4771,6 +7113,56 @@
       }
     },
     {
+      "id": "service:pricing",
+      "type": "service",
+      "layer": "application",
+      "label": "pricing.services",
+      "group": "pricing",
+      "description": "Public API of the pricing context.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/pricing/services.py",
+        "line": null,
+        "symbol": null
+      },
+      "metadata": {
+        "exports": [
+          "CouponDTO",
+          "CouponInput",
+          "CouponNotApplicableError",
+          "DeliveryStateNotEligibleError",
+          "DiscountKind",
+          "InvalidQuoteRequestError",
+          "MedicationPolicyDTO",
+          "MedicationPolicyInput",
+          "PmcRequiredError",
+          "PriceNotFoundError",
+          "PriceQuoteDTO",
+          "PriceTier",
+          "PricingError",
+          "ProductPriceDTO",
+          "ProductPriceInput",
+          "PromotionDTO",
+          "PromotionInput",
+          "PublicPriceDTO",
+          "QuoteLineDTO",
+          "QuoteLineInput",
+          "create_coupon",
+          "create_promotion",
+          "get_public_price",
+          "quote",
+          "record_medication_policy",
+          "set_product_price"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 15
+      }
+    },
+    {
       "id": "task:inventory.expire_reservations",
       "type": "task",
       "layer": "application",
@@ -4791,7 +7183,7 @@
       },
       "layout": {
         "column": 2,
-        "row": 10
+        "row": 12
       }
     },
     {
@@ -4894,7 +7286,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 174,
+        "line": 181,
         "symbol": "consume_reservation"
       }
     },
@@ -4907,7 +7299,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 213,
+        "line": 220,
         "symbol": "expire_reservations"
       }
     },
@@ -4920,7 +7312,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 165,
+        "line": 172,
         "symbol": "release_reservation"
       }
     },
@@ -4933,7 +7325,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       }
     },
@@ -4946,7 +7338,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       }
     },
@@ -4959,7 +7351,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       }
     },
@@ -5078,6 +7470,149 @@
         "file": "backend/bemfarma/modules/catalog/api/routes.py",
         "line": 55,
         "symbol": "retrieve_product"
+      }
+    },
+    {
+      "id": "calls:handler:inventory.adjust_stock->command:inventory.adjust_stock",
+      "source": "handler:inventory.adjust_stock",
+      "target": "command:inventory.adjust_stock",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 93,
+        "symbol": "adjust_stock"
+      }
+    },
+    {
+      "id": "calls:handler:inventory.get_sku_availability->query:inventory.get_sku_availability",
+      "source": "handler:inventory.get_sku_availability",
+      "target": "query:inventory.get_sku_availability",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 143,
+        "symbol": "get_sku_availability"
+      }
+    },
+    {
+      "id": "calls:handler:inventory.list_batches->query:inventory.list_batches",
+      "source": "handler:inventory.list_batches",
+      "target": "query:inventory.list_batches",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 124,
+        "symbol": "list_batches"
+      }
+    },
+    {
+      "id": "calls:handler:inventory.receive_stock->command:inventory.receive_stock",
+      "source": "handler:inventory.receive_stock",
+      "target": "command:inventory.receive_stock",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": 66,
+        "symbol": "receive_stock"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.create_coupon->command:pricing.create_coupon",
+      "source": "handler:pricing.create_coupon",
+      "target": "command:pricing.create_coupon",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 206,
+        "symbol": "create_coupon"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.create_promotion->command:pricing.create_promotion",
+      "source": "handler:pricing.create_promotion",
+      "target": "command:pricing.create_promotion",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 177,
+        "symbol": "create_promotion"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.create_quote->query:accounts.get_address",
+      "source": "handler:pricing.create_quote",
+      "target": "query:accounts.get_address",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 126,
+        "symbol": "create_quote"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.create_quote->query:pricing.quote",
+      "source": "handler:pricing.create_quote",
+      "target": "query:pricing.quote",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 126,
+        "symbol": "create_quote"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.get_public_price->query:pricing.get_public_price",
+      "source": "handler:pricing.get_public_price",
+      "target": "query:pricing.get_public_price",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 109,
+        "symbol": "get_public_price"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.record_medication_policy->command:pricing.record_medication_policy",
+      "source": "handler:pricing.record_medication_policy",
+      "target": "command:pricing.record_medication_policy",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 231,
+        "symbol": "record_medication_policy"
+      }
+    },
+    {
+      "id": "calls:handler:pricing.set_product_price->command:pricing.set_product_price",
+      "source": "handler:pricing.set_product_price",
+      "target": "command:pricing.set_product_price",
+      "type": "calls",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": 149,
+        "symbol": "set_product_price"
       }
     },
     {
@@ -5438,6 +7973,45 @@
       }
     },
     {
+      "id": "depends_on:module:inventory->module:accounts",
+      "source": "module:inventory",
+      "target": "module:accounts",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/dependencies.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:module:pricing->module:accounts",
+      "source": "module:pricing",
+      "target": "module:accounts",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "depends_on:module:pricing->module:catalog",
+      "source": "module:pricing",
+      "target": "module:catalog",
+      "type": "depends_on",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
       "id": "executes:container:beat->schedule:inventory-expire-reservations",
       "source": "container:beat",
       "target": "schedule:inventory-expire-reservations",
@@ -5634,6 +8208,15 @@
       "evidence": null
     },
     {
+      "id": "exposes:service:inventory->command:inventory.adjust_stock",
+      "source": "service:inventory",
+      "target": "command:inventory.adjust_stock",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
       "id": "exposes:service:inventory->command:inventory.consume_reservation",
       "source": "service:inventory",
       "target": "command:inventory.consume_reservation",
@@ -5646,6 +8229,15 @@
       "id": "exposes:service:inventory->command:inventory.expire_reservations",
       "source": "service:inventory",
       "target": "command:inventory.expire_reservations",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->command:inventory.receive_stock",
+      "source": "service:inventory",
+      "target": "command:inventory.receive_stock",
       "type": "exposes",
       "label": null,
       "confidence": "verified",
@@ -5673,6 +8265,87 @@
       "id": "exposes:service:inventory->query:inventory.get_available_quantity",
       "source": "service:inventory",
       "target": "query:inventory.get_available_quantity",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->query:inventory.get_sku_availability",
+      "source": "service:inventory",
+      "target": "query:inventory.get_sku_availability",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->query:inventory.list_batches",
+      "source": "service:inventory",
+      "target": "query:inventory.list_batches",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:inventory->query:inventory.list_movements",
+      "source": "service:inventory",
+      "target": "query:inventory.list_movements",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:pricing->command:pricing.create_coupon",
+      "source": "service:pricing",
+      "target": "command:pricing.create_coupon",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:pricing->command:pricing.create_promotion",
+      "source": "service:pricing",
+      "target": "command:pricing.create_promotion",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:pricing->command:pricing.record_medication_policy",
+      "source": "service:pricing",
+      "target": "command:pricing.record_medication_policy",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:pricing->command:pricing.set_product_price",
+      "source": "service:pricing",
+      "target": "command:pricing.set_product_price",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:pricing->query:pricing.get_public_price",
+      "source": "service:pricing",
+      "target": "query:pricing.get_public_price",
+      "type": "exposes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "exposes:service:pricing->query:pricing.quote",
+      "source": "service:pricing",
+      "target": "query:pricing.quote",
       "type": "exposes",
       "label": null,
       "confidence": "verified",
@@ -5809,6 +8482,19 @@
       }
     },
     {
+      "id": "imports:module:inventory->module:platform.auth",
+      "source": "module:inventory",
+      "target": "module:platform.auth",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
       "id": "imports:module:inventory->module:platform.database",
       "source": "module:inventory",
       "target": "module:platform.database",
@@ -5817,6 +8503,19 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:inventory->module:platform.http",
+      "source": "module:inventory",
+      "target": "module:platform.http",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/api/routes.py",
         "line": null,
         "symbol": null
       }
@@ -5843,6 +8542,58 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:pricing->module:platform.auth",
+      "source": "module:pricing",
+      "target": "module:platform.auth",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:pricing->module:platform.http",
+      "source": "module:pricing",
+      "target": "module:platform.http",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:pricing->module:platform.persistence",
+      "source": "module:pricing",
+      "target": "module:platform.persistence",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/models.py",
+        "line": null,
+        "symbol": null
+      }
+    },
+    {
+      "id": "imports:module:pricing->module:shared.money",
+      "source": "module:pricing",
+      "target": "module:shared.money",
+      "type": "imports",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/pricing/api/routes.py",
         "line": null,
         "symbol": null
       }
@@ -5916,6 +8667,32 @@
       "id": "publishes:module:inventory->event:inventory.reservation_released.v1",
       "source": "module:inventory",
       "target": "event:inventory.reservation_released.v1",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/constants.py",
+        "line": 47,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      }
+    },
+    {
+      "id": "publishes:module:inventory->event:inventory.stock_adjusted.v1",
+      "source": "module:inventory",
+      "target": "event:inventory.stock_adjusted.v1",
+      "type": "publishes",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/config/constants.py",
+        "line": 47,
+        "symbol": "MESSAGING_EVENT_CONTRACTS"
+      }
+    },
+    {
+      "id": "publishes:module:inventory->event:inventory.stock_received.v1",
+      "source": "module:inventory",
+      "target": "event:inventory.stock_received.v1",
       "type": "publishes",
       "label": null,
       "confidence": "verified",
@@ -6064,7 +8841,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/queries.py",
-        "line": 13,
+        "line": 14,
         "symbol": "get_available_quantity"
       }
     },
@@ -6080,6 +8857,33 @@
     {
       "id": "references:model:inventory.StockItem->module:catalog",
       "source": "model:inventory.StockItem",
+      "target": "module:catalog",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "references:model:pricing.MedicationPolicy->module:catalog",
+      "source": "model:pricing.MedicationPolicy",
+      "target": "module:catalog",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "references:model:pricing.ProductPrice->module:catalog",
+      "source": "model:pricing.ProductPrice",
+      "target": "module:catalog",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "references:model:pricing.Promotion->module:catalog",
+      "source": "model:pricing.Promotion",
       "target": "module:catalog",
       "type": "references",
       "label": "soft link (UUID)",
@@ -6132,6 +8936,15 @@
       "evidence": null
     },
     {
+      "id": "relates_to:model:inventory.StockMovement->model:inventory.StockItem",
+      "source": "model:inventory.StockMovement",
+      "target": "model:inventory.StockItem",
+      "type": "relates_to",
+      "label": "stock_item_id (many-to-one)",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
       "id": "routes_to:endpoint:GET /api/v1/accounts/me/->handler:accounts.profile",
       "source": "endpoint:GET /api/v1/accounts/me/",
       "target": "handler:accounts.profile",
@@ -6171,6 +8984,33 @@
       "id": "routes_to:endpoint:GET /api/v1/health/->handler:project.health",
       "source": "endpoint:GET /api/v1/health/",
       "target": "handler:project.health",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /api/v1/inventory/batches/->handler:inventory.list_batches",
+      "source": "endpoint:GET /api/v1/inventory/batches/",
+      "target": "handler:inventory.list_batches",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /api/v1/inventory/skus/{sku_id}/availability/->handler:inventory.get_sku_availability",
+      "source": "endpoint:GET /api/v1/inventory/skus/{sku_id}/availability/",
+      "target": "handler:inventory.get_sku_availability",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:GET /api/v1/pricing/products/{product_id}/->handler:pricing.get_public_price",
+      "source": "endpoint:GET /api/v1/pricing/products/{product_id}/",
+      "target": "handler:pricing.get_public_price",
       "type": "routes_to",
       "label": null,
       "confidence": "verified",
@@ -6240,6 +9080,69 @@
       "evidence": null
     },
     {
+      "id": "routes_to:endpoint:POST /api/v1/inventory/batches/{stock_item_id}/adjustments/->handler:inventory.adjust_stock",
+      "source": "endpoint:POST /api/v1/inventory/batches/{stock_item_id}/adjustments/",
+      "target": "handler:inventory.adjust_stock",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:POST /api/v1/inventory/receipts/->handler:inventory.receive_stock",
+      "source": "endpoint:POST /api/v1/inventory/receipts/",
+      "target": "handler:inventory.receive_stock",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:POST /api/v1/pricing/coupons/->handler:pricing.create_coupon",
+      "source": "endpoint:POST /api/v1/pricing/coupons/",
+      "target": "handler:pricing.create_coupon",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:POST /api/v1/pricing/medication-policies/->handler:pricing.record_medication_policy",
+      "source": "endpoint:POST /api/v1/pricing/medication-policies/",
+      "target": "handler:pricing.record_medication_policy",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:POST /api/v1/pricing/prices/->handler:pricing.set_product_price",
+      "source": "endpoint:POST /api/v1/pricing/prices/",
+      "target": "handler:pricing.set_product_price",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:POST /api/v1/pricing/promotions/->handler:pricing.create_promotion",
+      "source": "endpoint:POST /api/v1/pricing/promotions/",
+      "target": "handler:pricing.create_promotion",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:endpoint:POST /api/v1/pricing/quotes/->handler:pricing.create_quote",
+      "source": "endpoint:POST /api/v1/pricing/quotes/",
+      "target": "handler:pricing.create_quote",
+      "type": "routes_to",
+      "label": null,
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
       "id": "routes_to:event:inventory.reservation_consumed.v1->container:kafka",
       "source": "event:inventory.reservation_consumed.v1",
       "target": "container:kafka",
@@ -6272,6 +9175,24 @@
       "target": "container:kafka",
       "type": "routes_to",
       "label": "bemfarma.inventory.reservation_released.v1",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:event:inventory.stock_adjusted.v1->container:kafka",
+      "source": "event:inventory.stock_adjusted.v1",
+      "target": "container:kafka",
+      "type": "routes_to",
+      "label": "bemfarma.inventory.stock_adjusted.v1",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "routes_to:event:inventory.stock_received.v1->container:kafka",
+      "source": "event:inventory.stock_received.v1",
+      "target": "container:kafka",
+      "type": "routes_to",
+      "label": "bemfarma.inventory.stock_received.v1",
       "confidence": "inferred",
       "evidence": null
     },
@@ -6348,6 +9269,15 @@
       "evidence": null
     },
     {
+      "id": "stored_in:model:inventory.StockMovement->database:default",
+      "source": "model:inventory.StockMovement",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "inventory",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
       "id": "stored_in:model:messaging.InboxEntry->database:default",
       "source": "model:messaging.InboxEntry",
       "target": "database:default",
@@ -6362,6 +9292,42 @@
       "target": "database:default",
       "type": "stored_in",
       "label": "messaging",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:pricing.Coupon->database:default",
+      "source": "model:pricing.Coupon",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "pricing",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:pricing.MedicationPolicy->database:default",
+      "source": "model:pricing.MedicationPolicy",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "pricing",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:pricing.ProductPrice->database:default",
+      "source": "model:pricing.ProductPrice",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "pricing",
+      "confidence": "verified",
+      "evidence": null
+    },
+    {
+      "id": "stored_in:model:pricing.Promotion->database:default",
+      "source": "model:pricing.Promotion",
+      "target": "database:default",
+      "type": "stored_in",
+      "label": "pricing",
       "confidence": "verified",
       "evidence": null
     },
@@ -6600,7 +9566,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 174,
+        "line": 181,
         "symbol": "consume_reservation"
       }
     },
@@ -6613,7 +9579,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 174,
+        "line": 181,
         "symbol": "consume_reservation"
       }
     },
@@ -6626,7 +9592,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 174,
+        "line": 181,
         "symbol": "consume_reservation"
       }
     },
@@ -6639,7 +9605,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 213,
+        "line": 220,
         "symbol": "expire_reservations"
       }
     },
@@ -6652,7 +9618,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 213,
+        "line": 220,
         "symbol": "expire_reservations"
       }
     },
@@ -6665,7 +9631,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 213,
+        "line": 220,
         "symbol": "expire_reservations"
       }
     },
@@ -6678,7 +9644,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 165,
+        "line": 172,
         "symbol": "release_reservation"
       }
     },
@@ -6691,7 +9657,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 165,
+        "line": 172,
         "symbol": "release_reservation"
       }
     },
@@ -6704,7 +9670,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 165,
+        "line": 172,
         "symbol": "release_reservation"
       }
     },
@@ -6717,7 +9683,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       }
     },
@@ -6730,7 +9696,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       }
     },
@@ -6743,35 +9709,35 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 46,
+        "line": 53,
         "symbol": "reserve"
       }
     }
   ],
   "stats": {
-    "nodes": 123,
-    "edges": 167,
-    "verifiedNodes": 123,
+    "nodes": 165,
+    "edges": 221,
+    "verifiedNodes": 165,
     "inferredNodes": 0,
     "unknownNodes": 0,
-    "verifiedEdges": 121,
-    "inferredEdges": 46,
-    "endpoints": 12,
+    "verifiedEdges": 159,
+    "inferredEdges": 62,
+    "endpoints": 22,
     "nodesByType": {
       "page": 2,
       "module": 27,
-      "endpoint": 12,
-      "handler": 12,
-      "service": 15,
-      "use_case": 21,
-      "policy": 7,
-      "model": 10,
+      "endpoint": 22,
+      "handler": 22,
+      "service": 16,
+      "use_case": 32,
+      "policy": 10,
+      "model": 15,
       "task": 2,
       "scheduled_job": 2,
       "database": 1,
       "queue": 1,
       "container": 7,
-      "event": 4
+      "event": 6
     }
   },
   "limitations": [

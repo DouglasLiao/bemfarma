@@ -9,7 +9,7 @@ inside `atomic(session)`, so "am I inside a transaction?" has a precise answer, 
 relies on (ADR 0004).
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import URL, CursorResult, Engine, create_engine
@@ -65,3 +65,14 @@ def affected_rows(result: object) -> int:
     if not isinstance(result, CursorResult):
         raise TypeError(f'Expected the result of an UPDATE or DELETE, got {type(result).__name__}.')
     return result.rowcount
+
+
+def run_with_transient_retry[T](operation: Callable[[], T], *, attempts: int, base_delay_seconds: float) -> T:
+    """Run `operation` in a fresh transaction, retrying deadlocks and serialization failures.
+
+    Phase 1 skeleton (handoff section 5). Planned behavior: retry only SQLSTATE 40P01 (deadlock)
+    and 40001 (serialization failure), at most `attempts` times with jittered exponential backoff
+    from `base_delay_seconds`, logging each retry; any other error propagates immediately. Must
+    wrap a whole top-level transaction, never a savepoint inside the caller's.
+    """
+    raise NotImplementedError('run_with_transient_retry is part of the Phase 1 skeleton.')

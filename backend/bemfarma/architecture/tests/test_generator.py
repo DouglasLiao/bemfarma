@@ -130,7 +130,7 @@ def test_foreign_keys_are_verified_and_soft_links_inferred(repo_root: Path) -> N
 def test_contexts_without_code_are_reported_as_scaffolds(repo_root: Path) -> None:
     nodes = _nodes(_graph(repo_root))
 
-    assert _metadata(nodes['module:pricing'])['status'] == ImplementationStatus.SCAFFOLD.value
+    assert _metadata(nodes['module:ordering'])['status'] == ImplementationStatus.SCAFFOLD.value
     assert _metadata(nodes['module:catalog'])['status'] == ImplementationStatus.IMPLEMENTED.value
 
 

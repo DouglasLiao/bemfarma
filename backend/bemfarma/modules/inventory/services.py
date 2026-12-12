@@ -5,37 +5,78 @@ queries, and DTOs; it never returns models or lazy QuerySets.
 """
 
 from bemfarma.modules.inventory.commands import (
+    adjust_stock,
     consume_reservation,
     expire_reservations,
+    receive_stock,
     release_reservation,
     reserve,
 )
-from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
+from bemfarma.modules.inventory.constants import AdjustmentReason, StockMovementKind
+from bemfarma.modules.inventory.dtos import (
+    AllocationDTO,
+    ReservationDTO,
+    ReservationRequestLine,
+    SkuAvailabilityDTO,
+    StockAdjustmentInput,
+    StockBatchDTO,
+    StockBatchPage,
+    StockMovementDTO,
+    StockReceiptInput,
+)
 from bemfarma.modules.inventory.exceptions import (
+    AdjustmentBelowReservedError,
     ConcurrentStockChangeError,
+    DuplicateStockMovementError,
     InsufficientStockError,
     InvalidReservationRequestError,
+    InvalidStockAdjustmentError,
+    InvalidStockReceiptError,
     InventoryError,
     ReservationExpiredError,
     ReservationNotActiveError,
     ReservationNotFoundError,
+    StockItemNotFoundError,
 )
-from bemfarma.modules.inventory.queries import get_available_quantity
+from bemfarma.modules.inventory.queries import (
+    get_available_quantity,
+    get_sku_availability,
+    list_batches,
+    list_movements,
+)
 
 __all__ = [
+    'AdjustmentBelowReservedError',
+    'AdjustmentReason',
     'AllocationDTO',
     'ConcurrentStockChangeError',
+    'DuplicateStockMovementError',
     'InsufficientStockError',
     'InvalidReservationRequestError',
+    'InvalidStockAdjustmentError',
+    'InvalidStockReceiptError',
     'InventoryError',
     'ReservationDTO',
     'ReservationExpiredError',
     'ReservationNotActiveError',
     'ReservationNotFoundError',
     'ReservationRequestLine',
+    'SkuAvailabilityDTO',
+    'StockAdjustmentInput',
+    'StockBatchDTO',
+    'StockBatchPage',
+    'StockItemNotFoundError',
+    'StockMovementDTO',
+    'StockMovementKind',
+    'StockReceiptInput',
+    'adjust_stock',
     'consume_reservation',
     'expire_reservations',
     'get_available_quantity',
+    'get_sku_availability',
+    'list_batches',
+    'list_movements',
+    'receive_stock',
     'release_reservation',
     'reserve',
 ]
