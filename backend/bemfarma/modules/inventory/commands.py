@@ -20,7 +20,14 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE, ReservationStatus
-from bemfarma.modules.inventory.dtos import AllocationDTO, ReservationDTO, ReservationRequestLine
+from bemfarma.modules.inventory.dtos import (
+    AllocationDTO,
+    ReservationDTO,
+    ReservationRequestLine,
+    StockAdjustmentInput,
+    StockMovementDTO,
+    StockReceiptInput,
+)
 from bemfarma.modules.inventory.events import reservation_event
 from bemfarma.modules.inventory.exceptions import (
     ConcurrentStockChangeError,
@@ -345,3 +352,24 @@ def _finish(
         expires_at=reservation.expires_at,
         allocations=allocation_dtos,
     )
+
+
+def receive_stock(session: Session, *, receipt: StockReceiptInput) -> StockMovementDTO:
+    """Add a received batch, or units to a known batch, and record an audited RECEIPT movement.
+
+    Phase 1 skeleton. Planned behavior: validate the quantity and expiry, lock the batch under the
+    shared protocol (`(sku_id, expires_at, id)`), insert or increment `quantity_on_hand`, record the
+    movement with `reference_id = idempotency_key` and the `inventory.stock_received` event, all in
+    one `atomic(session)`. Replaying the same key returns the original movement.
+    """
+    raise NotImplementedError('inventory.receive_stock is part of the Phase 1 skeleton.')
+
+
+def adjust_stock(session: Session, *, adjustment: StockAdjustmentInput) -> StockMovementDTO:
+    """Correct one batch's on-hand quantity (loss, damage, count) with an audited ADJUSTMENT movement.
+
+    Phase 1 skeleton. Planned behavior: lock the batch, apply a guarded update that keeps
+    `0 <= quantity_reserved <= quantity_on_hand` (else `AdjustmentBelowReservedError`), record the
+    movement and the `inventory.stock_adjusted` event in the same transaction.
+    """
+    raise NotImplementedError('inventory.adjust_stock is part of the Phase 1 skeleton.')

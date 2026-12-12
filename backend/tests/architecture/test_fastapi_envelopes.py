@@ -47,6 +47,10 @@ def probe_app() -> FastAPI:
     def conflict() -> JSONResponse:
         raise HttpError(status.HTTP_409_CONFLICT, CONFLICT_CODE)
 
+    @router.get('/pending/')
+    def pending() -> JSONResponse:
+        raise NotImplementedError('Skeleton endpoint.')
+
     @router.get('/crash/')
     def crash() -> JSONResponse:
         raise RuntimeError('boom')
@@ -133,6 +137,13 @@ def test_unhandled_exceptions_hide_details(client: TestClient) -> None:
 
     assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert response.json() == {'detail': codes.INTERNAL}
+
+
+def test_skeleton_endpoints_answer_not_implemented(client: TestClient) -> None:
+    response = client.get(f'{PROBE_PREFIX}/pending/')
+
+    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
+    assert response.json() == {'detail': codes.NOT_IMPLEMENTED}
 
 
 def test_field_names_drop_the_request_part() -> None:

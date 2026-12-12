@@ -22,4 +22,4 @@ The state restriction is a project rule, not a claim of a universal tax prohibit
 
 ## Implementation status
 
-The catalog context stores PMC reference data per product and state with a named source and half-open effective periods, rejects overlapping periods, and exposes `get_applicable_pmc`. Accounts validates the address state (UF) and CEP. Delivery-state eligibility, PMC enforcement in pricing/checkout, and mocked medication policies are not implemented.
+The catalog context stores PMC reference data per product and state with a named source and half-open effective periods, rejects overlapping periods, and exposes `get_applicable_pmc`. Accounts validates the address state (UF) and CEP. The pharmacy's state is configured as `PHARMACY_STATE` (default `SP`). The pricing context has a skeleton for delivery-state eligibility, PMC capping, versioned mocked medication policies, and quotes whose state comes from the customer's stored address; its tables exist, but the rules raise `NotImplementedError` and are not enforced yet.
