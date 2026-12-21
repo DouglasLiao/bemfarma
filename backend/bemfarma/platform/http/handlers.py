@@ -71,6 +71,16 @@ def handle_framework_http_error(request: Request, exc: Exception) -> JSONRespons
     return error_response(code, exc.status_code, headers=exc.headers)
 
 
+def handle_not_implemented(request: Request, exc: Exception) -> JSONResponse:
+    """Skeleton endpoints whose service is not implemented yet answer 501, not a generic 500."""
+    if not isinstance(exc, NotImplementedError):
+        return handle_unexpected_error(request, exc)
+    logger.warning(
+        'http.endpoint_not_implemented', extra={'method': request.method, 'path': request.url.path}
+    )
+    return error_response(codes.NOT_IMPLEMENTED, status.HTTP_501_NOT_IMPLEMENTED)
+
+
 def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.exception(
         'http.unhandled_exception',
@@ -83,4 +93,5 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(HttpError, handle_http_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
     app.add_exception_handler(StarletteHTTPException, handle_framework_http_error)
+    app.add_exception_handler(NotImplementedError, handle_not_implemented)
     app.add_exception_handler(Exception, handle_unexpected_error)

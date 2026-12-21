@@ -65,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = resolved
         app.state.session_factory = session_factory
         app.state.token_settings = resolved.token_settings
+        app.state.pharmacy_state = resolved.pharmacy_state.value
         app.state.rate_limits = RateLimits(
             redis=redis, rates={accounts_codes.AUTH_THROTTLE_SCOPE: resolved.accounts_auth_rate}
         )

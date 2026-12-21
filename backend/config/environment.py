@@ -18,6 +18,7 @@ from bemfarma.architecture.access_modes import DocsDiagramAccess, parse_docs_dia
 from bemfarma.platform.auth.constants import MIN_SIGNING_KEY_LENGTH
 from bemfarma.platform.auth.tokens import TokenSettings
 from bemfarma.platform.http.rate_limit import Rate, parse_rate
+from bemfarma.shared.brazil import BrazilianState
 from bemfarma.shared.feature_flags import TransitionsBackend, parse_transitions_backend
 from config.constants import DOCS_DIAGRAM_DATA_FILE
 
@@ -52,6 +53,8 @@ class Settings(BaseSettings):
     redis_cache_url: RequiredText
     kafka_bootstrap_servers: RequiredText
 
+    # The pharmacy's registered state (UF); delivery and pricing accept only this state (ADR 0008).
+    pharmacy_state: BrazilianState = BrazilianState.SP
     inventory_reservation_ttl_seconds: PositiveInt = 900
     inventory_expiration_interval_seconds: PositiveInt = 60
     messaging_relay_interval_seconds: PositiveInt = 5

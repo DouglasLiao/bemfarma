@@ -76,7 +76,9 @@ masked). Passwords are hashed with Argon2 (pwdlib); hashes written by Django
 (`pbkdf2_sha256$...`) are verified once and rewritten as Argon2 on the next login.
 
 Contexts: accounts, catalog, inventory, pricing, ordering, prescriptions, payments, fulfillment,
-compliance, notifications. Add pure policy modules, ports, or adapters only when a concrete rule or
+compliance, notifications. Phases 1 (owner-operated stock) and 2 (pricing and state eligibility)
+are scaffolded: their tables, revisions, schemas, routes, and wiring exist, while their commands and
+queries raise `NotImplementedError`, which the API answers as 501 until each one is implemented. Add pure policy modules, ports, or adapters only when a concrete rule or
 boundary needs them.
 
 ## HTTP responses
@@ -91,6 +93,7 @@ never crosses the boundary (see `bemfarma/platform/http/`):
 | Validation error | `400 {"detail": "error.validation_failed", "fields": {"limit": ["error.validation_max_value"]}}` |
 | Framework error | `error.not_authenticated`, `error.forbidden`, `error.not_found`, `error.method_not_allowed`, `error.throttled`, ... |
 | Unexpected error | `500 {"detail": "error.internal"}`, logged with the stack trace |
+| Skeleton endpoint | `501 {"detail": "error.not_implemented"}` while its command or query still raises `NotImplementedError` |
 
 Route handlers follow one shape: receive the context service through a FastAPI dependency that wraps
 `dependencies.py` (typed by the Protocol in `interfaces.py`, so tests override it), call it inside
@@ -149,7 +152,8 @@ The broker does not auto-create topics: declare a context's `PUBLISHED_EVENTS` i
 `MESSAGING_EVENT_CONTRACTS` (`config/constants.py`) and run `make kafka-topics`. Consumers must tolerate
 duplicates and out-of-order events; Kafka-fed projections never authorize checkout, payment, or
 inventory decisions. Inventory publishes `reservation_created`, `_released`, `_consumed`, and
-`_expired`; no consumer exists yet.
+`_expired`, and declares `stock_received` and `stock_adjusted` for the Phase 1 stock commands; no
+consumer exists yet.
 
 ## Logging
 

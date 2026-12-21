@@ -5,14 +5,14 @@ from collections.abc import Iterator
 import pytest
 from alembic import command
 from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import URL, text
 
 from bemfarma.platform.database import create_database_engine
-from config.constants import ALEMBIC_BRANCHES
 from config.environment import get_settings
-from config.migrate import alembic_config, migrate
+from config.migrate import alembic_config, baseline_revision, migrate
 from tests.constants import MAINTENANCE_DATABASE
-from tests.database.constants import ADOPTION_DATABASE
+from tests.database.constants import ADOPTION_DATABASE, DJANGO_ERA_BRANCHES
 
 
 @pytest.fixture
@@ -41,9 +41,12 @@ def current_heads(url: URL) -> set[str]:
 
 def test_a_schema_built_before_the_port_is_adopted_without_recreating_tables(scratch_database: URL) -> None:
     config = alembic_config(scratch_database)
-    for branch in ALEMBIC_BRANCHES:
-        command.upgrade(config, f'{branch}@head')
-    expected_heads = current_heads(scratch_database)
+    script = ScriptDirectory.from_config(config)
+    expected_heads = set(script.get_heads())
+    # The Django-era schema equals each legacy context's baseline revision; later revisions and
+    # contexts are applied by `migrate` after adoption.
+    for branch in DJANGO_ERA_BRANCHES:
+        command.upgrade(config, baseline_revision(script, branch))
     engine = create_database_engine(scratch_database)
     try:
         with engine.begin() as connection:

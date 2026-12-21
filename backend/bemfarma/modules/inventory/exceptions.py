@@ -54,3 +54,31 @@ class ReservationExpiredError(InventoryError):
     def __init__(self, reservation_id: uuid.UUID) -> None:
         self.reservation_id = reservation_id
         super().__init__(f'Reservation {reservation_id} expired and cannot be consumed.')
+
+
+class InvalidStockReceiptError(InventoryError):
+    code = 'error.inventory_invalid_stock_receipt'
+
+
+class InvalidStockAdjustmentError(InventoryError):
+    code = 'error.inventory_invalid_stock_adjustment'
+
+
+class StockItemNotFoundError(InventoryError):
+    code = 'error.inventory_stock_item_not_found'
+
+    def __init__(self, stock_item_id: uuid.UUID) -> None:
+        self.stock_item_id = stock_item_id
+        super().__init__(f'Stock item {stock_item_id} does not exist.')
+
+
+class AdjustmentBelowReservedError(InventoryError):
+    """The adjustment would leave fewer units on hand than are reserved (`reserved <= on_hand`)."""
+
+    code = 'error.inventory_adjustment_below_reserved'
+
+
+class DuplicateStockMovementError(InventoryError):
+    """The idempotency key already moved stock with a different payload."""
+
+    code = 'error.inventory_duplicate_stock_movement'

@@ -10,8 +10,13 @@ from datetime import date, datetime
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from bemfarma.modules.inventory.constants import SCHEMA, ReservationStatus
-from bemfarma.platform.persistence import Base, TimestampedMixin
+from bemfarma.modules.inventory.constants import (
+    BATCH_CODE_MAX_LENGTH,
+    MOVEMENT_NOTE_MAX_LENGTH,
+    SCHEMA,
+    ReservationStatus,
+)
+from bemfarma.platform.persistence import Base, TimestampedMixin, utc_now
 
 
 class StockItem(TimestampedMixin, Base):
@@ -33,7 +38,7 @@ class StockItem(TimestampedMixin, Base):
     sku_id: Mapped[uuid.UUID] = mapped_column(
         doc='Soft link to the catalog product (no physical foreign key).'
     )
-    batch_code: Mapped[str] = mapped_column(String(64))
+    batch_code: Mapped[str] = mapped_column(String(BATCH_CODE_MAX_LENGTH))
     expires_at: Mapped[date]
     quantity_on_hand: Mapped[int]
     quantity_reserved: Mapped[int] = mapped_column(default=0)
@@ -89,3 +94,41 @@ class ReservationAllocation(Base):
             initially='DEFERRED',
         ),
     )
+
+
+class StockMovement(Base):
+    """Append-only audit record of one change to a batch's on-hand quantity (Phase 1).
+
+    `reference_id` identifies the business fact behind the movement (a reservation, a return, or
+    the owner's idempotency key); `(kind, reference_id)` is unique so the same fact cannot move
+    stock twice, which prevents duplicate restocking.
+    """
+
+    __tablename__ = 'stock_movement'
+    __table_args__ = (
+        CheckConstraint('quantity_delta <> 0', name='inventory_movement_delta_nonzero'),
+        UniqueConstraint('kind', 'reference_id', name='inventory_movement_kind_reference_uq'),
+        Index('inv_movement_stock_item_idx', 'stock_item_id', 'created_at'),
+        Index('inv_movement_sku_idx', 'sku_id', 'created_at'),
+        {'schema': SCHEMA},
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    stock_item_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(
+            f'{SCHEMA}.stock_item.id',
+            name='inventory_movement_stock_item_fk',
+            deferrable=True,
+            initially='DEFERRED',
+        ),
+    )
+    sku_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(String(16), doc='A StockMovementKind value.')
+    quantity_delta: Mapped[int] = mapped_column(doc='Signed change to quantity_on_hand.')
+    reason: Mapped[str | None] = mapped_column(String(16), doc='An AdjustmentReason value, for adjustments.')
+    note: Mapped[str] = mapped_column(String(MOVEMENT_NOTE_MAX_LENGTH), default='')
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(
+        doc='Soft link to the staff user (accounts); empty for system movements.'
+    )
+    reference_id: Mapped[uuid.UUID | None]
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
