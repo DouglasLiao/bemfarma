@@ -5,18 +5,28 @@ Other contexts reference them only through UUID soft links (ADR 0013).
 """
 
 import uuid
+from collections.abc import Iterable
 from datetime import date, datetime
+from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from bemfarma.modules.inventory.constants import (
     BATCH_CODE_MAX_LENGTH,
     MOVEMENT_NOTE_MAX_LENGTH,
     SCHEMA,
+    AdjustmentReason,
     ReservationStatus,
+    StockMovementKind,
 )
 from bemfarma.platform.persistence import Base, TimestampedMixin, utc_now
+
+
+def _one_of(column: str, values: Iterable[StrEnum]) -> str:
+    """SQL predicate restricting `column` to the enum's values; the revision spells them out."""
+    quoted = ', '.join(f"'{value}'" for value in values)
+    return f'{column} IN ({quoted})'
 
 
 class StockItem(TimestampedMixin, Base):
@@ -24,8 +34,8 @@ class StockItem(TimestampedMixin, Base):
 
     __tablename__ = 'stock_item'
     __table_args__ = (
-        CheckConstraint('quantity_on_hand >= 0'),
-        CheckConstraint('quantity_reserved >= 0'),
+        CheckConstraint('quantity_on_hand >= 0', name='inventory_stock_item_on_hand_nonnegative'),
+        CheckConstraint('quantity_reserved >= 0', name='inventory_stock_item_reserved_nonnegative'),
         CheckConstraint(
             'quantity_reserved <= quantity_on_hand', name='inventory_stock_item_reserved_lte_on_hand'
         ),
@@ -51,6 +61,13 @@ class Reservation(TimestampedMixin, Base):
     __table_args__ = (
         Index('inv_reservation_exp_idx', 'status', 'expires_at'),
         Index('inv_reservation_order_idx', 'order_id'),
+        Index(
+            'inventory_reservation_one_active_per_order_uq',
+            'order_id',
+            unique=True,
+            postgresql_where=text(f"status = '{ReservationStatus.ACTIVE}'"),
+        ),
+        CheckConstraint(_one_of('status', ReservationStatus), name='inventory_reservation_status_valid'),
         {'schema': SCHEMA},
     )
 
@@ -67,7 +84,7 @@ class ReservationAllocation(Base):
 
     __tablename__ = 'reservation_allocation'
     __table_args__ = (
-        CheckConstraint('quantity >= 0'),
+        CheckConstraint('quantity >= 0', name='inventory_allocation_quantity_nonnegative'),
         CheckConstraint('quantity > 0', name='inventory_allocation_quantity_positive'),
         UniqueConstraint('reservation_id', 'stock_item_id', name='inventory_allocation_reservation_batch_uq'),
         Index('reservation_allocation_reservation_id_309e1f61', 'reservation_id'),
@@ -100,14 +117,21 @@ class StockMovement(Base):
     """Append-only audit record of one change to a batch's on-hand quantity (Phase 1).
 
     `reference_id` identifies the business fact behind the movement (a reservation, a return, or
-    the owner's idempotency key); `(kind, reference_id)` is unique so the same fact cannot move
-    stock twice, which prevents duplicate restocking.
+    the owner's idempotency key); `(kind, reference_id, stock_item_id)` is unique so the same fact
+    cannot move one batch twice, which prevents duplicate restocking, while a multi-batch
+    consumption still records one movement per batch.
     """
 
     __tablename__ = 'stock_movement'
     __table_args__ = (
         CheckConstraint('quantity_delta <> 0', name='inventory_movement_delta_nonzero'),
-        UniqueConstraint('kind', 'reference_id', name='inventory_movement_kind_reference_uq'),
+        CheckConstraint(_one_of('kind', StockMovementKind), name='inventory_movement_kind_valid'),
+        CheckConstraint(
+            f'reason IS NULL OR {_one_of("reason", AdjustmentReason)}', name='inventory_movement_reason_valid'
+        ),
+        UniqueConstraint(
+            'kind', 'reference_id', 'stock_item_id', name='inventory_movement_kind_reference_batch_uq'
+        ),
         Index('inv_movement_stock_item_idx', 'stock_item_id', 'created_at'),
         Index('inv_movement_sku_idx', 'sku_id', 'created_at'),
         {'schema': SCHEMA},
@@ -130,5 +154,7 @@ class StockMovement(Base):
     actor_id: Mapped[uuid.UUID | None] = mapped_column(
         doc='Soft link to the staff user (accounts); empty for system movements.'
     )
-    reference_id: Mapped[uuid.UUID | None]
+    reference_id: Mapped[uuid.UUID] = mapped_column(
+        doc='The business fact behind the movement: reservation id or owner idempotency key.'
+    )
     created_at: Mapped[datetime] = mapped_column(default=utc_now)

@@ -9,6 +9,8 @@ from fastapi import Request, Response
 from starlette.routing import BaseRoute, Route
 
 from bemfarma.platform.http.constants import MAX_REQUEST_ID_LENGTH, REQUEST_ID_HEADER
+from bemfarma.platform.http.handlers import handle_unexpected_error
+from bemfarma.platform.logging import request_id_context
 
 logger = logging.getLogger(__name__)
 
@@ -34,19 +36,32 @@ def route_template(request: Request) -> str:
 
 
 async def log_requests(request: Request, call_next: CallNext) -> Response:
+    """Correlate the request: every log record carries its ID and every response its header.
+
+    Unhandled exceptions are answered here, not by Starlette's outermost error middleware, so the
+    500 still carries `X-Request-ID`, its error log still has the request ID in context, and the
+    request is still logged.
+    """
     request_id = request_id_for(request)
     request.state.request_id = request_id
+    token = request_id_context.set(request_id)
     started = time.perf_counter()
-    response = await call_next(request)
-    response.headers[REQUEST_ID_HEADER] = request_id
-    logger.info(
-        'http.request_completed',
-        extra={
-            'request_id': request_id,
-            'method': request.method,
-            'route': route_template(request),
-            'status_code': response.status_code,
-            'duration_ms': round((time.perf_counter() - started) * 1000, 2),
-        },
-    )
-    return response
+    try:
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            response = handle_unexpected_error(request, exc)
+        response.headers[REQUEST_ID_HEADER] = request_id
+        logger.info(
+            'http.request_completed',
+            extra={
+                'request_id': request_id,
+                'method': request.method,
+                'route': route_template(request),
+                'status_code': response.status_code,
+                'duration_ms': round((time.perf_counter() - started) * 1000, 2),
+            },
+        )
+        return response
+    finally:
+        request_id_context.reset(token)

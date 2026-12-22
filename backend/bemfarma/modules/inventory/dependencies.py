@@ -5,7 +5,6 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from bemfarma.modules.accounts.services import is_active_staff
 from bemfarma.modules.inventory import commands, queries
 from bemfarma.modules.inventory.dtos import (
     SkuAvailabilityDTO,
@@ -34,9 +33,6 @@ class OrmInventoryStaffService:
 
     def get_sku_availability(self, *, sku_id: uuid.UUID, delivery_date: date) -> SkuAvailabilityDTO:
         return queries.get_sku_availability(self.session, sku_id=sku_id, delivery_date=delivery_date)
-
-    def is_active_staff(self, *, user_id: uuid.UUID) -> bool:
-        return is_active_staff(self.session, user_id=user_id)
 
 
 def get_inventory_staff_service(session: Session) -> InventoryStaffService:

@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from bemfarma.modules.inventory.constants import ReservationStatus
-from bemfarma.modules.inventory.models import Reservation, StockItem
+from bemfarma.modules.inventory.constants import ReservationStatus, StockMovementKind
+from bemfarma.modules.inventory.models import Reservation, StockItem, StockMovement
 from bemfarma.modules.inventory.services import (
     ReservationDTO,
     ReservationExpiredError,
@@ -86,6 +86,39 @@ def test_consume_spanning_batches_deducts_each_allocation(session: Session) -> N
     assert (stock(session, early), stock(session, late)) == ((0, 0), (3, 0))
 
 
+def test_consume_records_one_consumption_movement_per_batch(session: Session) -> None:
+    sku_id = uuid.uuid4()
+    early = create_batch(session, sku_id=sku_id, expires_at=date(2027, 3, 31), quantity_on_hand=2)
+    late = create_batch(session, sku_id=sku_id, expires_at=date(2027, 9, 30), quantity_on_hand=4)
+    reservation = reserve_units(session, early, 3)
+
+    consume_reservation(session, reservation_id=reservation.id)
+
+    with atomic(session):
+        movements = session.execute(
+            select(
+                StockMovement.stock_item_id,
+                StockMovement.kind,
+                StockMovement.quantity_delta,
+                StockMovement.reference_id,
+            ).order_by(StockMovement.quantity_delta)
+        ).all()
+    assert [tuple(movement) for movement in movements] == [
+        (early.id, StockMovementKind.CONSUMPTION, -2, reservation.id),
+        (late.id, StockMovementKind.CONSUMPTION, -1, reservation.id),
+    ]
+
+
+def test_release_records_no_movement(session: Session) -> None:
+    batch = create_batch(session, sku_id=uuid.uuid4(), expires_at=date(2027, 6, 30), quantity_on_hand=5)
+    reservation = reserve_units(session, batch, 3)
+
+    release_reservation(session, reservation_id=reservation.id)
+
+    with atomic(session):
+        assert session.execute(select(StockMovement.id)).first() is None
+
+
 @pytest.mark.parametrize('first', [release_reservation, consume_reservation])
 @pytest.mark.parametrize('second', [release_reservation, consume_reservation])
 def test_terminal_reservations_cannot_transition_again(
@@ -144,6 +177,41 @@ def test_expire_respects_batch_size(session: Session) -> None:
     assert expire_reservations(session, batch_size=2) == 2
     assert expire_reservations(session, batch_size=2) == 1
     assert stock(session, batch) == (10, 0)
+
+
+def test_expire_continues_past_a_failing_reservation(
+    session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    broken_batch = create_batch(
+        session, sku_id=uuid.uuid4(), expires_at=date(2027, 6, 30), quantity_on_hand=5
+    )
+    healthy_batch = create_batch(
+        session, sku_id=uuid.uuid4(), expires_at=date(2027, 6, 30), quantity_on_hand=5
+    )
+    broken = reserve_units(session, broken_batch, 2)
+    healthy = reserve_units(session, healthy_batch, 1)
+    with atomic(session):
+        # The broken reservation is first in claim order, and its guarded release must fail.
+        session.execute(
+            update(Reservation)
+            .where(Reservation.id == broken.id)
+            .values(expires_at=utc_now() - timedelta(minutes=2))
+        )
+        session.execute(
+            update(Reservation)
+            .where(Reservation.id == healthy.id)
+            .values(expires_at=utc_now() - timedelta(minutes=1))
+        )
+        session.execute(update(StockItem).where(StockItem.id == broken_batch.id).values(quantity_reserved=0))
+
+    with caplog.at_level('WARNING', logger='bemfarma.modules.inventory'):
+        assert expire_reservations(session, batch_size=5) == 1
+
+    failures = [r for r in caplog.records if r.getMessage() == 'inventory.reservation_expiry_failed']
+    assert [r.__dict__['reservation_id'] for r in failures] == [str(broken.id)]
+    assert status_of(session, broken.id) == ReservationStatus.ACTIVE
+    assert status_of(session, healthy.id) == ReservationStatus.EXPIRED
+    assert (stock(session, broken_batch), stock(session, healthy_batch)) == ((5, 0), (5, 0))
 
 
 def test_unknown_reservation_is_reported(session: Session) -> None:

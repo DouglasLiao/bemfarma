@@ -7,6 +7,7 @@ from fastapi import APIRouter, FastAPI
 from redis import Redis
 
 from bemfarma.architecture.api.routes import router as docs_diagram_router
+from bemfarma.modules.accounts import services as accounts_services
 from bemfarma.modules.accounts.api import codes as accounts_codes
 from bemfarma.modules.accounts.api.routes import router as accounts_router
 from bemfarma.modules.catalog.api.routes import router as catalog_router
@@ -18,6 +19,7 @@ from bemfarma.modules.ordering.api.routes import router as ordering_router
 from bemfarma.modules.payments.api.routes import router as payments_router
 from bemfarma.modules.prescriptions.api.routes import router as prescriptions_router
 from bemfarma.modules.pricing.api.routes import router as pricing_router
+from bemfarma.platform.auth.dependencies import SubjectDirectory
 from bemfarma.platform.database import (
     configure_session_factory,
     create_database_engine,
@@ -52,6 +54,9 @@ CONTEXT_ROUTERS: tuple[APIRouter, ...] = (
     notifications_router,
 )
 
+# The accounts public service answers the platform's subject lookups (ADR 0015 §4).
+SUBJECT_DIRECTORY: SubjectDirectory = accounts_services
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or get_settings()
@@ -65,9 +70,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = resolved
         app.state.session_factory = session_factory
         app.state.token_settings = resolved.token_settings
+        app.state.subject_directory = SUBJECT_DIRECTORY
         app.state.pharmacy_state = resolved.pharmacy_state.value
         app.state.rate_limits = RateLimits(
-            redis=redis, rates={accounts_codes.AUTH_THROTTLE_SCOPE: resolved.accounts_auth_rate}
+            redis=redis,
+            rates={
+                accounts_codes.AUTH_THROTTLE_SCOPE: resolved.accounts_auth_rate,
+                accounts_codes.LOGIN_ACCOUNT_THROTTLE_SCOPE: resolved.accounts_auth_rate,
+            },
         )
         configure_session_factory(session_factory)
         try:

@@ -39,6 +39,9 @@ class ProductPrice(TimestampedMixin, Base):
     price_cents: Mapped[int]
     effective_from: Mapped[date]
     effective_to: Mapped[date | None]
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        doc='Soft link to the staff user (accounts) who wrote the row.'
+    )
 
 
 class Promotion(TimestampedMixin, Base):
@@ -63,6 +66,9 @@ class Promotion(TimestampedMixin, Base):
     is_active: Mapped[bool] = mapped_column(default=True)
     effective_from: Mapped[date]
     effective_to: Mapped[date | None]
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        doc='Soft link to the staff user (accounts) who wrote the row.'
+    )
 
 
 class Coupon(TimestampedMixin, Base):
@@ -90,6 +96,9 @@ class Coupon(TimestampedMixin, Base):
     is_active: Mapped[bool] = mapped_column(default=True)
     effective_from: Mapped[date]
     effective_to: Mapped[date | None]
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        doc='Soft link to the staff user (accounts) who wrote the row.'
+    )
 
 
 class MedicationPolicy(TimestampedMixin, Base):
@@ -121,3 +130,6 @@ class MedicationPolicy(TimestampedMixin, Base):
     window_days: Mapped[int | None]
     source: Mapped[str] = mapped_column(String(POLICY_SOURCE_MAX_LENGTH))
     effective_from: Mapped[date]
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        doc='Soft link to the staff user (accounts) who wrote the row.'
+    )

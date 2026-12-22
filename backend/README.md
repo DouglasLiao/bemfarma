@@ -121,14 +121,30 @@ explicitly.
 
 `bemfarma.platform.auth` signs and verifies HS256 JWTs with `JWT_SIGNING_KEY` (at least 32
 characters); `bemfarma.platform.auth.dependencies.access_claims` is the FastAPI dependency that reads
-`Authorization: Bearer <access token>` and answers 401 `error.not_authenticated` without it. Access tokens are stateless and short-lived (`JWT_ACCESS_TOKEN_TTL_SECONDS`,
+`Authorization: Bearer <access token>` and answers 401 `error.not_authenticated` without it. It only
+checks the token, so routes depend on `AuthenticatedSubject` (an active user) or `StaffSubject` (an
+active staff member, else 403 `error.forbidden`), which also ask the accounts service that
+`config.app` wires into the platform's `SubjectDirectory` (ADR 0015 §4). Access tokens are stateless and short-lived (`JWT_ACCESS_TOKEN_TTL_SECONDS`,
 default 5 minutes). Refresh tokens are stored by `jti` in `accounts.refresh_token` and rotate on every
-use; presenting a rotated token again revokes its whole session family. Endpoints under
+use. Presenting a rotated token again while its session is still open (the family has an
+unrevoked successor) answers `error.accounts_refresh_token_reused` and revokes the whole family; a
+token of a session that logout already closed is merely invalid and answers
+`error.accounts_refresh_token_invalid`. Endpoints under
 `/api/v1/accounts/`: `register/`, `auth/login/`, `auth/refresh/`, `auth/logout/` (rate limited by the
 `accounts_auth` scope at `ACCOUNTS_AUTH_THROTTLE_RATE`, fixed-window counters in Redis, 429
-`error.throttled` with `Retry-After`), `me/`, and `me/addresses/`. Failed logins answer
-`error.accounts_invalid_credentials` whether the email exists or not; token failures answer
-`error.auth_token_invalid` or `error.auth_token_expired`.
+`error.throttled` with `Retry-After`), `me/`, and `me/addresses/`. Login also counts against a
+per-account scope, `accounts_login_account`, at the same rate, keyed by an HMAC digest of the
+normalized email so Redis keys and logs never hold the address. Registration answers 409
+`error.accounts_registration_conflict` whether the email or the CPF is taken, so the API cannot
+probe for accounts. Failed logins answer `error.accounts_invalid_credentials` whether the email
+exists or not; token failures answer `error.auth_token_invalid` or `error.auth_token_expired`.
+
+The per-address limit counts against the ASGI peer. Uvicorn runs with `--proxy-headers` and takes
+the client from `X-Forwarded-For` only when the peer is listed in `FORWARDED_ALLOW_IPS`
+(comma-separated IPs or CIDR networks, validated at startup, `*` refused). It is empty by default,
+which trusts no proxy; list only an ingress that sets the header itself, never the Next.js rewrite,
+which passes the browser's header through. The `.env.example` placeholder `JWT_SIGNING_KEY` is
+refused at startup when `APP_DEBUG=false`.
 
 ## Events: outbox, Kafka relay, and inbox
 
@@ -140,13 +156,18 @@ use; presenting a rotated token again revokes its whole session family. Endpoint
    `events.py` from constants in `constants.py`.
 2. **Relay.** The Celery beat task `messaging.relay_outbox` (every `MESSAGING_RELAY_INTERVAL_SECONDS`)
    publishes pending rows in outbox order to `bemfarma.<event_type>.v<version>`, keyed by aggregate ID,
-   with an idempotent `acks=all` producer. A PostgreSQL advisory lock admits one relay at a time. Rows
-   are marked published only after the broker's ack, so delivery is at least once. After
-   `MESSAGING_MAX_PUBLISH_ATTEMPTS` failures a row is marked `dead`; `requeue_dead_events()` replays it.
+   with an idempotent `acks=all` producer. A session-level PostgreSQL advisory lock admits one relay
+   at a time; each run claims due rows in one short transaction, publishes with no transaction open,
+   and records the outcomes in a second one. Rows are marked published only after the broker's ack,
+   so delivery is at least once. A failed row waits a capped exponential backoff, holding back later
+   events of its aggregate; after `MESSAGING_MAX_PUBLISH_ATTEMPTS` failures it is marked `dead`.
+   `requeue_dead_events()` puts dead rows back in the queue, but no command or schedule calls it yet,
+   and a replayed event is published after later events of its aggregate (ADR 0004 amendment).
 3. **Consume.** `run_consumer` commits each Kafka offset only after `consume_record` handled it.
    `apply_once` inserts the unique `(consumer, event_id)` inbox row in the same transaction as the
    handler's writes, so duplicates are skipped. Handler failures are retried with backoff and then copied
-   to `<topic>.dlq` with the reason, as are malformed envelopes.
+   to `<topic>.dlq` with the reason, as are malformed envelopes. No Compose service or command runs a
+   consumer yet, and nothing purges published outbox or inbox rows (deferred, ADR 0012 amendment).
 
 The broker does not auto-create topics: declare a context's `PUBLISHED_EVENTS` in
 `MESSAGING_EVENT_CONTRACTS` (`config/constants.py`) and run `make kafka-topics`. Consumers must tolerate
@@ -161,7 +182,9 @@ All processes (web, worker, beat) write one JSON object per line to stdout throu
 `bemfarma.platform.logging.JsonFormatter`, configured by `configure_logging` at each entry point (`LOG_LEVEL`,
 default `INFO`). Use `logging.getLogger(__name__)`, log an event name such as
 `inventory.reservation_transitioned` as the message, and pass opaque identifiers through `extra`.
-Never log complete sensitive payloads. Correlation IDs are not wired yet.
+Never log complete sensitive payloads. Records emitted while a request is handled carry its
+`request_id` (from `X-Request-ID` or generated), and every response, unexpected 500s included,
+returns it in `X-Request-ID`. The engine hides bound SQL parameters from errors and logs.
 
 Module constants live in each context's `constants.py`; shared test values live in the context's
 `tests/constants.py`.
@@ -175,7 +198,8 @@ Module constants live in each context's `constants.py`; shared test values live 
   messaging and persistence platform never import FastAPI or Starlette.
 - `make backend-lint` runs ruff, including annotations, and module-scope imports (`PLC0415`).
 - `make backend-typecheck` runs mypy in strict mode with explicit `Any` disallowed.
-- Settings fail at startup when a required variable is missing or `TRANSITIONS_BACKEND` is not
-  `python` (ADR 0009).
+- Settings fail at startup when a required variable is missing, `TRANSITIONS_BACKEND` is not
+  `python` (ADR 0009), `FORWARDED_ALLOW_IPS` holds an invalid entry, or the placeholder
+  `JWT_SIGNING_KEY` is used with `APP_DEBUG=false`.
 
 Dependencies are managed with uv; `uv.lock` is the lockfile used by the Docker image.

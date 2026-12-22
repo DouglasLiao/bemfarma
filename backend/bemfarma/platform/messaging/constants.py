@@ -14,10 +14,15 @@ HEADER_EVENT_TYPE = 'event_type'
 HEADER_EVENT_VERSION = 'event_version'
 HEADER_DEAD_LETTER_REASON = 'dead_letter_reason'
 
-# Relay: one relay at a time keeps per-aggregate publication order (transaction-scoped advisory lock).
+# Relay: one relay at a time keeps per-aggregate publication order (session-level advisory lock,
+# held on a dedicated connection for the whole run).
 RELAY_ADVISORY_LOCK_KEY = 7_141_001
 DEFAULT_RELAY_BATCH_SIZE = 100
 DEFAULT_MAX_PUBLISH_ATTEMPTS = 10
+# A failed publish waits base * 2**(attempts - 1) seconds, capped, before its next attempt; with
+# the default attempt budget an event goes dead after about 30 minutes of failures.
+RELAY_RETRY_BASE_SECONDS = 5.0
+RELAY_RETRY_MAX_SECONDS = 600.0
 DEFAULT_PUBLISH_TIMEOUT_SECONDS = 10.0
 MAX_ERROR_LENGTH = 1000
 

@@ -20,7 +20,8 @@ services:
   # FastAPI application (ADR 0015), reloaded on source changes.
   backend:
     <<: *backend
-    command: ["uvicorn", "--factory", "config.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
+    # Uvicorn takes the trusted proxies from FORWARDED_ALLOW_IPS (.env); empty trusts none.
+    command: ["uvicorn", "--factory", "config.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--proxy-headers", "--no-access-log"]
     ports:
       - "${BACKEND_PORT:-8000}:8000"
 
@@ -35,7 +36,9 @@ services:
   frontend:
     build:
       context: ./frontend
-    env_file: .env
+    # Only what the Next.js server reads; the backend secrets in .env stay out of this container.
+    environment:
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:8000}
     volumes:
       - ./frontend:/app
       - /app/node_modules

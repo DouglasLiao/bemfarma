@@ -1,4 +1,5 @@
 import { isRecord } from '../model/parseGraph'
+import type { StaffSession } from '../model/session'
 
 /**
  * Staff sign-in for the explorer. Next.js rewrites this path to the backend login endpoint
@@ -9,7 +10,7 @@ export const STAFF_LOGIN_PATH = '/api/v1/accounts/auth/login'
 const REQUEST_FAILED_CODE = 'error.request_failed'
 
 export type SignInResult =
-  | { status: 'signed_in', accessToken: string }
+  | { status: 'signed_in', session: StaffSession }
   | { status: 'error', code: string }
 
 async function readBody(response: Response): Promise<unknown> {
@@ -20,7 +21,7 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-/** Exchange staff credentials for an access token, kept only in memory by the caller. */
+/** Exchange staff credentials for access and refresh tokens, kept only in memory by the caller. */
 export async function signInStaff(email: string, password: string): Promise<SignInResult> {
   let response: Response
   try {
@@ -40,5 +41,8 @@ export async function signInStaff(email: string, password: string): Promise<Sign
   }
   const data = isRecord(body) && isRecord(body.data) ? body.data : null
   const accessToken = data && typeof data.access_token === 'string' ? data.access_token : null
-  return accessToken ? { status: 'signed_in', accessToken } : { status: 'error', code: REQUEST_FAILED_CODE }
+  const refreshToken = data && typeof data.refresh_token === 'string' ? data.refresh_token : null
+  return accessToken && refreshToken
+    ? { status: 'signed_in', session: { accessToken, refreshToken } }
+    : { status: 'error', code: REQUEST_FAILED_CODE }
 }

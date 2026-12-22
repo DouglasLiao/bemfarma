@@ -1,27 +1,35 @@
 import base64
 import hashlib
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from bemfarma.modules.accounts import commands as accounts_commands
 from bemfarma.modules.accounts.models import RefreshToken, User
 from bemfarma.modules.accounts.services import EmailAlreadyRegisteredError, create_staff_user
 from bemfarma.modules.accounts.tests.constants import (
     ADDRESSES_URL,
+    CLIENT_ADDRESSES,
     CUSTOMER_EMAIL,
     CUSTOMER_NAME,
     LEGACY_ITERATIONS,
     LEGACY_SALT,
     LOGIN_URL,
     LOGOUT_URL,
+    OTHER_EMAIL,
     OTHER_VALID_CPF,
     PROFILE_URL,
     REFRESH_URL,
     REGISTER_URL,
+    SHA256_HEX_LENGTH,
     STAFF_EMAIL,
     STAFF_NAME,
     STRONG_PASSWORD,
@@ -32,6 +40,7 @@ from bemfarma.modules.accounts.tests.constants import (
 from bemfarma.platform.auth.constants import ACCESS_KIND
 from bemfarma.platform.auth.tokens import TokenSettings, issue_token
 from bemfarma.platform.database import atomic
+from bemfarma.platform.http.rate_limit import RateLimits
 from tests.sqlalchemy_fixtures import ClientFactory
 
 
@@ -63,6 +72,18 @@ def post_refresh(client: TestClient, url: str, refresh_token: str) -> tuple[int,
     return response.status_code, response.json()['detail']
 
 
+@contextmanager
+def captured_logs(caplog: pytest.LogCaptureFixture, logger_name: str) -> Iterator[None]:
+    """Capture INFO records of `logger_name`, which does not propagate to the root logger."""
+    logger = logging.getLogger(logger_name)
+    logger.addHandler(caplog.handler)
+    try:
+        with caplog.at_level(logging.INFO, logger=logger_name):
+            yield
+    finally:
+        logger.removeHandler(caplog.handler)
+
+
 def bearer(token: str) -> dict[str, str]:
     return {'Authorization': f'Bearer {token}'}
 
@@ -87,8 +108,8 @@ def test_register_login_and_read_the_profile(client: TestClient) -> None:
     [
         ({'password': WEAK_PASSWORD}, HTTPStatus.BAD_REQUEST, 'error.accounts_weak_password'),
         ({'cpf': '529.982.247-24'}, HTTPStatus.BAD_REQUEST, 'error.accounts_invalid_cpf'),
-        ({'cpf': OTHER_VALID_CPF}, HTTPStatus.CONFLICT, 'error.accounts_email_already_registered'),
-        ({'email': 'other@example.com'}, HTTPStatus.CONFLICT, 'error.accounts_cpf_already_registered'),
+        ({'cpf': OTHER_VALID_CPF}, HTTPStatus.CONFLICT, 'error.accounts_registration_conflict'),
+        ({'email': 'other@example.com'}, HTTPStatus.CONFLICT, 'error.accounts_registration_conflict'),
     ],
 )
 def test_registration_errors_are_coded(
@@ -171,7 +192,7 @@ def test_logout_revokes_the_session_only(client: TestClient) -> None:
     )
     assert post_refresh(client, REFRESH_URL, session['refresh_token']) == (
         HTTPStatus.UNAUTHORIZED,
-        'error.accounts_refresh_token_reused',
+        'error.accounts_refresh_token_invalid',
     )
     assert post_refresh(client, REFRESH_URL, other_session['refresh_token'])[0] == HTTPStatus.OK
     assert post_refresh(client, LOGOUT_URL, 'garbage') == (
@@ -210,6 +231,22 @@ def test_customers_manage_their_own_addresses(client: TestClient) -> None:
     assert invalid.json()['fields'] == {'state': ['error.validation_invalid_choice']}
 
 
+def test_refresh_after_logout_is_not_reported_as_theft(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    register(client)
+    first = login(client)
+    status, _ = post_refresh(client, REFRESH_URL, first['refresh_token'])
+    assert status == HTTPStatus.OK
+    assert post_refresh(client, LOGOUT_URL, first['refresh_token'])[0] == HTTPStatus.OK
+
+    with captured_logs(caplog, accounts_commands.__name__):
+        rotated = post_refresh(client, REFRESH_URL, first['refresh_token'])
+
+    assert rotated == (HTTPStatus.UNAUTHORIZED, 'error.accounts_refresh_token_invalid')
+    assert 'accounts.refresh_token_reuse_detected' not in caplog.messages
+
+
 def test_credential_endpoints_are_rate_limited(api_client_factory: ClientFactory) -> None:
     client = api_client_factory(accounts_auth_throttle_rate='2/minute')
     for _ in range(2):
@@ -221,6 +258,49 @@ def test_credential_endpoints_are_rate_limited(api_client_factory: ClientFactory
         HTTPStatus.TOO_MANY_REQUESTS,
         'error.throttled',
     )
+
+
+def test_login_is_rate_limited_per_account_across_client_addresses(
+    api_client_factory: ClientFactory,
+) -> None:
+    app = api_client_factory(accounts_auth_throttle_rate='2/minute').app
+    assert isinstance(app, FastAPI)
+    first, second, third = (TestClient(app, client=(address, 50000)) for address in CLIENT_ADDRESSES)
+    attempt = {'email': CUSTOMER_EMAIL, 'password': WRONG_PASSWORD}
+
+    answers = [client.post(LOGIN_URL, json=attempt).status_code for client in (first, second)]
+    throttled = third.post(LOGIN_URL, json={**attempt, 'email': CUSTOMER_EMAIL.upper()})
+    other_account = third.post(LOGIN_URL, json={**attempt, 'email': OTHER_EMAIL})
+
+    assert answers == [HTTPStatus.UNAUTHORIZED, HTTPStatus.UNAUTHORIZED]
+    assert (throttled.status_code, throttled.json()['detail']) == (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        'error.throttled',
+    )
+    assert 'Retry-After' in throttled.headers
+    assert other_account.status_code == HTTPStatus.UNAUTHORIZED
+    rate_limits = app.state.rate_limits
+    assert isinstance(rate_limits, RateLimits)
+    keys = [key.decode() for key in rate_limits.redis.scan_iter(match='rate-limit:*')]
+    assert keys
+    assert not [key for key in keys if CUSTOMER_EMAIL in key or OTHER_EMAIL in key]
+
+
+def test_failed_logins_log_a_keyed_digest_not_the_email(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    with captured_logs(caplog, accounts_commands.__name__):
+        client.post(LOGIN_URL, json={'email': CUSTOMER_EMAIL, 'password': WRONG_PASSWORD})
+        client.post(LOGIN_URL, json={'email': CUSTOMER_EMAIL.upper(), 'password': WRONG_PASSWORD})
+
+    failures = [record for record in caplog.records if record.getMessage() == 'accounts.login_failed']
+    digests = {getattr(record, 'identifier_digest', None) for record in failures}
+    assert failures
+    assert len(digests) == 1
+    digest = digests.pop()
+    assert isinstance(digest, str)
+    assert len(digest) == SHA256_HEX_LENGTH
+    assert all(CUSTOMER_EMAIL not in str(record.__dict__) for record in caplog.records)
 
 
 def legacy_django_hash(password: str) -> str:

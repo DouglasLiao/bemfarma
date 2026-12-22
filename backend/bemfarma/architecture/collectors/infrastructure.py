@@ -9,7 +9,6 @@ import importlib
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import yaml
 
@@ -25,6 +24,7 @@ from bemfarma.architecture.constants import (
     KAFKA_IMAGE_PREFIX,
     POSTGRES_DRIVER_PREFIX,
     POSTGRES_IMAGE_PREFIX,
+    REDIS_BROKER_SCHEME,
     REDIS_IMAGE_PREFIX,
     TASK_INCLUDE_KEYWORD,
     Confidence,
@@ -47,7 +47,6 @@ from bemfarma.architecture.python_ast import ModuleAnalysis
 from bemfarma.architecture.schema import Edge, Group, JsonObject, JsonValue, Node, SourceRef
 from bemfarma.platform.messaging.constants import DEAD_LETTER_SUFFIX
 from bemfarma.platform.messaging.contracts import topic_for
-from config.environment import get_settings
 
 SETTINGS_MODULE = 'config.environment'
 CONSTANTS_MODULE = 'config.constants'
@@ -130,8 +129,8 @@ class InfrastructureCollector:
             )
         )
         engines = self._collect_databases()
-        broker_scheme = self._collect_broker()
         services = self._load_compose()
+        broker_scheme = self._collect_broker(services)
         kafka_used = bool(self.discovery.kafka_clients) or self._kafka_client_imported()
         for service in services:
             self._add_container(service, kafka_used)
@@ -170,10 +169,24 @@ class InfrastructureCollector:
             )
         return engines
 
-    def _collect_broker(self) -> str | None:
-        scheme = urlsplit(get_settings().redis_url).scheme
-        if not scheme:
+    def _collect_broker(self, services: list[ComposeService]) -> str | None:
+        """The Celery broker is the Redis service that the Celery containers depend on in Compose.
+
+        `REDIS_URL` is an environment value and is never read, so the scheme is the one of Celery's
+        Redis transport and the graph does not change with the environment.
+        """
+        celery_dependencies = {
+            dependency
+            for service in services
+            if service.celery_role is not None
+            for dependency in service.depends_on
+        }
+        if not any(
+            service.name in celery_dependencies and service.image_starts_with(REDIS_IMAGE_PREFIX)
+            for service in services
+        ):
             return None
+        scheme = REDIS_BROKER_SCHEME
         self.discovery.builder.add_node(
             Node(
                 id=CELERY_BROKER_ID,
@@ -182,7 +195,7 @@ class InfrastructureCollector:
                 label=f'Celery broker ({scheme})',
                 group=INFRASTRUCTURE_GROUP,
                 description='Message broker of the Celery worker and beat.',
-                confidence=Confidence.VERIFIED,
+                confidence=Confidence.INFERRED,
                 source=_setting_line(self.discovery, BROKER_SETTING),
                 metadata={'scheme': scheme, 'setting': BROKER_SETTING},
             )

@@ -18,4 +18,8 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["uvicorn", "--factory", "config.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+# Uvicorn reads FORWARDED_ALLOW_IPS itself: only those peers may name the client in X-Forwarded-For
+# (rate limits key on it). Empty trusts no proxy instead of uvicorn's loopback default.
+ENV FORWARDED_ALLOW_IPS=""
+
+CMD ["uvicorn", "--factory", "config.app:create_app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--no-access-log"]

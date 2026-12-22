@@ -7,6 +7,7 @@ STRONG_PASSWORD = 'synthetic-Passw0rd-2027'
 WEAK_PASSWORD = '12345678'
 
 CUSTOMER_EMAIL = 'customer@example.com'
+OTHER_EMAIL = 'other-customer@example.com'
 CUSTOMER_NAME = 'Synthetic Customer'
 WRONG_PASSWORD = 'synthetic-Wr0ng-password'
 REGISTER_URL = '/api/v1/accounts/register/'
@@ -22,3 +23,7 @@ LEGACY_SALT = 'syntheticsalt'
 LEGACY_ITERATIONS = 1000
 STAFF_EMAIL = 'staff@example.com'
 STAFF_NAME = 'Synthetic Staff'
+
+# Documentation addresses (RFC 5737) for clients behind different IPs.
+CLIENT_ADDRESSES = ('203.0.113.10', '203.0.113.11', '203.0.113.12')
+SHA256_HEX_LENGTH = 64

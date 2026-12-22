@@ -31,9 +31,6 @@ class OrmAccountsService:
     def logout(self, *, refresh_token: str) -> None:
         commands.logout(self.session, refresh_token=refresh_token, tokens=self.tokens)
 
-    def is_active_user(self, *, user_id: uuid.UUID) -> bool:
-        return queries.is_active_user(self.session, user_id=user_id)
-
     def get_customer(self, *, customer_id: uuid.UUID) -> CustomerDTO:
         return queries.get_customer(self.session, customer_id=customer_id)
 

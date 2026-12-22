@@ -1,8 +1,11 @@
 """State-changing command handlers of the accounts context (lightweight CQRS)."""
 
+import hashlib
+import hmac
 import logging
 import uuid
 from datetime import datetime
+from typing import NoReturn
 
 from sqlalchemy import exists, select, update
 from sqlalchemy.exc import IntegrityError
@@ -32,6 +35,24 @@ from bemfarma.platform.persistence import utc_now
 from bemfarma.shared.brazil import is_valid_cpf, only_digits
 
 logger = logging.getLogger(__name__)
+
+# Domain separation for the keyed digest of login identifiers (logs and rate-limit keys).
+LOGIN_IDENTIFIER_DIGEST_LABEL = b'bemfarma.accounts.login-identifier\x00'
+
+
+def normalize_login_identifier(email: str) -> str:
+    """The form an email is stored and looked up in: stripped and lowercased."""
+    return email.strip().lower()
+
+
+def login_identifier_digest(email: str, *, tokens: TokenSettings) -> str:
+    """Keyed HMAC-SHA256 of the normalized email, so logs and Redis keys never hold the address.
+
+    Keyed by the JWT signing key (domain-separated by a label), so the digest cannot be reversed
+    with a dictionary of known emails without the server secret.
+    """
+    message = LOGIN_IDENTIFIER_DIGEST_LABEL + normalize_login_identifier(email).encode()
+    return hmac.new(tokens.signing_key.encode(), message, hashlib.sha256).hexdigest()
 
 
 def register_customer(
@@ -131,25 +152,53 @@ def login(session: Session, *, email: str, password: str, tokens: TokenSettings)
 
     Unknown emails, wrong passwords, and inactive accounts fail the same way. A legacy Django
     hash is rewritten to Argon2 on the first successful login.
+
+    The password is verified with no row lock held: Argon2 is slow on purpose. The write that
+    follows is one guarded UPDATE by id, which fails the login if the account was deactivated or
+    its password changed in between.
     """
     with atomic(session):
-        user = session.scalars(
-            select(User).where(User.email == email.strip().lower()).with_for_update()
+        candidate = session.execute(
+            select(User.id, User.password, User.is_active).where(
+                User.email == normalize_login_identifier(email)
+            )
         ).first()
-        if user is None:
-            spend_verification_time(password)
-            matches, upgraded_hash = False, None
-        else:
-            matches, upgraded_hash = verify_password(password, user.password)
-        if user is None or not matches or not user.is_active:
-            logger.info('accounts.login_failed')
-            raise InvalidCredentialsError('Invalid email or password.')
-        if upgraded_hash is not None:
-            user.password = upgraded_hash
-        user.last_login = utc_now()
-        pair = _issue_pair(session, user.id, family_id=uuid.uuid4(), tokens=tokens)
-    logger.info('accounts.logged_in', extra={'user_id': str(user.id)})
+    if candidate is None:
+        spend_verification_time(password)
+        matches, upgraded_hash = False, None
+    else:
+        matches, upgraded_hash = verify_password(password, candidate.password)
+    if candidate is None or not matches or not candidate.is_active:
+        _reject_login(email, tokens)
+    user_id: uuid.UUID = candidate.id
+    changes: dict[str, object] = {'last_login': utc_now()}
+    if upgraded_hash is not None:
+        changes['password'] = upgraded_hash
+    with atomic(session):
+        updated = affected_rows(
+            session.execute(
+                update(User)
+                .where(
+                    User.id == user_id,
+                    User.is_active.is_(True),
+                    User.password == candidate.password,
+                )
+                .values(changes)
+                .execution_options(synchronize_session=False)
+            )
+        )
+        if updated == 0:
+            _reject_login(email, tokens)
+        pair = _issue_pair(session, user_id, family_id=uuid.uuid4(), tokens=tokens)
+    logger.info('accounts.logged_in', extra={'user_id': str(user_id)})
     return pair
+
+
+def _reject_login(email: str, tokens: TokenSettings) -> NoReturn:
+    logger.info(
+        'accounts.login_failed', extra={'identifier_digest': login_identifier_digest(email, tokens=tokens)}
+    )
+    raise InvalidCredentialsError('Invalid email or password.')
 
 
 def refresh_session(session: Session, *, refresh_token: str, tokens: TokenSettings) -> TokenPairDTO:
@@ -167,6 +216,10 @@ def refresh_session(session: Session, *, refresh_token: str, tokens: TokenSettin
             raise RefreshTokenInvalidError('Unknown refresh token.')
         stored = row.RefreshToken
         reused = stored.revoked_at is not None
+        if reused and not _family_is_open(session, stored.family_id):
+            # Logout (or an earlier reuse) already closed the whole session: nothing was stolen.
+            logger.info('accounts.refresh_token_revoked', extra={'family_id': str(stored.family_id)})
+            raise RefreshTokenInvalidError('Refresh token belongs to a closed session.')
         if reused:
             _revoke_family(session, stored.family_id, now)
         else:
@@ -228,6 +281,13 @@ def _issue_pair(
         access_expires_at=access.claims.expires_at,
         refresh_expires_at=refresh.claims.expires_at,
     )
+
+
+def _family_is_open(session: Session, family_id: uuid.UUID) -> bool:
+    """Whether the family still has an unrevoked token: rotation leaves one, logout leaves none."""
+    return session.execute(
+        select(exists().where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None)))
+    ).scalar_one()
 
 
 def _revoke_family(

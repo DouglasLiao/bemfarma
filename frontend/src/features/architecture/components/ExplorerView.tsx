@@ -26,9 +26,11 @@ import { SearchBox } from './SearchBox'
 
 type ExplorerViewProps = {
   graph: ArchitectureGraph
+  /** Present while a staff session is held; ends it and revokes its refresh token. */
+  onSignOut?: () => void
 }
 
-export function ExplorerView({ graph }: ExplorerViewProps) {
+export function ExplorerView({ graph, onSignOut }: ExplorerViewProps) {
   const messages = getMessages().docsDiagram
   const reducedMotion = usePrefersReducedMotion()
   const [filters, setFilters] = useState<GraphFilters>(EMPTY_FILTERS)
@@ -91,6 +93,15 @@ export function ExplorerView({ graph }: ExplorerViewProps) {
           >
             {sidebarOpen ? messages.hideFilters : messages.showFilters}
           </button>
+          {onSignOut ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="min-h-tap rounded-md border border-border px-3 text-sm text-text hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-magenta-60"
+            >
+              {messages.signOut}
+            </button>
+          ) : null}
         </div>
       </header>
       <div className="relative flex min-h-0">

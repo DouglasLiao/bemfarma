@@ -180,7 +180,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 99,
+        "line": 120,
         "symbol": "add_address"
       },
       "metadata": {
@@ -209,7 +209,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 73,
+        "line": 94,
         "symbol": "create_staff_user"
       },
       "metadata": {
@@ -238,7 +238,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 129,
+        "line": 150,
         "symbol": "login"
       },
       "metadata": {
@@ -256,6 +256,33 @@
       }
     },
     {
+      "id": "command:accounts.login_identifier_digest",
+      "type": "use_case",
+      "layer": "application",
+      "label": "login_identifier_digest",
+      "group": "accounts",
+      "description": "Keyed HMAC-SHA256 of the normalized email, so logs and Redis keys never hold the address.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 48,
+        "symbol": "login_identifier_digest"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "email",
+          "tokens"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 8
+      }
+    },
+    {
       "id": "command:accounts.logout",
       "type": "use_case",
       "layer": "application",
@@ -267,36 +294,8 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 185,
+        "line": 238,
         "symbol": "logout"
-      },
-      "metadata": {
-        "kind": "command",
-        "parameters": [
-          "session",
-          "refresh_token",
-          "tokens"
-        ]
-      },
-      "layout": {
-        "column": 4,
-        "row": 8
-      }
-    },
-    {
-      "id": "command:accounts.refresh_session",
-      "type": "use_case",
-      "layer": "application",
-      "label": "refresh_session",
-      "group": "accounts",
-      "description": "Rotate: revoke the presented refresh token and issue a new pair in the same family.",
-      "method": null,
-      "path": null,
-      "confidence": "verified",
-      "source": {
-        "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 155,
-        "symbol": "refresh_session"
       },
       "metadata": {
         "kind": "command",
@@ -312,6 +311,60 @@
       }
     },
     {
+      "id": "command:accounts.normalize_login_identifier",
+      "type": "use_case",
+      "layer": "application",
+      "label": "normalize_login_identifier",
+      "group": "accounts",
+      "description": "The form an email is stored and looked up in: stripped and lowercased.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 43,
+        "symbol": "normalize_login_identifier"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "email"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 10
+      }
+    },
+    {
+      "id": "command:accounts.refresh_session",
+      "type": "use_case",
+      "layer": "application",
+      "label": "refresh_session",
+      "group": "accounts",
+      "description": "Rotate: revoke the presented refresh token and issue a new pair in the same family.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 204,
+        "symbol": "refresh_session"
+      },
+      "metadata": {
+        "kind": "command",
+        "parameters": [
+          "session",
+          "refresh_token",
+          "tokens"
+        ]
+      },
+      "layout": {
+        "column": 4,
+        "row": 11
+      }
+    },
+    {
       "id": "command:accounts.register_customer",
       "type": "use_case",
       "layer": "application",
@@ -323,7 +376,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 37,
+        "line": 58,
         "symbol": "register_customer"
       },
       "metadata": {
@@ -338,7 +391,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 10
+        "row": 12
       }
     },
     {
@@ -365,7 +418,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 11
+        "row": 13
       }
     },
     {
@@ -397,7 +450,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 15
+        "row": 17
       }
     },
     {
@@ -412,7 +465,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 368,
+        "line": 444,
         "symbol": "adjust_stock"
       },
       "metadata": {
@@ -424,7 +477,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 16
+        "row": 18
       }
     },
     {
@@ -439,7 +492,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 181,
+        "line": 202,
         "symbol": "consume_reservation"
       },
       "metadata": {
@@ -451,7 +504,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 17
+        "row": 19
       }
     },
     {
@@ -466,7 +519,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 220,
+        "line": 257,
         "symbol": "expire_reservations"
       },
       "metadata": {
@@ -479,7 +532,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 18
+        "row": 20
       }
     },
     {
@@ -494,7 +547,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 357,
+        "line": 433,
         "symbol": "receive_stock"
       },
       "metadata": {
@@ -506,7 +559,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 23
+        "row": 25
       }
     },
     {
@@ -521,7 +574,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 172,
+        "line": 193,
         "symbol": "release_reservation"
       },
       "metadata": {
@@ -533,7 +586,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 24
+        "row": 26
       }
     },
     {
@@ -548,7 +601,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       },
       "metadata": {
@@ -563,7 +616,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 25
+        "row": 27
       }
     },
     {
@@ -578,19 +631,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/commands.py",
-        "line": 29,
+        "line": 34,
         "symbol": "create_coupon"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
           "session",
-          "coupon"
+          "coupon",
+          "created_by"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 26
+        "row": 28
       }
     },
     {
@@ -605,19 +659,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/commands.py",
-        "line": 25,
+        "line": 30,
         "symbol": "create_promotion"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
           "session",
-          "promotion"
+          "promotion",
+          "created_by"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 27
+        "row": 29
       }
     },
     {
@@ -632,19 +687,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/commands.py",
-        "line": 33,
+        "line": 38,
         "symbol": "record_medication_policy"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
           "session",
-          "policy"
+          "policy",
+          "created_by"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 30
+        "row": 32
       }
     },
     {
@@ -659,19 +715,20 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/commands.py",
-        "line": 17,
+        "line": 19,
         "symbol": "set_product_price"
       },
       "metadata": {
         "kind": "command",
         "parameters": [
           "session",
-          "price"
+          "price",
+          "created_by"
         ]
       },
       "layout": {
         "column": 4,
-        "row": 31
+        "row": 33
       }
     },
     {
@@ -716,7 +773,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 31,
+        "line": 32,
         "symbol": "beat"
       },
       "metadata": {
@@ -746,7 +803,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 35,
+        "line": 36,
         "symbol": "frontend"
       },
       "metadata": {
@@ -774,7 +831,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 72,
+        "line": 75,
         "symbol": "kafka"
       },
       "metadata": {
@@ -802,7 +859,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 48,
+        "line": 51,
         "symbol": "postgres"
       },
       "metadata": {
@@ -828,7 +885,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 64,
+        "line": 67,
         "symbol": "redis"
       },
       "metadata": {
@@ -854,7 +911,7 @@
       "confidence": "verified",
       "source": {
         "file": "compose.yaml",
-        "line": 27,
+        "line": 28,
         "symbol": "worker"
       },
       "metadata": {
@@ -884,7 +941,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/config/environment.py",
-        "line": 46,
+        "line": 51,
         "symbol": "postgres_host"
       },
       "metadata": {
@@ -1327,7 +1384,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 123,
+        "line": 111,
         "symbol": null
       },
       "metadata": {
@@ -1433,7 +1490,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 142,
+        "line": 130,
         "symbol": null
       },
       "metadata": {
@@ -1503,7 +1560,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 108,
+        "line": 87,
         "symbol": null
       },
       "metadata": {
@@ -1665,7 +1722,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/api/routes.py",
-        "line": 92,
+        "line": 80,
         "symbol": null
       },
       "metadata": {
@@ -1982,7 +2039,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/api/routes.py",
-        "line": 72,
+        "line": 60,
         "symbol": null
       },
       "metadata": {
@@ -2041,6 +2098,7 @@
           "success.accounts_customer_registered"
         ],
         "errorCodes": [
+          "error.accounts_registration_conflict",
           "error.throttled",
           "error.validation_failed"
         ]
@@ -2062,7 +2120,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 92,
+        "line": 80,
         "symbol": null
       },
       "metadata": {
@@ -2173,7 +2231,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 65,
+        "line": 53,
         "symbol": null
       },
       "metadata": {
@@ -2287,7 +2345,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 205,
+        "line": 188,
         "symbol": null
       },
       "metadata": {
@@ -2321,7 +2379,7 @@
             },
             {
               "name": "max_redemptions",
-              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0), Le(le=2147483647)])]]"
             },
             {
               "name": "effective_from",
@@ -2405,7 +2463,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 230,
+        "line": 213,
         "symbol": null
       },
       "metadata": {
@@ -2431,11 +2489,11 @@
             },
             {
               "name": "max_units_per_cpf",
-              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0), Le(le=2147483647)])]]"
             },
             {
               "name": "window_days",
-              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+              "type": "Optional[Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0), Le(le=2147483647)])]]"
             },
             {
               "name": "source",
@@ -2515,7 +2573,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 148,
+        "line": 129,
         "symbol": null
       },
       "metadata": {
@@ -2614,7 +2672,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 176,
+        "line": 157,
         "symbol": null
       },
       "metadata": {
@@ -2732,7 +2790,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 125,
+        "line": 104,
         "symbol": null
       },
       "metadata": {
@@ -2995,8 +3053,9 @@
         ],
         "dependencies": [
           "bemfarma.modules.accounts.api.routes.accounts_service",
-          "bemfarma.modules.accounts.api.routes.current_customer_id",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.authenticated_subject",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
           "bemfarma.platform.http.dependencies.get_session"
         ]
@@ -3027,8 +3086,9 @@
         ],
         "dependencies": [
           "bemfarma.modules.accounts.api.routes.accounts_service",
-          "bemfarma.modules.accounts.api.routes.current_customer_id",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.authenticated_subject",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
           "bemfarma.platform.http.dependencies.get_session"
         ]
@@ -3050,7 +3110,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/api/routes.py",
-        "line": 93,
+        "line": 81,
         "symbol": "login"
       },
       "metadata": {
@@ -3121,8 +3181,9 @@
         ],
         "dependencies": [
           "bemfarma.modules.accounts.api.routes.accounts_service",
-          "bemfarma.modules.accounts.api.routes.current_customer_id",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.authenticated_subject",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
           "bemfarma.platform.http.dependencies.get_session"
         ]
@@ -3175,7 +3236,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/accounts/api/routes.py",
-        "line": 73,
+        "line": 61,
         "symbol": "register"
       },
       "metadata": {
@@ -3264,7 +3325,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 93,
+        "line": 81,
         "symbol": "adjust_stock"
       },
       "metadata": {
@@ -3272,10 +3333,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.inventory.api.routes.current_staff_id",
           "bemfarma.modules.inventory.api.routes.inventory_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3296,7 +3358,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 143,
+        "line": 131,
         "symbol": "get_sku_availability"
       },
       "metadata": {
@@ -3304,10 +3366,11 @@
           "GET"
         ],
         "dependencies": [
-          "bemfarma.modules.inventory.api.routes.current_staff_id",
           "bemfarma.modules.inventory.api.routes.inventory_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3328,7 +3391,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 124,
+        "line": 112,
         "symbol": "list_batches"
       },
       "metadata": {
@@ -3336,10 +3399,11 @@
           "GET"
         ],
         "dependencies": [
-          "bemfarma.modules.inventory.api.routes.current_staff_id",
           "bemfarma.modules.inventory.api.routes.inventory_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3360,7 +3424,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 66,
+        "line": 54,
         "symbol": "receive_stock"
       },
       "metadata": {
@@ -3368,10 +3432,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.inventory.api.routes.current_staff_id",
           "bemfarma.modules.inventory.api.routes.inventory_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3392,7 +3457,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 206,
+        "line": 189,
         "symbol": "create_coupon"
       },
       "metadata": {
@@ -3400,10 +3465,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.pricing.api.routes.current_staff_id",
           "bemfarma.modules.pricing.api.routes.pricing_staff_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3424,7 +3490,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 177,
+        "line": 158,
         "symbol": "create_promotion"
       },
       "metadata": {
@@ -3432,10 +3498,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.pricing.api.routes.current_staff_id",
           "bemfarma.modules.pricing.api.routes.pricing_staff_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3456,7 +3523,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 126,
+        "line": 105,
         "symbol": "create_quote"
       },
       "metadata": {
@@ -3464,10 +3531,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.pricing.api.routes.current_customer_id",
           "bemfarma.modules.pricing.api.routes.get_pharmacy_state",
           "bemfarma.modules.pricing.api.routes.pricing_query_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.authenticated_subject",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
           "bemfarma.platform.http.dependencies.get_session"
         ]
@@ -3489,7 +3557,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 109,
+        "line": 88,
         "symbol": "get_public_price"
       },
       "metadata": {
@@ -3519,7 +3587,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 231,
+        "line": 214,
         "symbol": "record_medication_policy"
       },
       "metadata": {
@@ -3527,10 +3595,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.pricing.api.routes.current_staff_id",
           "bemfarma.modules.pricing.api.routes.pricing_staff_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3551,7 +3620,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 149,
+        "line": 130,
         "symbol": "set_product_price"
       },
       "metadata": {
@@ -3559,10 +3628,11 @@
           "POST"
         ],
         "dependencies": [
-          "bemfarma.modules.pricing.api.routes.current_staff_id",
           "bemfarma.modules.pricing.api.routes.pricing_staff_service",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3593,9 +3663,10 @@
         "dependencies": [
           "bemfarma.architecture.api.dependencies.get_app_settings",
           "bemfarma.architecture.api.dependencies.require_enabled",
-          "bemfarma.architecture.api.dependencies.require_staff",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -3626,9 +3697,10 @@
         "dependencies": [
           "bemfarma.architecture.api.dependencies.get_app_settings",
           "bemfarma.architecture.api.dependencies.require_enabled",
-          "bemfarma.architecture.api.dependencies.require_staff",
           "bemfarma.platform.auth.dependencies.access_claims",
+          "bemfarma.platform.auth.dependencies.get_subject_directory",
           "bemfarma.platform.auth.dependencies.get_token_settings",
+          "bemfarma.platform.auth.dependencies.staff_subject",
           "bemfarma.platform.http.dependencies.get_session"
         ]
       },
@@ -4200,7 +4272,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 47,
+        "line": 57,
         "symbol": "Reservation"
       },
       "metadata": {
@@ -4274,7 +4346,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 65,
+        "line": 82,
         "symbol": "ReservationAllocation"
       },
       "metadata": {
@@ -4338,7 +4410,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 22,
+        "line": 32,
         "symbol": "StockItem"
       },
       "metadata": {
@@ -4426,7 +4498,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/models.py",
-        "line": 99,
+        "line": 116,
         "symbol": "StockMovement"
       },
       "metadata": {
@@ -4494,7 +4566,7 @@
             "name": "reference_id",
             "type": "Uuid",
             "primaryKey": false,
-            "nullable": true,
+            "nullable": false,
             "relation": null
           },
           {
@@ -4529,7 +4601,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/platform/messaging/models.py",
-        "line": 55,
+        "line": 66,
         "symbol": "InboxEntry"
       },
       "metadata": {
@@ -4591,7 +4663,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/platform/messaging/models.py",
-        "line": 25,
+        "line": 26,
         "symbol": "OutboxEvent"
       },
       "metadata": {
@@ -4674,6 +4746,13 @@
             "primaryKey": false,
             "nullable": true,
             "relation": null
+          },
+          {
+            "name": "next_attempt_at",
+            "type": "DateTime",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
           }
         ],
         "softLinks": []
@@ -4695,7 +4774,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/models.py",
-        "line": 68,
+        "line": 74,
         "symbol": "Coupon"
       },
       "metadata": {
@@ -4766,6 +4845,13 @@
             "relation": null
           },
           {
+            "name": "created_by",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
             "name": "created_at",
             "type": "DateTime",
             "primaryKey": false,
@@ -4780,7 +4866,12 @@
             "relation": null
           }
         ],
-        "softLinks": []
+        "softLinks": [
+          {
+            "field": "created_by",
+            "note": "Soft link to the staff user (accounts) who wrote the row."
+          }
+        ]
       },
       "layout": {
         "column": 6,
@@ -4799,7 +4890,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/models.py",
-        "line": 95,
+        "line": 104,
         "symbol": "MedicationPolicy"
       },
       "metadata": {
@@ -4863,6 +4954,13 @@
             "relation": null
           },
           {
+            "name": "created_by",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
             "name": "created_at",
             "type": "DateTime",
             "primaryKey": false,
@@ -4881,6 +4979,10 @@
           {
             "field": "product_id",
             "note": "Soft link to the catalog product."
+          },
+          {
+            "field": "created_by",
+            "note": "Soft link to the staff user (accounts) who wrote the row."
           }
         ]
       },
@@ -4951,6 +5053,13 @@
             "relation": null
           },
           {
+            "name": "created_by",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
             "name": "created_at",
             "type": "DateTime",
             "primaryKey": false,
@@ -4969,6 +5078,10 @@
           {
             "field": "product_id",
             "note": "Soft link to the catalog product."
+          },
+          {
+            "field": "created_by",
+            "note": "Soft link to the staff user (accounts) who wrote the row."
           }
         ]
       },
@@ -4989,7 +5102,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/pricing/models.py",
-        "line": 44,
+        "line": 47,
         "symbol": "Promotion"
       },
       "metadata": {
@@ -5060,6 +5173,13 @@
             "relation": null
           },
           {
+            "name": "created_by",
+            "type": "Uuid",
+            "primaryKey": false,
+            "nullable": false,
+            "relation": null
+          },
+          {
             "name": "created_at",
             "type": "DateTime",
             "primaryKey": false,
@@ -5078,6 +5198,10 @@
           {
             "field": "product_id",
             "note": "Soft link to the catalog product."
+          },
+          {
+            "field": "created_by",
+            "note": "Soft link to the staff user (accounts) who wrote the row."
           }
         ]
       },
@@ -5104,7 +5228,7 @@
       "metadata": {
         "package": "bemfarma.modules.accounts",
         "status": "implemented",
-        "useCases": 11,
+        "useCases": 13,
         "policies": 3,
         "models": 3,
         "publicSymbols": [
@@ -5251,7 +5375,7 @@
       "metadata": {
         "directory": "frontend/src/features/architecture",
         "status": "implemented",
-        "files": 24
+        "files": 27
       },
       "layout": {
         "column": 0,
@@ -6321,7 +6445,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 12
+        "row": 14
       }
     },
     {
@@ -6349,7 +6473,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 13
+        "row": 15
       }
     },
     {
@@ -6377,7 +6501,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 14
+        "row": 16
       }
     },
     {
@@ -6405,7 +6529,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 19
+        "row": 21
       }
     },
     {
@@ -6433,7 +6557,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 20
+        "row": 22
       }
     },
     {
@@ -6462,7 +6586,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 21
+        "row": 23
       }
     },
     {
@@ -6489,7 +6613,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 22
+        "row": 24
       }
     },
     {
@@ -6518,7 +6642,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 28
+        "row": 30
       }
     },
     {
@@ -6550,7 +6674,7 @@
       },
       "layout": {
         "column": 4,
-        "row": 29
+        "row": 31
       }
     },
     {
@@ -6562,10 +6686,10 @@
       "description": "Message broker of the Celery worker and beat.",
       "method": null,
       "path": null,
-      "confidence": "verified",
+      "confidence": "inferred",
       "source": {
         "file": "backend/config/environment.py",
-        "line": 52,
+        "line": 57,
         "symbol": "redis_url"
       },
       "metadata": {
@@ -6675,7 +6799,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 12
+        "row": 13
       }
     },
     {
@@ -6716,7 +6840,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 13
+        "row": 14
       }
     },
     {
@@ -6773,7 +6897,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 14
+        "row": 15
       }
     },
     {
@@ -7063,13 +7187,13 @@
       "layer": "infrastructure",
       "label": "relay.relay_outbox",
       "group": "platform",
-      "description": "Publish up to `batch_size` pending events, oldest first.",
+      "description": "Publish up to `batch_size` due events, oldest first, keeping each aggregate's order.",
       "method": null,
       "path": null,
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/platform/messaging/relay.py",
-        "line": 33,
+        "line": 58,
         "symbol": "relay_outbox"
       },
       "metadata": {
@@ -7098,7 +7222,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/platform/messaging/relay.py",
-        "line": 110,
+        "line": 234,
         "symbol": "requeue_dead_events"
       },
       "metadata": {
@@ -7110,6 +7234,32 @@
       "layout": {
         "column": 3,
         "row": 11
+      }
+    },
+    {
+      "id": "service:messaging.relay.retry_delay",
+      "type": "service",
+      "layer": "infrastructure",
+      "label": "relay.retry_delay",
+      "group": "platform",
+      "description": "Backoff before the next publish of an event that has failed `attempts` times.",
+      "method": null,
+      "path": null,
+      "confidence": "verified",
+      "source": {
+        "file": "backend/bemfarma/platform/messaging/relay.py",
+        "line": 96,
+        "symbol": "retry_delay"
+      },
+      "metadata": {
+        "module": "bemfarma.platform.messaging.relay",
+        "parameters": [
+          "attempts"
+        ]
+      },
+      "layout": {
+        "column": 3,
+        "row": 12
       }
     },
     {
@@ -7159,7 +7309,7 @@
       },
       "layout": {
         "column": 3,
-        "row": 15
+        "row": 16
       }
     },
     {
@@ -7174,7 +7324,7 @@
       "confidence": "verified",
       "source": {
         "file": "backend/bemfarma/modules/inventory/tasks.py",
-        "line": 10,
+        "line": 14,
         "symbol": "expire_reservations_task"
       },
       "metadata": {
@@ -7221,7 +7371,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 99,
+        "line": 120,
         "symbol": "add_address"
       }
     },
@@ -7234,8 +7384,47 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 73,
+        "line": 94,
         "symbol": "create_staff_user"
+      }
+    },
+    {
+      "id": "calls:command:accounts.login->command:accounts.login_identifier_digest",
+      "source": "command:accounts.login",
+      "target": "command:accounts.login_identifier_digest",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 150,
+        "symbol": "login"
+      }
+    },
+    {
+      "id": "calls:command:accounts.login->command:accounts.normalize_login_identifier",
+      "source": "command:accounts.login",
+      "target": "command:accounts.normalize_login_identifier",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 150,
+        "symbol": "login"
+      }
+    },
+    {
+      "id": "calls:command:accounts.login_identifier_digest->command:accounts.normalize_login_identifier",
+      "source": "command:accounts.login_identifier_digest",
+      "target": "command:accounts.normalize_login_identifier",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/commands.py",
+        "line": 48,
+        "symbol": "login_identifier_digest"
       }
     },
     {
@@ -7247,7 +7436,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 37,
+        "line": 58,
         "symbol": "register_customer"
       }
     },
@@ -7286,7 +7475,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 181,
+        "line": 202,
         "symbol": "consume_reservation"
       }
     },
@@ -7299,7 +7488,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 220,
+        "line": 257,
         "symbol": "expire_reservations"
       }
     },
@@ -7312,7 +7501,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 172,
+        "line": 193,
         "symbol": "release_reservation"
       }
     },
@@ -7325,7 +7514,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       }
     },
@@ -7338,7 +7527,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       }
     },
@@ -7351,7 +7540,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       }
     },
@@ -7390,7 +7579,20 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/api/routes.py",
-        "line": 93,
+        "line": 81,
+        "symbol": "login"
+      }
+    },
+    {
+      "id": "calls:handler:accounts.login->command:accounts.login_identifier_digest",
+      "source": "handler:accounts.login",
+      "target": "command:accounts.login_identifier_digest",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/modules/accounts/api/routes.py",
+        "line": 81,
         "symbol": "login"
       }
     },
@@ -7442,7 +7644,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/api/routes.py",
-        "line": 73,
+        "line": 61,
         "symbol": "register"
       }
     },
@@ -7481,7 +7683,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 93,
+        "line": 81,
         "symbol": "adjust_stock"
       }
     },
@@ -7494,7 +7696,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 143,
+        "line": 131,
         "symbol": "get_sku_availability"
       }
     },
@@ -7507,7 +7709,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 124,
+        "line": 112,
         "symbol": "list_batches"
       }
     },
@@ -7520,7 +7722,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/api/routes.py",
-        "line": 66,
+        "line": 54,
         "symbol": "receive_stock"
       }
     },
@@ -7533,7 +7735,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 206,
+        "line": 189,
         "symbol": "create_coupon"
       }
     },
@@ -7546,7 +7748,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 177,
+        "line": 158,
         "symbol": "create_promotion"
       }
     },
@@ -7559,7 +7761,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 126,
+        "line": 105,
         "symbol": "create_quote"
       }
     },
@@ -7572,7 +7774,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 126,
+        "line": 105,
         "symbol": "create_quote"
       }
     },
@@ -7585,7 +7787,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 109,
+        "line": 88,
         "symbol": "get_public_price"
       }
     },
@@ -7598,7 +7800,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 231,
+        "line": 214,
         "symbol": "record_medication_policy"
       }
     },
@@ -7611,34 +7813,8 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/pricing/api/routes.py",
-        "line": 149,
+        "line": 130,
         "symbol": "set_product_price"
-      }
-    },
-    {
-      "id": "calls:handler:project.architecture_graph->query:accounts.is_active_staff",
-      "source": "handler:project.architecture_graph",
-      "target": "query:accounts.is_active_staff",
-      "type": "calls",
-      "label": null,
-      "confidence": "inferred",
-      "evidence": {
-        "file": "backend/bemfarma/architecture/api/routes.py",
-        "line": 40,
-        "symbol": "architecture_graph"
-      }
-    },
-    {
-      "id": "calls:handler:project.architecture_metadata->query:accounts.is_active_staff",
-      "source": "handler:project.architecture_metadata",
-      "target": "query:accounts.is_active_staff",
-      "type": "calls",
-      "label": null,
-      "confidence": "inferred",
-      "evidence": {
-        "file": "backend/bemfarma/architecture/api/routes.py",
-        "line": 48,
-        "symbol": "architecture_metadata"
       }
     },
     {
@@ -7663,7 +7839,20 @@
       "confidence": "verified",
       "evidence": {
         "file": "frontend/src/features/architecture/api/signInStaff.ts",
-        "line": 7,
+        "line": 8,
+        "symbol": null
+      }
+    },
+    {
+      "id": "calls:module:frontend.architecture->endpoint:POST /api/v1/accounts/auth/logout/",
+      "source": "module:frontend.architecture",
+      "target": "endpoint:POST /api/v1/accounts/auth/logout/",
+      "type": "calls",
+      "label": "fetch",
+      "confidence": "verified",
+      "evidence": {
+        "file": "frontend/src/features/architecture/api/signOutStaff.ts",
+        "line": 5,
         "symbol": null
       }
     },
@@ -7733,6 +7922,19 @@
       }
     },
     {
+      "id": "calls:service:messaging.relay.relay_outbox->service:messaging.relay.retry_delay",
+      "source": "service:messaging.relay.relay_outbox",
+      "target": "service:messaging.relay.retry_delay",
+      "type": "calls",
+      "label": null,
+      "confidence": "verified",
+      "evidence": {
+        "file": "backend/bemfarma/platform/messaging/relay.py",
+        "line": 58,
+        "symbol": "relay_outbox"
+      }
+    },
+    {
       "id": "calls:task:inventory.expire_reservations->command:inventory.expire_reservations",
       "source": "task:inventory.expire_reservations",
       "target": "command:inventory.expire_reservations",
@@ -7741,7 +7943,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/tasks.py",
-        "line": 10,
+        "line": 14,
         "symbol": "expire_reservations_task"
       }
     },
@@ -7968,19 +8170,6 @@
       "confidence": "verified",
       "evidence": {
         "file": "compose.yaml",
-        "line": null,
-        "symbol": null
-      }
-    },
-    {
-      "id": "depends_on:module:inventory->module:accounts",
-      "source": "module:inventory",
-      "target": "module:accounts",
-      "type": "depends_on",
-      "label": null,
-      "confidence": "verified",
-      "evidence": {
-        "file": "backend/bemfarma/modules/inventory/dependencies.py",
         "line": null,
         "symbol": null
       }
@@ -8864,6 +9053,24 @@
       "evidence": null
     },
     {
+      "id": "references:model:pricing.Coupon->module:accounts",
+      "source": "model:pricing.Coupon",
+      "target": "module:accounts",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "references:model:pricing.MedicationPolicy->module:accounts",
+      "source": "model:pricing.MedicationPolicy",
+      "target": "module:accounts",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
       "id": "references:model:pricing.MedicationPolicy->module:catalog",
       "source": "model:pricing.MedicationPolicy",
       "target": "module:catalog",
@@ -8873,9 +9080,27 @@
       "evidence": null
     },
     {
+      "id": "references:model:pricing.ProductPrice->module:accounts",
+      "source": "model:pricing.ProductPrice",
+      "target": "module:accounts",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
       "id": "references:model:pricing.ProductPrice->module:catalog",
       "source": "model:pricing.ProductPrice",
       "target": "module:catalog",
+      "type": "references",
+      "label": "soft link (UUID)",
+      "confidence": "inferred",
+      "evidence": null
+    },
+    {
+      "id": "references:model:pricing.Promotion->module:accounts",
+      "source": "model:pricing.Promotion",
+      "target": "module:accounts",
       "type": "references",
       "label": "soft link (UUID)",
       "confidence": "inferred",
@@ -9384,7 +9609,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/platform/messaging/relay.py",
-        "line": 33,
+        "line": 58,
         "symbol": "relay_outbox"
       }
     },
@@ -9397,7 +9622,7 @@
       "confidence": "verified",
       "evidence": {
         "file": "backend/bemfarma/platform/messaging/relay.py",
-        "line": 110,
+        "line": 234,
         "symbol": "requeue_dead_events"
       }
     },
@@ -9410,7 +9635,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 99,
+        "line": 120,
         "symbol": "add_address"
       }
     },
@@ -9423,7 +9648,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 99,
+        "line": 120,
         "symbol": "add_address"
       }
     },
@@ -9436,7 +9661,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 73,
+        "line": 94,
         "symbol": "create_staff_user"
       }
     },
@@ -9449,7 +9674,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 129,
+        "line": 150,
         "symbol": "login"
       }
     },
@@ -9462,7 +9687,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 129,
+        "line": 150,
         "symbol": "login"
       }
     },
@@ -9475,7 +9700,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 185,
+        "line": 238,
         "symbol": "logout"
       }
     },
@@ -9488,7 +9713,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 155,
+        "line": 204,
         "symbol": "refresh_session"
       }
     },
@@ -9501,7 +9726,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 155,
+        "line": 204,
         "symbol": "refresh_session"
       }
     },
@@ -9514,7 +9739,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/accounts/commands.py",
-        "line": 37,
+        "line": 58,
         "symbol": "register_customer"
       }
     },
@@ -9566,7 +9791,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 181,
+        "line": 202,
         "symbol": "consume_reservation"
       }
     },
@@ -9579,7 +9804,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 181,
+        "line": 202,
         "symbol": "consume_reservation"
       }
     },
@@ -9592,7 +9817,20 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 181,
+        "line": 202,
+        "symbol": "consume_reservation"
+      }
+    },
+    {
+      "id": "writes:command:inventory.consume_reservation->model:inventory.StockMovement",
+      "source": "command:inventory.consume_reservation",
+      "target": "model:inventory.StockMovement",
+      "type": "writes",
+      "label": null,
+      "confidence": "inferred",
+      "evidence": {
+        "file": "backend/bemfarma/modules/inventory/commands.py",
+        "line": 202,
         "symbol": "consume_reservation"
       }
     },
@@ -9605,7 +9843,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 220,
+        "line": 257,
         "symbol": "expire_reservations"
       }
     },
@@ -9618,7 +9856,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 220,
+        "line": 257,
         "symbol": "expire_reservations"
       }
     },
@@ -9631,7 +9869,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 220,
+        "line": 257,
         "symbol": "expire_reservations"
       }
     },
@@ -9644,7 +9882,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 172,
+        "line": 193,
         "symbol": "release_reservation"
       }
     },
@@ -9657,7 +9895,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 172,
+        "line": 193,
         "symbol": "release_reservation"
       }
     },
@@ -9670,7 +9908,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 172,
+        "line": 193,
         "symbol": "release_reservation"
       }
     },
@@ -9683,7 +9921,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       }
     },
@@ -9696,7 +9934,7 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       }
     },
@@ -9709,27 +9947,27 @@
       "confidence": "inferred",
       "evidence": {
         "file": "backend/bemfarma/modules/inventory/commands.py",
-        "line": 53,
+        "line": 60,
         "symbol": "reserve"
       }
     }
   ],
   "stats": {
-    "nodes": 165,
-    "edges": 221,
-    "verifiedNodes": 165,
-    "inferredNodes": 0,
+    "nodes": 168,
+    "edges": 229,
+    "verifiedNodes": 167,
+    "inferredNodes": 1,
     "unknownNodes": 0,
-    "verifiedEdges": 159,
-    "inferredEdges": 62,
+    "verifiedEdges": 164,
+    "inferredEdges": 65,
     "endpoints": 22,
     "nodesByType": {
       "page": 2,
       "module": 27,
       "endpoint": 22,
       "handler": 22,
-      "service": 16,
-      "use_case": 32,
+      "service": 17,
+      "use_case": 34,
       "policy": 10,
       "model": 15,
       "task": 2,

@@ -103,6 +103,21 @@ source_modules = ["bemfarma.modules", "bemfarma.shared", "bemfarma.platform"]
 forbidden_modules = ["bemfarma.architecture"]
 
 [[tool.importlinter.contracts]]
+name = "The architecture explorer runtime does not depend on the graph generator (ADR 0014)"
+type = "forbidden"
+source_modules = ["bemfarma.architecture.api", "bemfarma.architecture.access_modes"]
+forbidden_modules = [
+    "bemfarma.architecture.builder",
+    "bemfarma.architecture.collectors",
+    "bemfarma.architecture.discovery",
+    "bemfarma.architecture.generator",
+    "bemfarma.architecture.python_ast",
+    "bemfarma.architecture.schema",
+    "bemfarma.architecture.sources",
+    "bemfarma.architecture.validation",
+]
+
+[[tool.importlinter.contracts]]
 name = "CSV imports use only the contexts' public services"
 type = "forbidden"
 source_modules = ["bemfarma.data_imports"]

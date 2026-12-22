@@ -16,10 +16,15 @@ import uuid
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import exists, select, update
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from bemfarma.modules.inventory.constants import DEFAULT_EXPIRATION_BATCH_SIZE, ReservationStatus
+from bemfarma.modules.inventory.constants import (
+    DEFAULT_EXPIRATION_BATCH_SIZE,
+    ReservationStatus,
+    StockMovementKind,
+)
 from bemfarma.modules.inventory.dtos import (
     AllocationDTO,
     ReservationDTO,
@@ -32,11 +37,13 @@ from bemfarma.modules.inventory.events import reservation_event
 from bemfarma.modules.inventory.exceptions import (
     ConcurrentStockChangeError,
     InsufficientStockError,
+    InvalidReservationRequestError,
+    InventoryError,
     ReservationExpiredError,
     ReservationNotActiveError,
     ReservationNotFoundError,
 )
-from bemfarma.modules.inventory.models import Reservation, ReservationAllocation, StockItem
+from bemfarma.modules.inventory.models import Reservation, ReservationAllocation, StockItem, StockMovement
 from bemfarma.modules.inventory.policies import (
     BatchAllocation,
     BatchAvailability,
@@ -64,11 +71,18 @@ def reserve(
     strictly after `minimum_expiry_date`. Batches are locked in one deterministic order,
     `(sku_id, expires_at, id)`, before availability is computed; a guarded conditional update
     protects each increment as well. A shortage in any line rolls back all allocations.
+
+    An order holds at most one ACTIVE reservation (a partial unique index enforces it). A second
+    call while one is active is a coordination error, not a retry: ordering replays its persisted
+    checkout response instead (handoff section 5), so this raises `InvalidReservationRequestError`
+    rather than returning a reservation whose lines may differ.
     """
     quantities = consolidate_quantities(lines)
     now = utc_now()
 
     with atomic(session):
+        if _has_active_reservation(session, order_id):
+            raise _duplicate_active_reservation(order_id)
         locked_batches = list(
             session.scalars(
                 select(StockItem)
@@ -126,8 +140,15 @@ def reserve(
             created_at=now,
             updated_at=now,
         )
-        session.add(reservation)
-        session.flush()
+        try:
+            with atomic(session):
+                session.add(reservation)
+                session.flush()
+        except IntegrityError as error:
+            # A concurrent reserve for the same order committed first.
+            if not _has_active_reservation(session, order_id):
+                raise
+            raise _duplicate_active_reservation(order_id) from error
         session.add_all(
             ReservationAllocation(
                 id=uuid.uuid4(),
@@ -182,8 +203,9 @@ def consume_reservation(session: Session, *, reservation_id: uuid.UUID) -> Reser
     """Turn the reservation into a sale after provider-confirmed payment.
 
     Physically deducts stock: `quantity_on_hand` and `quantity_reserved` both decrease by the
-    allocated quantity (proposed default in ADR 0010). An elapsed TTL is checked here as well,
-    so consumption never depends on the expiration worker running on time.
+    allocated quantity (proposed default in ADR 0010), and each batch records one CONSUMPTION
+    movement referencing the reservation. An elapsed TTL is checked here as well, so consumption
+    never depends on the expiration worker running on time.
     """
     with atomic(session):
         reservation = _lock_active_reservation(session, reservation_id)
@@ -214,6 +236,21 @@ def consume_reservation(session: Session, *, reservation_id: uuid.UUID) -> Reser
             )
             if updated_rows != 1:
                 raise _guard_failed('consumption', allocation.stock_item_id)
+        session.add_all(
+            StockMovement(
+                id=uuid.uuid4(),
+                stock_item_id=allocation.stock_item_id,
+                sku_id=allocation.sku_id,
+                kind=StockMovementKind.CONSUMPTION,
+                quantity_delta=-allocation.quantity,
+                reason=None,
+                note='',
+                actor_id=None,
+                reference_id=reservation.id,
+                created_at=now,
+            )
+            for allocation in allocations
+        )
         return _finish(session, reservation, allocations, ReservationStatus.CONSUMED)
 
 
@@ -225,28 +262,67 @@ def expire_reservations(
     Each reservation is claimed and released in its own short transaction. `skip_locked` lets
     concurrent workers share the backlog and skip reservations that a consume or release
     command is handling right now; that command re-checks state after acquiring the lock.
+    A reservation whose release fails is rolled back alone, logged, and not claimed again in
+    this run, so one bad row cannot stall the backlog; a failing claim query propagates.
     """
     cutoff = now or utc_now()
     expired = 0
+    failed_ids: list[uuid.UUID] = []
     for _ in range(batch_size):
-        with atomic(session):
-            reservation = session.scalars(
-                select(Reservation)
-                .where(Reservation.status == ReservationStatus.ACTIVE, Reservation.expires_at <= cutoff)
-                .order_by(Reservation.expires_at, Reservation.id)
-                .limit(1)
-                .with_for_update(skip_locked=True)
-                .execution_options(populate_existing=True)
-            ).first()
-            if reservation is None:
-                break
-            allocations = _lock_allocated_batches(session, reservation)
-            _return_reserved_stock(session, allocations, cutoff)
-            _finish(session, reservation, allocations, ReservationStatus.EXPIRED)
+        claimed_id: uuid.UUID | None = None
+        try:
+            with atomic(session):
+                claim = select(Reservation).where(
+                    Reservation.status == ReservationStatus.ACTIVE, Reservation.expires_at <= cutoff
+                )
+                if failed_ids:
+                    claim = claim.where(Reservation.id.not_in(failed_ids))
+                reservation = session.scalars(
+                    claim.order_by(Reservation.expires_at, Reservation.id)
+                    .limit(1)
+                    .with_for_update(skip_locked=True)
+                    .execution_options(populate_existing=True)
+                ).first()
+                if reservation is None:
+                    break
+                claimed_id = reservation.id
+                allocations = _lock_allocated_batches(session, reservation)
+                _return_reserved_stock(session, allocations, cutoff)
+                _finish(session, reservation, allocations, ReservationStatus.EXPIRED)
+        except (InventoryError, SQLAlchemyError) as error:
+            if claimed_id is None:
+                raise
+            failed_ids.append(claimed_id)
+            logger.warning(
+                'inventory.reservation_expiry_failed',
+                extra={'reservation_id': str(claimed_id), 'error_type': type(error).__name__},
+                exc_info=True,
+            )
+            continue
         expired += 1
-    if expired:
-        logger.info('inventory.reservations_expired', extra={'expired_count': expired})
+    if expired or failed_ids:
+        logger.info(
+            'inventory.reservations_expired',
+            extra={'expired_count': expired, 'failed_count': len(failed_ids)},
+        )
     return expired
+
+
+def _has_active_reservation(session: Session, order_id: uuid.UUID) -> bool:
+    return bool(
+        session.scalar(
+            select(
+                exists().where(
+                    Reservation.order_id == order_id, Reservation.status == ReservationStatus.ACTIVE
+                )
+            )
+        )
+    )
+
+
+def _duplicate_active_reservation(order_id: uuid.UUID) -> InvalidReservationRequestError:
+    logger.info('inventory.reservation_rejected_duplicate', extra={'order_id': str(order_id)})
+    return InvalidReservationRequestError(f'Order {order_id} already holds an active reservation.')
 
 
 def _lock_active_reservation(session: Session, reservation_id: uuid.UUID) -> Reservation:

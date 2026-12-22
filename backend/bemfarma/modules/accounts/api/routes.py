@@ -1,10 +1,9 @@
 """Accounts routes: validate input, call the injected service, translate domain exceptions to HTTP."""
 
 import logging
-import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -19,26 +18,26 @@ from bemfarma.modules.accounts.api.schemas import (
     RegisterSchema,
     TokenPairSchema,
 )
+from bemfarma.modules.accounts.commands import login_identifier_digest
 from bemfarma.modules.accounts.dependencies import get_accounts_service
 from bemfarma.modules.accounts.dtos import AddressInput
 from bemfarma.modules.accounts.exceptions import (
-    CpfAlreadyRegisteredError,
     CustomerNotFoundError,
-    EmailAlreadyRegisteredError,
     InvalidAddressError,
     InvalidCpfError,
     InvalidCredentialsError,
     InvalidRegistrationError,
     RefreshTokenInvalidError,
     RefreshTokenReusedError,
+    RegistrationConflictError,
     WeakPasswordError,
 )
 from bemfarma.modules.accounts.interfaces import AccountsService
-from bemfarma.platform.auth.dependencies import AccessClaims, get_token_settings, rejected_token
+from bemfarma.platform.auth.dependencies import AuthenticatedSubject, get_token_settings
 from bemfarma.platform.auth.tokens import TokenSettings
 from bemfarma.platform.http.dependencies import get_session
 from bemfarma.platform.http.exceptions import HttpError
-from bemfarma.platform.http.rate_limit import rate_limited
+from bemfarma.platform.http.rate_limit import enforce_rate_limit, rate_limited
 from bemfarma.platform.http.responses import success_response
 
 logger = logging.getLogger(__name__)
@@ -52,17 +51,6 @@ def accounts_service(
 
 
 Accounts = Annotated[AccountsService, Depends(accounts_service)]
-
-
-def current_customer_id(claims: AccessClaims, service: Accounts) -> uuid.UUID:
-    """Subject of a valid access token whose account is still active."""
-    if not service.is_active_user(user_id=claims.subject):
-        logger.info('auth.access_token_subject_inactive', extra={'user_id': str(claims.subject)})
-        raise rejected_token()
-    return claims.subject
-
-
-CustomerId = Annotated[uuid.UUID, Depends(current_customer_id)]
 
 router = APIRouter(prefix='/accounts', tags=['accounts'])
 # Public credential endpoints, rate limited per client to slow down guessing.
@@ -78,7 +66,7 @@ def register(body: RegisterSchema, service: Accounts) -> JSONResponse:
     except (InvalidRegistrationError, InvalidCpfError, WeakPasswordError) as error:
         logger.warning('accounts.registration_rejected', extra={'reason': error.code})
         raise HttpError(status.HTTP_400_BAD_REQUEST, error.code) from error
-    except (EmailAlreadyRegisteredError, CpfAlreadyRegisteredError) as error:
+    except RegistrationConflictError as error:
         logger.warning('accounts.registration_conflict', extra={'reason': error.code})
         raise HttpError(status.HTTP_409_CONFLICT, error.code) from error
     logger.info('accounts.customer_registered_via_api', extra={'customer_id': str(customer.id)})
@@ -90,7 +78,19 @@ def register(body: RegisterSchema, service: Accounts) -> JSONResponse:
 
 
 @auth_router.post('/auth/login/', name='accounts:login')
-def login(body: LoginSchema, service: Accounts) -> JSONResponse:
+def login(
+    request: Request,
+    body: LoginSchema,
+    service: Accounts,
+    token_settings: Annotated[TokenSettings, Depends(get_token_settings)],
+) -> JSONResponse:
+    # Second budget per account, so guesses spread over many addresses (or funnelled through one
+    # shared proxy address) are still capped; the key holds a keyed digest, never the email.
+    enforce_rate_limit(
+        request,
+        codes.LOGIN_ACCOUNT_THROTTLE_SCOPE,
+        login_identifier_digest(body.email, tokens=token_settings),
+    )
     try:
         tokens = service.login(email=body.email, password=body.password)
     except InvalidCredentialsError as error:
@@ -127,7 +127,7 @@ def logout(body: RefreshTokenSchema, service: Accounts) -> JSONResponse:
 
 
 @router.get('/me/', name='accounts:profile')
-def profile(customer_id: CustomerId, service: Accounts) -> JSONResponse:
+def profile(customer_id: AuthenticatedSubject, service: Accounts) -> JSONResponse:
     try:
         customer = service.get_customer(customer_id=customer_id)
     except CustomerNotFoundError as error:
@@ -140,7 +140,7 @@ def profile(customer_id: CustomerId, service: Accounts) -> JSONResponse:
 
 
 @router.get('/me/addresses/', name='accounts:address-list')
-def list_addresses(customer_id: CustomerId, service: Accounts) -> JSONResponse:
+def list_addresses(customer_id: AuthenticatedSubject, service: Accounts) -> JSONResponse:
     addresses = service.list_addresses(customer_id=customer_id)
     logger.info('accounts.addresses_listed', extra={'customer_id': str(customer_id), 'count': len(addresses)})
     body = AddressListSchema(results=[AddressSchema.model_validate(address) for address in addresses])
@@ -148,7 +148,9 @@ def list_addresses(customer_id: CustomerId, service: Accounts) -> JSONResponse:
 
 
 @router.post('/me/addresses/', name='accounts:address-add')
-def add_address(customer_id: CustomerId, body: AddressInputSchema, service: Accounts) -> JSONResponse:
+def add_address(
+    customer_id: AuthenticatedSubject, body: AddressInputSchema, service: Accounts
+) -> JSONResponse:
     address_input = AddressInput(
         recipient_name=body.recipient_name,
         postal_code=body.postal_code,

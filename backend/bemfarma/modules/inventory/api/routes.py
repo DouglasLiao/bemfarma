@@ -33,8 +33,7 @@ from bemfarma.modules.inventory.exceptions import (
     StockItemNotFoundError,
 )
 from bemfarma.modules.inventory.interfaces import InventoryStaffService
-from bemfarma.platform.auth.dependencies import AccessClaims
-from bemfarma.platform.http import codes as http_codes
+from bemfarma.platform.auth.dependencies import StaffSubject
 from bemfarma.platform.http.dependencies import get_session
 from bemfarma.platform.http.exceptions import HttpError
 from bemfarma.platform.http.responses import success_response
@@ -48,22 +47,11 @@ def inventory_service(session: Annotated[Session, Depends(get_session)]) -> Inve
 
 Inventory = Annotated[InventoryStaffService, Depends(inventory_service)]
 
-
-def current_staff_id(claims: AccessClaims, service: Inventory) -> uuid.UUID:
-    """Subject of a valid access token that belongs to an active staff member, else 403."""
-    if not service.is_active_staff(user_id=claims.subject):
-        logger.info('inventory.staff_access_denied', extra={'user_id': str(claims.subject)})
-        raise HttpError(status.HTTP_403_FORBIDDEN, http_codes.FORBIDDEN)
-    return claims.subject
-
-
-StaffId = Annotated[uuid.UUID, Depends(current_staff_id)]
-
 router = APIRouter(prefix='/inventory', tags=['inventory'])
 
 
 @router.post('/receipts/', name='inventory:stock-receipt')
-def receive_stock(body: StockReceiptSchema, staff_id: StaffId, service: Inventory) -> JSONResponse:
+def receive_stock(body: StockReceiptSchema, staff_id: StaffSubject, service: Inventory) -> JSONResponse:
     receipt = StockReceiptInput(
         sku_id=body.sku_id,
         batch_code=body.batch_code,
@@ -91,7 +79,7 @@ def receive_stock(body: StockReceiptSchema, staff_id: StaffId, service: Inventor
 
 @router.post('/batches/{stock_item_id:uuid}/adjustments/', name='inventory:stock-adjustment')
 def adjust_stock(
-    stock_item_id: uuid.UUID, body: StockAdjustmentSchema, staff_id: StaffId, service: Inventory
+    stock_item_id: uuid.UUID, body: StockAdjustmentSchema, staff_id: StaffSubject, service: Inventory
 ) -> JSONResponse:
     adjustment = StockAdjustmentInput(
         stock_item_id=stock_item_id,
@@ -122,7 +110,7 @@ def adjust_stock(
 
 @router.get('/batches/', name='inventory:batch-list')
 def list_batches(
-    staff_id: StaffId,
+    staff_id: StaffSubject,
     service: Inventory,
     sku_id: uuid.UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
@@ -141,7 +129,7 @@ def list_batches(
 
 @router.get('/skus/{sku_id:uuid}/availability/', name='inventory:sku-availability')
 def get_sku_availability(
-    sku_id: uuid.UUID, delivery_date: date, staff_id: StaffId, service: Inventory
+    sku_id: uuid.UUID, delivery_date: date, staff_id: StaffSubject, service: Inventory
 ) -> JSONResponse:
     availability = service.get_sku_availability(sku_id=sku_id, delivery_date=delivery_date)
     logger.info('inventory.availability_retrieved', extra={'sku_id': str(sku_id), 'staff_id': str(staff_id)})

@@ -1,14 +1,17 @@
 """FastAPI dependencies for `Authorization: Bearer <access token>`.
 
-Access tokens are stateless; revocation happens on refresh, so keep access TTLs short. These
-dependencies only verify the token: routes that need an active account check it through the
-accounts public service.
+Access tokens are stateless; revocation happens on refresh, so keep access TTLs short.
+`AccessClaims` only verifies the token, so its subject may belong to a disabled account. Routes use
+`AuthenticatedSubject` (active user) or `StaffSubject` (active staff member) instead, which also ask
+the `SubjectDirectory` that the composition root (`config.app`) wires into `app.state` (ADR 0015).
 """
 
 import logging
-from typing import Annotated
+import uuid
+from typing import Annotated, Protocol, runtime_checkable
 
 from fastapi import Depends, Request, status
+from sqlalchemy.orm import Session
 
 from bemfarma.platform.auth.constants import (
     ACCESS_KIND,
@@ -20,11 +23,21 @@ from bemfarma.platform.auth.constants import (
 from bemfarma.platform.auth.exceptions import TokenError
 from bemfarma.platform.auth.tokens import TokenClaims, TokenSettings, decode_token
 from bemfarma.platform.http import codes
+from bemfarma.platform.http.dependencies import get_session
 from bemfarma.platform.http.exceptions import HttpError
 
 logger = logging.getLogger(__name__)
 
 CHALLENGE = {'WWW-Authenticate': AUTH_SCHEME}
+
+
+@runtime_checkable
+class SubjectDirectory(Protocol):
+    """Account lookups behind the subject dependencies, implemented by the accounts context."""
+
+    def is_active_user(self, session: Session, *, user_id: uuid.UUID) -> bool: ...
+
+    def is_active_staff(self, session: Session, *, user_id: uuid.UUID) -> bool: ...
 
 
 def not_authenticated() -> HttpError:
@@ -59,3 +72,34 @@ def access_claims(
 
 
 AccessClaims = Annotated[TokenClaims, Depends(access_claims)]
+
+
+def get_subject_directory(request: Request) -> SubjectDirectory:
+    subject_directory = request.app.state.subject_directory
+    if not isinstance(subject_directory, SubjectDirectory):
+        raise RuntimeError('The application has no subject directory; build it with config.app.create_app().')
+    return subject_directory
+
+
+Subjects = Annotated[SubjectDirectory, Depends(get_subject_directory)]
+RequestSession = Annotated[Session, Depends(get_session)]
+
+
+def authenticated_subject(claims: AccessClaims, subjects: Subjects, session: RequestSession) -> uuid.UUID:
+    """Subject of a valid access token whose account is still active, else the token's 401."""
+    if not subjects.is_active_user(session, user_id=claims.subject):
+        logger.info('auth.access_token_subject_inactive', extra={'user_id': str(claims.subject)})
+        raise rejected_token()
+    return claims.subject
+
+
+def staff_subject(claims: AccessClaims, subjects: Subjects, session: RequestSession) -> uuid.UUID:
+    """Subject of a valid access token that belongs to an active staff member, else 403."""
+    if not subjects.is_active_staff(session, user_id=claims.subject):
+        logger.info('auth.staff_access_denied', extra={'user_id': str(claims.subject)})
+        raise HttpError(status.HTTP_403_FORBIDDEN, codes.FORBIDDEN)
+    return claims.subject
+
+
+AuthenticatedSubject = Annotated[uuid.UUID, Depends(authenticated_subject)]
+StaffSubject = Annotated[uuid.UUID, Depends(staff_subject)]

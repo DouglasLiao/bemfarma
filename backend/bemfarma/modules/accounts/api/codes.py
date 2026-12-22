@@ -9,3 +9,5 @@ ADDRESSES_LISTED = 'success.accounts_addresses_listed'
 ADDRESS_ADDED = 'success.accounts_address_added'
 
 AUTH_THROTTLE_SCOPE = 'accounts_auth'
+# Login attempts per account (keyed digest of the email), whatever address they come from.
+LOGIN_ACCOUNT_THROTTLE_SCOPE = 'accounts_login_account'

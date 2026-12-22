@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
-from bemfarma.modules.accounts.services import get_address, is_active_staff, is_active_user
+from bemfarma.modules.accounts.services import get_address
 from bemfarma.modules.pricing import commands, queries
 from bemfarma.modules.pricing.constants import PRICING_TIME_ZONE
 from bemfarma.modules.pricing.dtos import (
@@ -65,9 +65,6 @@ class OrmPricingQueryService:
             club_member=False,
         )
 
-    def is_active_user(self, *, user_id: uuid.UUID) -> bool:
-        return is_active_user(self.session, user_id=user_id)
-
 
 class OrmPricingStaffService:
     """Pricing writes backed by the context's own PostgreSQL schema."""
@@ -75,20 +72,19 @@ class OrmPricingStaffService:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def set_product_price(self, *, price: ProductPriceInput) -> ProductPriceDTO:
-        return commands.set_product_price(self.session, price=price)
+    def set_product_price(self, *, price: ProductPriceInput, created_by: uuid.UUID) -> ProductPriceDTO:
+        return commands.set_product_price(self.session, price=price, created_by=created_by)
 
-    def create_promotion(self, *, promotion: PromotionInput) -> PromotionDTO:
-        return commands.create_promotion(self.session, promotion=promotion)
+    def create_promotion(self, *, promotion: PromotionInput, created_by: uuid.UUID) -> PromotionDTO:
+        return commands.create_promotion(self.session, promotion=promotion, created_by=created_by)
 
-    def create_coupon(self, *, coupon: CouponInput) -> CouponDTO:
-        return commands.create_coupon(self.session, coupon=coupon)
+    def create_coupon(self, *, coupon: CouponInput, created_by: uuid.UUID) -> CouponDTO:
+        return commands.create_coupon(self.session, coupon=coupon, created_by=created_by)
 
-    def record_medication_policy(self, *, policy: MedicationPolicyInput) -> MedicationPolicyDTO:
-        return commands.record_medication_policy(self.session, policy=policy)
-
-    def is_active_staff(self, *, user_id: uuid.UUID) -> bool:
-        return is_active_staff(self.session, user_id=user_id)
+    def record_medication_policy(
+        self, *, policy: MedicationPolicyInput, created_by: uuid.UUID
+    ) -> MedicationPolicyDTO:
+        return commands.record_medication_policy(self.session, policy=policy, created_by=created_by)
 
 
 def get_pricing_query_service(session: Session, *, pharmacy_state: str) -> PricingQueryService:

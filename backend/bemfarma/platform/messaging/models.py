@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -34,6 +35,13 @@ class OutboxEvent(Base):
         CheckConstraint('version >= 0'),
         CheckConstraint('attempts >= 0'),
         Index('msg_outbox_pending_idx', 'id', postgresql_where=text("status = 'pending'")),
+        Index('msg_outbox_due_idx', 'next_attempt_at', 'id', postgresql_where=text("status = 'pending'")),
+        Index(
+            'msg_outbox_pending_aggregate_idx',
+            'aggregate_id',
+            'id',
+            postgresql_where=text("status = 'pending'"),
+        ),
         {'schema': SCHEMA},
     )
 
@@ -50,6 +58,9 @@ class OutboxEvent(Base):
     attempts: Mapped[int] = mapped_column(default=0)
     last_error: Mapped[str] = mapped_column(Text, default='')
     published_at: Mapped[datetime | None]
+    next_attempt_at: Mapped[datetime] = mapped_column(
+        server_default=func.now(), doc='The relay leaves a pending event alone until this time (backoff).'
+    )
 
 
 class InboxEntry(Base):

@@ -23,3 +23,15 @@ Outbox/inbox require retries, observability, and reprocessing. Local transaction
 ## Implementation status
 
 Implemented in `backend/bemfarma/platform/messaging`: outbox written in the command's transaction, Celery relay to Kafka (at least once, advisory-locked, dead rows with replay), and an inbox unique by `(consumer, event_id)` committed with local effects. Order idempotency keys, gateways, and webhooks are not implemented yet.
+
+## Amendment 2026-12-22: relay mechanics
+
+The relay no longer publishes inside a database transaction. A session-level advisory lock, held on a dedicated connection for the whole run, still admits a single relay. Each run claims due pending rows in outbox order in one short transaction, publishes with no transaction or row lock open, and records the outcomes in a second short transaction. A failed publish schedules `next_attempt_at` with capped exponential backoff and the row goes dead after the maximum attempts. Per-aggregate order is enforced: after a failure, later events of that aggregate are held back, stay pending, and spend no attempt until the earlier event is published or dead.
+
+## Amendment 2026-12-22: dead-letter replay, consumers, and retention deferred
+
+The "dead rows with replay" wording of the implementation status overstates what runs. Today the outbox is written in the command's transaction, the Celery beat relay claims, publishes, and marks rows as described in the amendment above, and the inbox deduplicates by `(consumer, event_id)` with the handler's writes. `requeue_dead_events` in `bemfarma/platform/messaging/relay.py` puts dead rows back to pending with a fresh attempt budget, but it is only a library function called from tests: no CLI command (`config/cli.py`), Celery beat entry (`config/celery.py`), or Compose service runs it, and none runs a consumer or a purge.
+
+Deferred until the first real consumer or projection lands, when this record is revisited: an operator replay command for dead events; a deployed consumer service; and retention purges of published outbox rows, inbox rows, and expired refresh tokens, which until then grow without bound.
+
+Known ordering caveat: only a pending earlier event holds back later events of its aggregate. Once an event goes dead, later events of that aggregate are published, so replaying the dead event later delivers it after them. Consumers must already tolerate out-of-order events (ADR 0012); a replay tool must take this into account.

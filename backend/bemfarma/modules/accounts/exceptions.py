@@ -27,12 +27,22 @@ class WeakPasswordError(AccountsError):
         super().__init__('Password does not meet the configured validators.')
 
 
-class EmailAlreadyRegisteredError(AccountsError):
-    code = 'error.accounts_email_already_registered'
+class RegistrationConflictError(AccountsError):
+    """The email or the CPF is already registered.
+
+    Both cases share one code so the API cannot be used to probe whether a CPF or email has an
+    account; the subclasses only tell them apart inside the backend.
+    """
+
+    code = 'error.accounts_registration_conflict'
 
 
-class CpfAlreadyRegisteredError(AccountsError):
-    code = 'error.accounts_cpf_already_registered'
+class EmailAlreadyRegisteredError(RegistrationConflictError):
+    pass
+
+
+class CpfAlreadyRegisteredError(RegistrationConflictError):
+    pass
 
 
 class CustomerNotFoundError(AccountsError):
@@ -66,6 +76,10 @@ class RefreshTokenInvalidError(AccountsError):
 
 
 class RefreshTokenReusedError(AccountsError):
-    """A rotated refresh token was presented again; its whole session family is now revoked."""
+    """A rotated refresh token was presented again while its session was still open.
+
+    The whole session family is now revoked. A token of a session that logout already closed is
+    not reuse: it raises `RefreshTokenInvalidError`.
+    """
 
     code = 'error.accounts_refresh_token_reused'

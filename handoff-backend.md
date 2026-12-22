@@ -22,12 +22,12 @@ An educational e-commerce project for a single Brazilian pharmacy, named **BemFa
 
 ## 4. Modules and responsibilities
 
-- **accounts:** users, CPF (Brazilian taxpayer identifier), addresses, JWT authentication. Prescriptions belong exclusively to `prescription`.
+- **accounts:** users, CPF (Brazilian taxpayer identifier), addresses, JWT authentication. Prescriptions belong exclusively to `prescriptions`.
 - **catalog:** products. Medication attributes include active ingredient, concentration, presentation, manufacturer, ANVISA registration, EAN, package label classification (OTC/red/black), type (generic/similar/reference), continuous-use flag, and **PMC** (maximum consumer price, applicable by state).
 - **inventory:** stock by batch and expiry; the concurrency core. Owns reservation, expiration, consumption, and release. Store owners operate audited stock-entry/adjustment commands.
-- **pricing:** base price, PMC cap, club prices, promotions, and coupons.
+- **pricing:** base price, PMC cap, club prices, promotions, and coupons. A missing required PMC (`PmcRequiredError`) answers 422 on both the public price route and the quote route, and staff pricing writes record the acting staff member as `created_by`.
 - **ordering:** carts, orders, and items. Coordinates reservations through inventory's API and manages order lifecycle. Order creation is idempotent.
-- **prescription:** prescription upload, assessment, and links to items requiring prescriptions. Assessment is mocked through versioned per-medication policies/test scenarios with decision reasons. Requirements, retention, quantities, and eligibility are explicit policies; do not infer everything from label color. A mock does not certify legal compliance.
+- **prescriptions:** prescription upload, assessment, and links to items requiring prescriptions. Assessment is mocked through versioned per-medication policies/test scenarios with decision reasons. Requirements, retention, quantities, and eligibility are explicit policies; do not infer everything from label color. A mock does not certify legal compliance.
 - **payments:** payment intents, Pix/card gateway integration, idempotent webhooks, reconciliation, and partial refunds. Charge the entire order upfront; rejected items trigger partial refunds.
 - **fulfillment:** picking with batch allocation, same-day courier/postal delivery, tracking, and delivery confirmation.
 - **compliance:** append-only controlled-medication dispensing records and a simulated SNGPC transmission adapter. No real ANVISA submission in this study.
@@ -98,7 +98,7 @@ All documentation, comments, docstrings, identifiers, and commit messages use En
 1. Lightweight CQRS scaffold, module contracts, PostgreSQL, outbox/inbox, and minimal accounts/catalog with UUID FKs, mocked policies, and PMC data.
 2. Inventory: StockItem by batch/expiry, atomic FEFO reservation, and concurrency tests.
 3. Ordering: carts, idempotent order creation, and independent state dimensions.
-4. Prescription: upload, assessment queue, and item gating.
+4. Prescriptions: upload, assessment queue, and item gating.
 5. Payments: intents, idempotent webhooks, reconciliation, and confirmation.
 6. Fulfillment, partial cancellation/refund, simulated compliance, and notifications.
 
@@ -132,4 +132,4 @@ Technical references consulted during review:
 
 ## 13. Architecture decision records
 
-The [ADR index](docs/adr/README.md) maps this handoff to context, alternatives, consequences, and implementation status. ADRs 0001–0009 and 0011 record accepted decisions; ADR 0010 contains open operational proposals. ADR 0011 covers `.agents/` guidelines and their relationship to `AGENTS.md`. Acceptance does not imply implementation. Keep ADRs and this handoff consistent as the architecture evolves.
+The [ADR index](docs/adr/README.md) maps this handoff to context, alternatives, consequences, and implementation status. ADRs 0001–0009 and 0011–0015 record accepted decisions (0003 is superseded by 0013); ADR 0010 contains open operational proposals. ADR 0011 covers `.agents/` guidelines and their relationship to `AGENTS.md`. Acceptance does not imply implementation. Keep ADRs and this handoff consistent as the architecture evolves.

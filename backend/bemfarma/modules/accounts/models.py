@@ -70,7 +70,9 @@ class RefreshToken(TimestampedMixin, Base):
     """Server-side state of one issued refresh token (its `jti`).
 
     Tokens rotate: each refresh revokes the presented token and issues a new one in the same
-    family. Presenting a revoked token again means it leaked, so the whole family is revoked.
+    family. Presenting a revoked token while the family still has an unrevoked successor is reuse
+    (the token leaked), so the whole family is revoked. A token whose family logout already
+    revoked is merely invalid.
     """
 
     __tablename__ = 'refresh_token'

@@ -79,6 +79,8 @@ KAFKA_CLIENT_PACKAGES = ('confluent_kafka', 'kafka', 'aiokafka')
 KAFKA_IMAGE_PREFIX = 'apache/kafka'
 POSTGRES_IMAGE_PREFIX = 'postgres'
 REDIS_IMAGE_PREFIX = 'redis'
+# URL scheme of Celery's Redis transport; the broker URL itself is an environment value.
+REDIS_BROKER_SCHEME = 'redis'
 POSTGRES_DRIVER_PREFIX = 'postgresql'
 
 # Layout: a column per node type, rows ordered by group and label.

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from bemfarma.modules.inventory.models import Reservation, StockItem
 from bemfarma.modules.inventory.services import (
     InsufficientStockError,
+    InvalidReservationRequestError,
     ReservationDTO,
     ReservationRequestLine,
     reserve,
@@ -114,3 +115,33 @@ def test_multi_item_shortage_under_contention_leaves_no_partial_allocation(
     assert successes(outcomes) == 1
     with committed_sessions() as session:
         assert stock(session, plentiful_batch)[1] == 2
+
+
+def test_concurrent_reserves_for_one_order_hold_a_single_active_reservation(
+    committed_sessions: SessionFactory,
+) -> None:
+    sku_a, sku_b = uuid.uuid4(), uuid.uuid4()
+    with committed_sessions() as session:
+        batch_a = create_batch(session, sku_id=sku_a, expires_at=date(2027, 6, 30), quantity_on_hand=5)
+        batch_b = create_batch(session, sku_id=sku_b, expires_at=date(2027, 6, 30), quantity_on_hand=5)
+    order_id = uuid.uuid4()
+    # Different SKUs, so neither call waits on the other's batch locks before inserting.
+    calls = [
+        partial(
+            reserve,
+            order_id=order_id,
+            lines=[ReservationRequestLine(sku_id, 1)],
+            minimum_expiry_date=DELIVERY_DATE,
+            reservation_ttl=RESERVATION_TTL,
+        )
+        for sku_id in (sku_a, sku_b)
+    ]
+
+    outcomes = run_at_barrier(committed_sessions, calls)
+
+    assert successes(outcomes) == 1
+    assert sum(isinstance(outcome, InvalidReservationRequestError) for outcome in outcomes) == 1
+    with committed_sessions() as session:
+        assert stock(session, batch_a)[1] + stock(session, batch_b)[1] == 1
+        with atomic(session):
+            assert session.scalar(select(func.count()).select_from(Reservation)) == 1

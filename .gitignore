@@ -68,3 +68,4 @@ Thumbs.db
 *~
 
 # Keep source, migrations, lockfiles, ADRs, and .agents tracked.
+.cartographer

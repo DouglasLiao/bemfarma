@@ -13,6 +13,8 @@ POLICY_SOURCE_MAX_LENGTH = 200
 # Percent discounts are stored in basis points: 1 000 = 10 %.
 BASIS_POINTS_PER_UNIT = 10_000
 MAX_QUOTE_LINES = 50
+# Largest value of a PostgreSQL INTEGER column; input integers are bounded by it before storage.
+INTEGER_COLUMN_MAX = 2**31 - 1
 
 
 class PriceTier(StrEnum):

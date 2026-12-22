@@ -240,3 +240,42 @@ Accepted on 2026-12-10. Implemented; steps 1 and 2 were reviewed as separate pul
   `/docs-diagram` generator reads the FastAPI route table and SQLAlchemy mappers only, and the
   explorer endpoints authenticate with the JWT bearer dependency plus a staff check: anonymous
   requests now answer 401 instead of 403, and staff sign in from the explorer page itself.
+
+Amended on 2026-12-22: the `authenticated_subject` dependency of §4 is implemented in
+`bemfarma.platform.auth.dependencies` as `AuthenticatedSubject` (an active user's id) and
+`StaffSubject` (an active staff member's id; the `require_staff` check of §10). Both verify the
+access token and then ask a `SubjectDirectory` protocol, resolved from `app.state`, which
+`config.app` wires to the accounts public service so that platform code does not import
+`bemfarma.modules`. Inactive subjects keep the 401 `error.auth_token_invalid` with a `Bearer`
+challenge, and non-staff users get 403 `error.forbidden`. Routes no longer repeat the check, and
+the pricing and inventory service contracts no longer expose `is_active_user`/`is_active_staff`.
+
+Amended on 2026-12-22: the outbox relay of §1 does not use `FOR UPDATE SKIP LOCKED`. A
+session-level PostgreSQL advisory lock, held on a dedicated connection across the claim, publish,
+and outcome steps, admits one relay at a time, and no row lock or transaction is open while it
+publishes ([ADR 0004](0004-transactions-outbox-idempotency.md), amendment of 2026-12-22).
+
+Amended on 2026-12-22: the rate limits of §5 have a second scope. Besides `accounts_auth`, keyed
+by scope and client address, login counts against `accounts_login_account`, keyed by an HMAC-SHA256
+digest of the normalized email (`login_identifier_digest` in `accounts/commands.py`, keyed by the
+JWT signing key), at the same `ACCOUNTS_AUTH_THROTTLE_RATE`, so Redis keys and logs never hold the
+address. The client address is the ASGI peer; uvicorn runs with `--proxy-headers` and replaces it
+with the `X-Forwarded-For` client only for peers listed in `FORWARDED_ALLOW_IPS` (empty by default,
+validated at startup, `*` refused). The Next.js rewrite must not be listed, because it passes the
+browser's `X-Forwarded-For` through unchanged.
+
+Amended on 2026-12-22: the entry points of §6 are, as the implementation status records,
+`python -m config.cli <command>` (not `bemfarma.cli`), and `make migrate` runs `python -m
+config.migrate`, which upgrades each branch to `<branch>@head` in turn and adopts Django-created
+schemas by stamping their baselines, rather than calling `alembic upgrade heads` directly.
+
+Amended on 2026-12-22: autogenerate is scoped to one context. `migrations/env.py` requires
+`--head=<context>@head` with `--autogenerate` and then compares only that context's schema;
+`make revision context=<context> m="..."` passes it. Upgrades, downgrades, and stamps still see
+every context schema.
+
+Amended on 2026-12-22: the logging of §7 is correlated end to end. The request middleware sets
+`request_id` in a context variable that a logging filter adds to every record emitted while the
+request is handled, and it answers unhandled exceptions itself, so the 500 `error.internal`
+response also carries `X-Request-ID`. The engine is created with `hide_parameters=True`, so bound
+SQL values do not appear in error messages or logs.

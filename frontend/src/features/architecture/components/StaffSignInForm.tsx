@@ -7,15 +7,16 @@ import { getMessages } from '@/shared/i18n'
 import { translateCode } from '@/shared/i18n/translateCode'
 
 import { signInStaff } from '../api/signInStaff'
+import type { StaffSession } from '../model/session'
 
 type StaffSignInFormProps = {
-  onSignedIn: (accessToken: string) => void
+  onSignedIn: (session: StaffSession) => void
 }
 
 const FIELD_CLASS =
   'min-h-tap w-full rounded-md border border-border bg-surface px-3 text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-magenta-60'
 
-/** Staff credentials form; the access token it obtains lives only in the explorer's memory. */
+/** Staff credentials form; the tokens it obtains live only in the explorer's memory. */
 export function StaffSignInForm({ onSignedIn }: StaffSignInFormProps) {
   const messages = getMessages().docsDiagram
   const emailId = useId()
@@ -33,7 +34,7 @@ export function StaffSignInForm({ onSignedIn }: StaffSignInFormProps) {
     setPending(false)
     if (result.status === 'signed_in') {
       setPassword('')
-      onSignedIn(result.accessToken)
+      onSignedIn(result.session)
       return
     }
     setErrorCode(result.code)
