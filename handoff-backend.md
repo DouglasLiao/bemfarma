@@ -4,7 +4,7 @@ You are the project's engineering assistant. Read this entire brief before writi
 
 ## 1. Context
 
-An educational e-commerce project for a single Brazilian pharmacy, named **BemFarma** (local directory: `bemfarma`). There is no marketplace, multiple sellers, or split settlement. The store owner manages inventory through the UI; this does not change technical module ownership. Design tokens are available in `frontend/src/shared/theme/tokens.css`, `frontend/src/shared/theme/theme.ts`, and `frontend/tailwind.config.ts`, with Heroicons, WCAG AA, a 16px baseline, and 44px touch targets. Backend work is next.
+An educational e-commerce project for a single Brazilian pharmacy, named **BemFarma** (local directory: `bemfarma`). There is no marketplace, multiple sellers, or split settlement. The store owner manages inventory through the UI; this does not change technical module ownership. Design tokens are available in `frontend/src/shared/theme/tokens.css`, `frontend/src/shared/theme/theme.ts`, and `frontend/tailwind.config.ts`, with Heroicons, WCAG AA, a 16px baseline, and 44px touch targets. The [README](README.md#project-status) records what is implemented.
 
 ## 2. Stack
 
@@ -50,7 +50,7 @@ RETURNING id;
 
 Zero returned rows means the requested quantity cannot be reserved from that batch under these conditions.
 
-**Checkout reservation:** inventory operates inside `transaction.atomic()`, participating in the checkout transaction. Consolidate quantities by SKU and lock in one deterministic order: `(sku_id, expires_at, batch_id)`. Evaluate eligible batches with `select_for_update()` before computing availability; allocate FEFO using locked values. Keep the conditional UPDATE above as additional protection. Do not use `skip_locked` at checkout: skipping locked stock can produce artificial shortages or break FEFO. Require positive quantities and constraints enforcing `0 <= reserved <= on_hand`.
+**Checkout reservation:** inventory operates inside `atomic(session)`, participating in the checkout transaction. Consolidate quantities by SKU and lock in one deterministic order: `(sku_id, expires_at, batch_id)`. Evaluate eligible batches with `with_for_update()` before computing availability; allocate FEFO using locked values. Keep the conditional UPDATE above as additional protection. Do not use `skip_locked` at checkout: skipping locked stock can produce artificial shortages or break FEFO. Require positive quantities and constraints enforcing `0 <= reserved <= on_hand`.
 
 Create order and reservation records in the same transaction. A shortage in any item rolls back all allocations. Expiration, confirmation, cancellation, and adjustments share a lock protocol with an explicit reservation/batch order to prevent inversions. Test deadlocks and define bounded retries for transient database errors.
 
@@ -89,13 +89,13 @@ All mutations use conditional transitions.
 
 ## 8. Conventions
 
-UUIDs; cents and Money; validated serializers; testable handlers; pure calculation/policy functions and transactional persistence services. Threaded concurrency tests must prove that two buyers competing for the last unit yield exactly one successful reservation. Use small migrations and import-linter in CI.
+UUIDs; cents and Money; validated Pydantic schemas; testable handlers; pure calculation/policy functions and transactional persistence services. Threaded concurrency tests must prove that two buyers competing for the last unit yield exactly one successful reservation. Use small migrations and import-linter in CI.
 
 All documentation, comments, docstrings, identifiers, and commit messages use English. Retain official Brazilian acronyms and proper names. Follow root [AGENTS.md](AGENTS.md) and the linked `.agents/` guidelines.
 
 ## 9. Suggested construction order
 
-1. Lightweight CQRS scaffold, module contracts, PostgreSQL, outbox/inbox, and minimal accounts/catalog with UUID FKs, mocked policies, and PMC data.
+1. Lightweight CQRS scaffold, module contracts, PostgreSQL, outbox/inbox, and minimal accounts/catalog with UUID soft links, mocked policies, and PMC data.
 2. Inventory: StockItem by batch/expiry, atomic FEFO reservation, and concurrency tests.
 3. Ordering: carts, idempotent order creation, and independent state dimensions.
 4. Prescriptions: upload, assessment queue, and item gating.
@@ -104,20 +104,22 @@ All documentation, comments, docstrings, identifiers, and commit messages use En
 
 ## 10. First implementation task
 
+**Done:** the scaffold and the inventory task below are implemented ([ADR 0005](docs/adr/0005-inventory-fefo-concurrency.md)). The original brief is kept for context.
+
 **Core architecture review is complete.** Initial Python, a future Go experiment behind a Kustomize-configured flag, and late-confirmation policy are approved. Remaining operational proposals below are suggested defaults to make explicit when implementing them.
 
 Generate the modular scaffold with empty module packages and import-linter configuration. Implement inventory: StockItem (SKU, batch, expiry, `quantity_on_hand`, `quantity_reserved`), Reservation, an atomic FEFO `reserve(...)` command, and a concurrency test proving exactly one successful reservation when two orders simultaneously request the last unit.
 
 ## 11. Accepted decisions and open proposals
 
-Accepted: one pharmacy; owner-operated inventory; inventory-owned reservations; CQRS within the monolith; UUID FKs; separate payment/prescription states; full upfront payment with partial refunds; delivery restricted to the pharmacy state; mocked pharmacist assessment; expanded concurrency testing; initial Python; future Go behind a feature flag configured with Kustomize; new FEFO allocation after late confirmation and refunds for unavailable items.
+Accepted: one pharmacy; owner-operated inventory; inventory-owned reservations; CQRS within the monolith; UUID soft links between contexts (ADR 0013); separate payment/prescription states; full upfront payment with partial refunds; delivery restricted to the pharmacy state; mocked pharmacist assessment; expanded concurrency testing; initial Python; future Go behind a feature flag configured with Kustomize; new FEFO allocation after late confirmation and refunds for unavailable items.
 
 Proposed operational defaults: initial 15-minute TTL; physical deduction on payment confirmation with Rx allocation retained; blocking missing required PMC; initial expiry margin; shipping/discount allocation on partial cancellation.
 
 Technical references consulted during review:
 
-- [FKs and string references](https://docs.djangoproject.com/en/5.2/ref/models/fields/#foreignkey)
-- [Transactional locks](https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-for-update)
+- [Row locks in SQLAlchemy](https://docs.sqlalchemy.org/en/20/core/selectable.html#sqlalchemy.sql.expression.GenerativeSelect.with_for_update)
+- [PostgreSQL explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 - [Pix API reference contract](https://github.com/bacen/pix-api/blob/master/openapi.yaml), to adapt to the selected payment service provider.
 
 ## 12. Feature flags, Kustomize, and the Go experiment
@@ -125,7 +127,7 @@ Technical references consulted during review:
 - Initial configuration is in `deploy/kustomize/base` with the `study` overlay, generating a ConfigMap containing `TRANSITIONS_BACKEND=python`. The application must validate the value at startup and resolve the adapter through a public contract rather than scattered domain conditionals. Until a validated Go adapter exists, values other than `python` must prevent startup.
 - Kustomize configures values per environment/deployment; the application interprets the flag. This is not dynamic per-request switching. Once a Deployment exists, reference the generated ConfigMap with its default hash so configuration changes trigger rollouts. No resources have been applied to a cluster.
 - Go is not a Python package: it will be a separate process, possibly a sidecar, in the same repository/delivery unit. This adds a process boundary; record the concrete topology before activation while preserving logical module boundaries.
-- Do not move part of inventory/checkout to Go through RPC expecting to share `transaction.atomic()`. Start with pure calculations or side-effect-free queries. Before moving transactional commands, define the complete transaction unit, its sole owner, and integration/compensation strategy.
+- Do not move part of inventory/checkout to Go through RPC expecting to share the Python database transaction. Start with pure calculations or side-effect-free queries. Before moving transactional commands, define the complete transaction unit, its sole owner, and integration/compensation strategy.
 - Never execute the same mutation in Python and Go to compare results. Shadow comparisons apply only to pure functions/side-effect-free queries. Switching command implementations requires draining in-flight operations and preserving idempotency/contracts across versions. A timeout after possible commit requires reconciliation, not blind fallback to Python.
 - Future activation requires contract/concurrency tests and measurement. The first increment needs no Go implementation.
 - [Kustomize reference](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)

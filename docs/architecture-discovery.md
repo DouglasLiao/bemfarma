@@ -26,12 +26,13 @@ Code: `backend/bemfarma/architecture/`.
 | Bounded contexts | `CONTEXT_PACKAGES` in `config/constants.py`; `scaffold` when the context has no use cases, models, or public services | verified |
 | Use cases | Public functions in a context's `commands.py` (command) and `queries.py` (query) | verified |
 | Policies | Public functions in `policies.py` | verified |
-| Services | Public functions and classes in `services.py` and in platform apps (`bemfarma.platform.*`) | verified |
+| Services | One node per context `services.py` that exports symbols (`__all__`), plus the public functions and Kafka adapter classes of the packages in `PLATFORM_PACKAGES` (today, `bemfarma.platform.messaging`) | verified |
+| Shared kernel and platform modules | Top-level modules and packages of `bemfarma.shared` and `bemfarma.platform` | verified |
 | Models | SQLAlchemy mappers, with table, columns, and schema | verified |
 | Foreign keys | Columns with a `ForeignKey` inside a context | verified |
 | Soft links | Columns whose `doc` declares a soft link to another context | inferred |
 | Endpoints | Every route of the application, one node per HTTP method | verified |
-| Endpoint metadata | Authentication (bearer dependency), rate limiting, path and query parameters, request and response Pydantic schemas, success codes, error codes from constants and the domain exceptions caught by the route and its dependencies | verified |
+| Endpoint metadata | Authentication (bearer dependency), rate limiting, path and query parameters, request and response Pydantic schemas, success codes, error codes from constants and the domain exceptions caught by the route and its dependencies, alone or in a tuple | verified |
 | Handlers | Route functions | verified |
 | Calls | Calls resolved through module-level imports, followed transitively | verified |
 | Indirect calls | Methods called on objects that a traced dependency provider constructs | inferred |
@@ -40,9 +41,10 @@ Code: `backend/bemfarma/architecture/`.
 | Schedules | The `beat_schedule` in `config/celery.py`, with the environment variable that defines the interval (never its value) | verified |
 | Domain events | `MESSAGING_EVENT_CONTRACTS` (`config/constants.py`) with their Kafka topic and dead-letter topic | verified |
 | Containers | `compose.yaml` services (image, build context, Celery role, `depends_on`); Kafka is `in_use` only when code imports a Kafka client | verified |
-| Infrastructure links | Database engine to the Postgres image, broker URL scheme to the Redis image, Kafka clients to the Kafka image | inferred |
+| Celery broker | The Redis service that the Celery containers depend on in `compose.yaml`; `REDIS_URL` is not read, so the graph does not change with the environment | inferred |
+| Infrastructure links | Database driver to the Postgres image, Celery broker to the Redis image, Kafka clients and event topics to the Kafka image | inferred |
 | Frontend pages | `frontend/src/app/**/page.tsx` and the features they import | verified |
-| Frontend calls | Path literals in `frontend/src/features/*/api/` matching an endpoint path | inferred |
+| Frontend calls | Path literals in `frontend/src/features/*/api/` matching an endpoint path, with or without the trailing slash | verified |
 
 ## Rules that keep the graph honest
 
@@ -51,15 +53,27 @@ Code: `backend/bemfarma/architecture/`.
   with its own confidence.
 - Nothing is invented. A call whose target cannot be resolved is dropped rather than guessed; the
   limitation is recorded in the graph's `limitations` list.
-- Every node and edge carries a source file and line, so a reader can verify it.
+- Nodes and edges carry a source file, and a line when one applies, so a reader can verify them.
+  Relationships derived from the schema or from names (such as `stored_in`) and frontend features have
+  no single source line.
 - Scaffold contexts appear with `status: scaffold` instead of being skipped.
 
 ## Known limitations
 
-The current list is in the graph itself (`limitations`) and in the explorer's metadata view. In
+The current list is in the graph itself (`limitations`) and at the bottom of the explorer's sidebar. In
 short: `getattr`, callbacks, and `.delay()`/`.apply_async()` calls are not traced; write versus read
 access follows the CQRS file convention rather than ORM operations; frontend calls are found only in
-string literals; request and response schemas come from the Pydantic models a route declares.
+string literals; request and response schemas come from the Pydantic models a route declares or
+builds.
+
+Error codes chosen at run time are missing from the endpoint metadata:
+
+- `error.auth_token_expired`: every route that requires a bearer token can answer it, but the token
+  dependency reads it from the caught exception (`error.code`), so only `error.auth_token_invalid` is
+  listed.
+- `error.not_implemented` (501): answered by an application-wide exception handler while a command or
+  query is a skeleton.
+- `error.internal` (500) and the framework's 404 and 405 answers, which any route can return.
 
 ## Adding a new kind of element
 

@@ -1,5 +1,10 @@
 # Template de Arquitetura — Monolito Modular + Feature-Based
 
+> **BemFarma note:** this is a generic reference, not a description of this repository. Paths and layers
+> such as `app/modules/`, `facade.py`, `repositories.py`, and `src/pages/` do not exist here. For the real
+> layout, see [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md), and the
+> [ADRs](docs/adr/README.md).
+
 > **Origem**: padrão extraído do monorepo BaseTCG (`tcg-backend` FastAPI + `tcg-frontend` React 19).
 > **Objetivo**: servir de molde reutilizável para projetos novos. Este documento descreve o *padrão*,
 > não o projeto — nomes de domínio aparecem como placeholders (`<module>`, `<Module>`, `<Entity>`, `<feature>`).

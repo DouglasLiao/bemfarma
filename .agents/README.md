@@ -9,7 +9,7 @@ The entry point is [AGENTS.md](../AGENTS.md). This directory contains BemFarma-s
 | [security.md](security.md) | Authorization, sensitive data, uploads, and integrations |
 | [reference-review.md](reference-review.md) | Comparison with and adaptations from BaseTCG |
 | [tooling.md](tooling.md) | JS/TS style, ESLint, Docker/Makefile workflows, and checks |
-| [templates/eslint.config.mjs](templates/eslint.config.mjs) | Flat config template for the future scaffold |
+| [templates/eslint.config.mjs](templates/eslint.config.mjs) | Flat config template that `frontend/eslint.config.mjs` is adapted from |
 
 These are development guidelines. The backend and frontend scaffold, Docker development environment, and root Makefile exist; remote CI is not configured. ESLint is active in `frontend/eslint.config.mjs`, adapted from the template.
 

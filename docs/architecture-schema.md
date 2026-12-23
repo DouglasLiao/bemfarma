@@ -29,12 +29,12 @@ not `1`.
   "layer": "api",
   "label": "GET /api/v1/catalog/products/",
   "group": "catalog",
-  "description": "…",
+  "description": "Public, paginated listing of active products. Prices belong to the pricing context.",
   "method": "GET",
   "path": "/api/v1/catalog/products/",
   "confidence": "verified",
-  "source": { "file": "backend/bemfarma/modules/catalog/api/urls.py", "line": 8, "symbol": null },
-  "metadata": { "public": true, "successCodes": ["success.catalog_products_listed"] },
+  "source": { "file": "backend/bemfarma/modules/catalog/api/routes.py", "line": 33, "symbol": null },
+  "metadata": { "public": true, "rateLimited": false, "successCodes": ["success.catalog_products_listed"] },
   "layout": { "column": 1, "row": 0 }
 }
 ```
@@ -68,7 +68,8 @@ collectors find the same relationship, the stronger confidence wins.
 
 `{ "id", "label", "kind", "status", "description" }`. `kind` is one of `frontend`,
 `bounded_context`, `shared_kernel`, `platform`, `project`, `infrastructure`. `status` is
-`implemented` or `scaffold` for code groups.
+`implemented` or `scaffold`. The Kafka container's
+`metadata.status` uses two more values, `in_use` and `configured_unused`.
 
 ## Vocabulary
 
@@ -77,16 +78,17 @@ collectors find the same relationship, the stronger confidence wins.
 | `frontend` | `page`, frontend `module` (feature) |
 | `api` | `endpoint`, `handler` |
 | `application` | `service`, `use_case`, `task`, `scheduled_job` |
-| `domain` | `policy`, `event` |
+| `domain` | `policy`, `event`, bounded-context and shared-kernel `module` |
 | `data` | `model`, `database` |
-| `infrastructure` | `queue`, `container`, backend `module` |
+| `infrastructure` | `queue`, `container`, platform `module` and `service` |
+| `external` | None yet; reserved for systems outside the repository. |
 
 | Edge type | Meaning |
 | --- | --- |
-| `imports` | A module imports another module's public contract. |
+| `imports` | A page imports a feature, or a context imports the shared kernel or the platform. |
 | `calls` | A function calls another traced function. |
 | `exposes` | A context's public facade exposes a use case or service. |
-| `routes_to` | An endpoint is served by a handler. |
+| `routes_to` | An endpoint is served by a handler, or an event is sent to its Kafka topic. |
 | `reads`, `writes`, `uses` | A use case or service touches a model (queries read, commands write, others use). |
 | `relates_to` | A model has a foreign key to another model in the same context. |
 | `references` | A model holds a soft link (UUID, no foreign key) to another context's model. |
@@ -94,15 +96,15 @@ collectors find the same relationship, the stronger confidence wins.
 | `triggers` | A schedule triggers a task. |
 | `executes` | A worker or beat container executes a task or schedule. |
 | `publishes`, `consumes` | Messages flow to or from a broker or Kafka. |
-| `depends_on` | A Compose service depends on another. |
+| `depends_on` | A Compose service depends on another, or a context imports another context's public services. |
 | `connects_to` | Configuration connects code to a database, broker, or Kafka. |
 
 ## Confidence
 
 | Level | Meaning | Rendering |
 | --- | --- | --- |
-| `verified` | Read directly from code or a framework registry (URL resolver, model registry, decorator, import). | Solid line |
-| `inferred` | Derived from a convention or naming rule (CQRS file names, soft-link help text, image names, indirect calls through dependency providers). | Dashed line |
+| `verified` | Read directly from code or a framework registry (FastAPI route table, SQLAlchemy mappers, decorator, import, path literal). | Solid line |
+| `inferred` | Derived from a convention or naming rule (CQRS file names, soft-link column `doc`, image names, indirect calls through dependency providers). | Dashed line |
 | `unknown` | Reserved for relationships whose target could not be resolved. The current generator does not emit any; unresolved calls are dropped and listed under limitations. | Dashed line |
 
 ## Changing the schema

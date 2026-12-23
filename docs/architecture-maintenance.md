@@ -33,7 +33,7 @@ new nodes and edges match the code change.
   under `--repo-root`. `make docs-diagram` mounts the repository at `/repo` for this reason.
 - **Unexpected new nodes:** a new module, endpoint, task, or page appears automatically. If it is
   missing, check the conventions in [discovery](architecture-discovery.md) (file names such as
-  `commands.py`, `queries.py`, `policies.py`, `services.py`, and `api/views.py`).
+  `commands.py`, `queries.py`, `policies.py`, `services.py`, `tasks.py`, and `api/routes.py`).
 
 ## Evolving the explorer
 

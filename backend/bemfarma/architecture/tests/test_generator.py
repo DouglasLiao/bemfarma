@@ -13,7 +13,7 @@ from bemfarma.architecture.constants import (
 from bemfarma.architecture.generator import generate_graph, render_graph
 from bemfarma.architecture.schema import JsonObject, JsonValue
 from bemfarma.architecture.sources import RepositoryLayoutError
-from bemfarma.architecture.tests.constants import CATALOG_DETAIL_PATH, CATALOG_LIST_PATH
+from bemfarma.architecture.tests.constants import CATALOG_DETAIL_PATH, CATALOG_LIST_PATH, REFRESH_PATH
 from config.app import create_app
 from config.cli import main as cli_main
 from config.environment import BACKEND_DIR, get_settings
@@ -89,6 +89,16 @@ def test_catalog_endpoints_carry_handler_parameters_and_codes(repo_root: Path) -
     assert detail['pathParameters'] == [{'name': 'product_id', 'converter': 'uuid'}]
     assert {'ProductPageSchema', 'ProductSchema'} <= _schema_names(listing['responseSchemas'])
     assert detail['errorCodes'] == ['error.catalog_product_not_found']
+
+
+def test_codes_of_exceptions_caught_in_a_tuple_are_listed(repo_root: Path) -> None:
+    nodes = _nodes(_graph(repo_root))
+
+    refresh = _metadata(nodes[f'endpoint:POST {REFRESH_PATH}'])
+
+    assert {'error.accounts_refresh_token_invalid', 'error.accounts_refresh_token_reused'} <= set(
+        _strings(refresh['errorCodes'])
+    )
 
 
 def test_handlers_reach_queries_through_the_injected_service(repo_root: Path) -> None:
@@ -167,7 +177,8 @@ def test_output_is_deterministic_and_has_no_secrets_or_absolute_paths(repo_root:
 
     assert first == second
     assert str(repo_root) not in first
-    assert str(BACKEND_DIR) not in first
+    # Quoted like `validate_graph`: `/app` alone also matches the relative `frontend/src/app/`.
+    assert f'"{BACKEND_DIR}' not in first
     assert 'do-not-publish-this' not in first
     assert get_settings().jwt_signing_key not in first
     assert get_settings().postgres_password not in first

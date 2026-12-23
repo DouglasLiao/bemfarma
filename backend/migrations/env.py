@@ -1,6 +1,6 @@
 """Alembic environment (ADR 0015): one database, one schema and one revision branch per context.
 
-Run `alembic upgrade heads` (plural): each context is an independent branch. Autogenerate must
+Run through `python -m config.migrate`: each context is an independent branch. Autogenerate must
 target one branch (`alembic revision --autogenerate --head=<context>@head`) and compares only that
 context's schema.
 """

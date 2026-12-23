@@ -2,7 +2,7 @@
 
 ADRs record context, decisions, alternatives, and consequences. **Accepted** means an architectural decision was approved during review or adopted in the handoff; it does not mean implementation is complete. Implementation status describes the state at the record date. **Proposed** identifies unresolved details without presumed approval.
 
-Review date: 2026-12-10, America/Sao_Paulo.
+Review date: 2026-12-22, America/Sao_Paulo. Dated amendments at the end of a record take precedence over its older text.
 
 | ADR | Subject | Status |
 | --- | --- | --- |

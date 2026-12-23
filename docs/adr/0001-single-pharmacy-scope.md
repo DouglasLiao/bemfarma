@@ -23,3 +23,5 @@ One commercial operation owns the inventory. Expanding to multiple stores requir
 ## Implementation status
 
 The scope and local name are recorded in the handoff; the backend is not implemented.
+
+Amended on 2026-12-22: the backend is now partly implemented; the [README](../../README.md#project-status) lists the state of each context.

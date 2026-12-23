@@ -17,6 +17,12 @@ frontend/
       lib/                 # genuinely shared infrastructure
 ```
 
-Feature folders (catalog, cart, checkout, prescriptions, account, orders) are placeholders. Create
+The only implemented feature is `architecture`, the [architecture explorer](../docs/architecture-diagram.md)
+at `/docs-diagram`. The catalog, cart, checkout, prescriptions, account, and orders folders are
+placeholders, and there is no unit test framework yet. Create
 `components/`, `hooks/`, `api/`, `model/`, and `index.ts` inside a feature only when it needs them.
 Routes compose features; features depend on `shared`; `shared` imports neither features nor routes.
+
+The browser reaches the backend only through the rewrites in `next.config.ts` (staff login and logout,
+and the two explorer endpoints), which use `BACKEND_INTERNAL_URL`. Add a rewrite there when a feature
+needs another endpoint, without the trailing slash in `source`, because Next.js redirects slashed paths.

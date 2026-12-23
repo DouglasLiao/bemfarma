@@ -27,3 +27,7 @@ The inventory context has `StockItem` (batch, expiry, `quantity_on_hand`, `quant
 ## Amendment 2026-12-22: schema integrity and consumption movements
 
 The status above is corrected: stock movements are implemented for consumption. `consume_reservation` records one `CONSUMPTION` movement per allocated batch, with the negative quantity and the reservation id as `reference_id`, in the same transaction as the deduction; stock-entry and adjustment commands remain skeletons. Movement uniqueness is `(kind, reference_id, stock_item_id)` with a required `reference_id`, so one business fact moves each batch at most once. A partial unique index allows one `ACTIVE` reservation per order; a second `reserve` for that order raises `InvalidReservationRequestError`, because retried checkouts replay ordering's persisted response rather than reserving again. Named CHECK constraints restrict reservation status, movement kind, and adjustment reason to their enum values.
+
+## Amendment 2026-12-22: bounded retry
+
+`run_with_transient_retry` (`bemfarma/platform/database.py`) reruns a whole transaction after SQLSTATE `40P01` (deadlock) or `40001` (serialization failure), up to three runs by default with jittered exponential backoff, and refuses to start inside an open transaction. Only the `inventory.expire_reservations` task calls it. `reserve`, `release_reservation`, and `consume_reservation` do not retry themselves, because they may run inside the caller's transaction: the outermost caller (checkout, once ordering exists) must wrap them.

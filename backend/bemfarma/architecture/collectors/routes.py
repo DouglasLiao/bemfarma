@@ -273,10 +273,13 @@ class RouteCollector:
         index = self.discovery.index
         for child in ast.walk(node):
             if isinstance(child, ast.ExceptHandler) and child.type is not None:
-                exception = analysis.qualify_expression(child.type)
-                self._add_code(
-                    codes, index.string_constant(f'{exception}.{ERROR_CODE_ATTRIBUTE}') if exception else None
-                )
+                caught = child.type.elts if isinstance(child.type, ast.Tuple) else [child.type]
+                for expression in caught:
+                    exception = analysis.qualify_expression(expression)
+                    self._add_code(
+                        codes,
+                        index.string_constant(f'{exception}.{ERROR_CODE_ATTRIBUTE}') if exception else None,
+                    )
             elif isinstance(child, ast.Name | ast.Attribute) and isinstance(child.ctx, ast.Load):
                 qualified = analysis.qualify_expression(child)
                 self._add_code(codes, index.string_constant(qualified) if qualified else None)

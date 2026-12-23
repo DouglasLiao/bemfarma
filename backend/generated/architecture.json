@@ -1616,7 +1616,9 @@
           "success.pricing_public_price_retrieved"
         ],
         "errorCodes": [
-          "error.pricing_pmc_required"
+          "error.catalog_product_not_found",
+          "error.pricing_pmc_required",
+          "error.pricing_price_not_found"
         ]
       },
       "layout": {
@@ -1889,6 +1891,8 @@
           "success.accounts_session_refreshed"
         ],
         "errorCodes": [
+          "error.accounts_refresh_token_invalid",
+          "error.accounts_refresh_token_reused",
           "error.throttled",
           "error.validation_failed"
         ]
@@ -2098,7 +2102,10 @@
           "success.accounts_customer_registered"
         ],
         "errorCodes": [
+          "error.accounts_invalid_cpf",
+          "error.accounts_invalid_registration",
           "error.accounts_registration_conflict",
+          "error.accounts_weak_password",
           "error.throttled",
           "error.validation_failed"
         ]
@@ -2208,6 +2215,8 @@
         "errorCodes": [
           "error.auth_token_invalid",
           "error.forbidden",
+          "error.inventory_adjustment_below_reserved",
+          "error.inventory_duplicate_stock_movement",
           "error.inventory_invalid_stock_adjustment",
           "error.inventory_stock_item_not_found",
           "error.not_authenticated",
@@ -2859,9 +2868,15 @@
           "success.pricing_quote_created"
         ],
         "errorCodes": [
+          "error.accounts_address_not_found",
           "error.auth_token_invalid",
+          "error.catalog_product_not_found",
           "error.not_authenticated",
+          "error.pricing_coupon_not_applicable",
+          "error.pricing_delivery_state_not_eligible",
           "error.pricing_invalid_quote_request",
+          "error.pricing_pmc_required",
+          "error.pricing_price_not_found",
           "error.validation_failed"
         ]
       },

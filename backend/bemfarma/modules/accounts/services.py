@@ -1,7 +1,7 @@
 """Public API of the accounts context.
 
 This is the only module other contexts may import. It exposes commands,
-queries, and DTOs; it never returns models or lazy QuerySets.
+queries, and DTOs; it never returns models or open query objects.
 """
 
 from bemfarma.modules.accounts.commands import (

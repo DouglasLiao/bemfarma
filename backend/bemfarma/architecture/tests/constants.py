@@ -11,6 +11,7 @@ METADATA_URL = '/docs-diagram/metadata'
 
 CATALOG_LIST_PATH = '/api/v1/catalog/products/'
 CATALOG_DETAIL_PATH = '/api/v1/catalog/products/{product_id}/'
+REFRESH_PATH = '/api/v1/accounts/auth/refresh/'
 
 COMPOSE_YAML = """\
 x-backend: &backend
